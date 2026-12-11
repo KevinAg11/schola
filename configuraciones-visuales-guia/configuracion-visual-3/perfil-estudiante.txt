@@ -1,0 +1,516 @@
+<!DOCTYPE html><html class="light" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Perfil del Estudiante - IE San José</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#003d27",
+                    "tertiary-container": "#00563a",
+                    "surface-container-highest": "#dce2f7",
+                    "on-tertiary-fixed": "#002113",
+                    "on-surface-variant": "#444653",
+                    "surface-variant": "#dce2f7",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#b8c4ff",
+                    "error-container": "#ffdad6",
+                    "background": "#f9f9ff",
+                    "surface-container-high": "#e1e8fd",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "primary-fixed": "#dde1ff",
+                    "outline": "#757684",
+                    "on-secondary-fixed-variant": "#444173",
+                    "surface-bright": "#f9f9ff",
+                    "error": "#ba1a1a",
+                    "on-tertiary-container": "#3fd298",
+                    "tertiary-fixed": "#6ffbbe",
+                    "primary-container": "#1e40af",
+                    "on-primary-fixed": "#001453",
+                    "on-secondary-fixed": "#181445",
+                    "primary": "#00288e",
+                    "secondary-fixed": "#e3dfff",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "surface-container-low": "#f1f3ff",
+                    "inverse-surface": "#293040",
+                    "surface-tint": "#3755c3",
+                    "on-primary-fixed-variant": "#173bab",
+                    "outline-variant": "#c4c5d5",
+                    "surface-container": "#e9edff",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "surface": "#f9f9ff",
+                    "secondary-container": "#c7c3fe",
+                    "on-surface": "#141b2b",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "surface-dim": "#d3daef",
+                    "inverse-on-surface": "#edf0ff",
+                    "secondary-fixed-dim": "#c4c1fb",
+                    "on-secondary-container": "#514f81",
+                    "secondary": "#5b598c",
+                    "on-primary-container": "#a8b8ff",
+                    "on-background": "#141b2b",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "xs": "4px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "base": "4px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "lg": "24px",
+                    "sm": "8px",
+                    "2xl": "48px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "title-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-tab {
+            border-bottom: 2px solid #00288e;
+            color: #00288e;
+            font-weight: 600;
+        }
+        .sidebar-active {
+            background-color: #1e40af;
+            color: #a8b8ff;
+            border-radius: 0.75rem;
+        }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #dce2f7; border-radius: 10px; }
+    </style>
+</head>
+<body class="bg-background text-on-surface font-body-md min-h-screen flex">
+<!-- SideNavBar (from JSON) -->
+<aside class="hidden lg:flex flex-col h-screen sticky top-0 py-md bg-surface-container-low border-r border-outline-variant w-64 shrink-0 overflow-y-auto">
+<div class="px-gutter mb-xl"><div class="flex items-center gap-3 mb-1"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCavrb87J7OaZp4OiAzlUXfIRAWzZ2FbLz2fZyCPuDn--5wgRZNEWnV1aAATfS2iNvo2cHo2_guys8KkcypTvdyXjECHIJVUH19hnVrbC76ncH1jIua9Lx5c8uzS48KmKqchhlgkkk92mnW6vGhZnGMsSr5qBhmleh-OSXVoNYYuvSyVDdADg0ACtQksrKZGwpBJ3DgpVo1THck68FKaso51jZ2fflwB8a8e52qSp1JvZyZ5wsPnxeUCJz-1bn81V2cKAY" alt="Gimnasio Americano ABC Logo" class="h-10 w-auto object-contain"><span class="text-primary font-bold leading-tight" style="font-family: Georgia, serif; font-size: 22px;">Gimnasio Americano ABC</span></div><p class="font-label-md text-label-md text-on-surface-variant">Management Portal</p></div>
+<nav class="flex-1 space-y-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-md">Dashboard</span>
+</a>
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 flex items-center gap-3 font-semibold scale-[0.98]" href="#">
+<span class="material-symbols-outlined" data-icon="school" style="font-variation-settings: 'FILL' 1;">school</span>
+<span class="font-label-md">Academic</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="fact_check">fact_check</span>
+<span class="font-label-md">Attendance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="font-label-md">Finance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="person_add">person_add</span>
+<span class="font-label-md">Enrollment</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-label-md">Calendar</span>
+</a>
+</nav>
+<div class="mt-auto pt-md border-t border-outline-variant/30 space-y-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="help">help</span>
+<span class="font-label-md">Help</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="font-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar (from JSON) -->
+<header class="flex justify-between items-center w-full px-gutter h-16 sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-outline-variant">
+<div class="flex items-center gap-gutter">
+<div class="flex items-center gap-2 lg:hidden"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDsPZ_iHnvy5ZTASCXJAliwtUahDfl6rHZAwJ4AuYpB1ExC-2ubR1v2ptpvLhxOA23zQpaCIc5LCVHgY2JpV8nu8pCoUZrvubQLp571kmAUPtpDO2XPxiPwrShjOa9ym-k5qOF36pQ22DB3Rbx2vVw3OZc9C5q8Kak_T8w63bg0igR44ZBD4JF3oafxJNIE0RFVLvz1O2irkGtoJj873VsK6XmEyKxmsEaTd2-G3QLS38Ar8JL6-DKkcQzcvt8DNWTwHD8" alt="Gimnasio Americano ABC Logo" class="h-10 w-auto object-contain"><span class="font-title-lg text-title-lg font-bold text-primary">Gimnasio Americano ABC</span></div>
+<div class="hidden md:flex items-center bg-surface-container-low px-4 py-2 rounded-full border border-outline-variant w-96">
+<span class="material-symbols-outlined text-outline" data-icon="search">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm w-full" placeholder="Search student records..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-4">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center text-on-primary-container font-bold text-xs border border-primary">
+                    AD
+                </div>
+</div>
+</header>
+<!-- Profile Canvas -->
+<div class="p-gutter max-w-container-max mx-auto w-full">
+<!-- Student Header Card -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 mb-gutter relative overflow-hidden">
+<!-- Background decoration -->
+<div class="absolute top-0 right-0 w-64 h-full opacity-5 pointer-events-none"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDRllE7stWabQKqVH6vz81ZG7tVhH3vTFrfEsaDBJJsRrYvk8UNJdF2gND59Z34Ipb--PeHiOgP8-KNZ7oDX63lPlYcXGjeyyN2V27zLwzff5Q4Jpo8AriJNdqJsT9EVXcsRzXdM79dVqNDbunLQZKEUfFqvDiYvBhsr5SOQk39oJkhQnOXRmmfHilGcvj2WVEUelhr-eR4ckB8Z76EQ4FEI9QCVE7spGDMQWAWWrlMYEoICeS9FcYY3af9ZH9wPllkV3g" class="w-full h-full object-contain opacity-20" alt="Canadian Rivera Logo" data-alt="A professional studio portrait of a 14-year-old student named Juan Pérez with a friendly, confident expression. He is wearing a clean, navy blue school uniform with the emblem of Canadian Rivera. The lighting is soft and high-key, creating a clean institutional look. The background is a minimalist, slightly blurred school library setting with muted blue and white tones." style="opacity: 0;"></div>
+<div class="flex flex-col md:flex-row items-center md:items-start gap-8 relative z-10">
+<div class="relative">
+<img class="w-32 h-32 md:w-40 md:h-40 rounded-xl object-cover border-4 border-surface shadow-sm" data-alt="A professional studio portrait of a 14-year-old student named Juan Pérez with a friendly, confident expression. He is wearing a clean, navy blue school uniform with the emblem of Canadian Rivera. The lighting is soft and high-key, creating a clean institutional look. The background is a minimalist, slightly blurred school library setting with muted blue and white tones." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBS9Zp6vGdT1s_ff9xxvuESQG42U1eBSaYrbkoyZGJbcfHg2et1uhKZKeny_O_mpUoJNlei3E8742IyMFLw5J7kwtm0MffJ2M4s2zYaCEguyF15DEeQXftJMU4R6Qk4q0MSHQ4Is_lPE2yaN-PyUa2vf_xQWpqRhzV7SHqjwJ6LXCtHgdOZGyxMsGD7Y6lXicWRVpBm2L8jWSXgy_jmnCEpnn4F6VkStS41orotTdBZ6a3rgquY5-7HDg">
+<span class="absolute -bottom-2 -right-2 bg-tertiary-fixed text-on-tertiary-fixed text-[10px] font-bold px-2 py-1 rounded-sm uppercase tracking-wider shadow-sm">Activo</span>
+</div>
+<div class="flex-1 text-center md:text-left">
+<div class="flex flex-col md:flex-row md:items-center gap-2 mb-2">
+<h2 class="font-display-lg text-[32px] md:text-display-lg text-primary leading-tight">Juan Pérez</h2>
+<div class="flex items-center justify-center md:justify-start gap-2">
+<span class="bg-primary-container/10 text-primary px-3 py-1 rounded-full text-label-sm font-bold border border-primary/20">EST-10234</span>
+</div>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="class">class</span>
+</div>
+<div>
+<p class="text-label-sm text-on-surface-variant uppercase">Grado</p>
+<p class="font-title-lg text-on-surface">8°A</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="star" style="font-variation-settings: 'FILL' 1;">star</span>
+</div>
+<div>
+<p class="text-label-sm text-on-surface-variant uppercase">Promedio</p>
+<p class="font-title-lg text-on-surface">4.8 / 5.0</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+</div>
+<div>
+<p class="text-label-sm text-on-surface-variant uppercase">Asistencia</p>
+<p class="font-title-lg text-on-surface">96.5%</p>
+</div>
+</div>
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" data-icon="verified_user">verified_user</span>
+</div>
+<div>
+<p class="text-label-sm text-on-surface-variant uppercase">Status</p>
+<p class="font-title-lg text-tertiary">Paz y Salvo</p>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-2 w-full md:w-auto">
+<button class="bg-primary text-on-primary px-6 py-3 rounded-lg font-label-md flex items-center justify-center gap-2 hover:opacity-90 transition-all">
+<span class="material-symbols-outlined" data-icon="edit">edit</span>
+                            Editar Perfil
+                        </button>
+<button class="bg-transparent border border-primary text-primary px-6 py-3 rounded-lg font-label-md flex items-center justify-center gap-2 hover:bg-primary/5 transition-all">
+<span class="material-symbols-outlined" data-icon="print">print</span>
+                            Reporte PDF
+                        </button>
+</div>
+</div>
+</div>
+<!-- Profile Navigation Tabs -->
+<div class="border-b border-outline-variant mb-6 overflow-x-auto">
+<div class="flex gap-8 whitespace-nowrap" id="tab-nav">
+<button class="pb-4 font-label-md text-on-surface-variant hover:text-primary transition-all active-tab" id="tab-info" onclick="switchTab('info')">Información Personal</button>
+<button class="pb-4 font-label-md text-on-surface-variant hover:text-primary transition-all" id="tab-academic" onclick="switchTab('academic')">Información Académica</button>
+<button class="pb-4 font-label-md text-on-surface-variant hover:text-primary transition-all" id="tab-guardians" onclick="switchTab('guardians')">Acudientes</button>
+<button class="pb-4 font-label-md text-on-surface-variant hover:text-primary transition-all" id="tab-grades" onclick="switchTab('grades')">Calificaciones</button>
+<button class="pb-4 font-label-md text-on-surface-variant hover:text-primary transition-all" id="tab-attendance" onclick="switchTab('attendance')">Asistencia</button>
+<button class="pb-4 font-label-md text-on-surface-variant hover:text-primary transition-all" id="tab-docs" onclick="switchTab('docs')">Documentos</button>
+</div>
+</div>
+<!-- Tab Content Sections -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter" id="content-container">
+<!-- Tab: Personal Info (Default) -->
+<div class="lg:col-span-3 grid grid-cols-1 lg:grid-cols-3 gap-gutter transition-all duration-300" id="section-info">
+<div class="lg:col-span-2 space-y-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<h3 class="font-title-lg text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="person">person</span>
+                                Datos Biográficos
+                            </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Nombres Completos</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">Juan David Pérez Rodríguez</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Tipo de Documento</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">Tarjeta de Identidad</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Número de Identidad</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">1.023.456.789</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Fecha de Nacimiento</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">15 de Mayo, 2010 (14 años)</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Lugar de Nacimiento</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">Bogotá, Colombia</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Género</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">Masculino</p>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<h3 class="font-title-lg text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="contact_page">contact_page</span>
+                                Contacto y Ubicación
+                            </h3>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-6">
+<div class="md:col-span-2">
+<label class="font-label-sm text-on-surface-variant block mb-1">Dirección de Residencia</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">Calle 45 # 23 - 10, Edificio El Roble, Apto 402</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Barrio</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">San José Obrero</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Teléfono Fijo</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">(601) 456-7890</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Celular Estudiante</label>
+<p class="font-body-md text-on-surface border-b border-surface-container-high pb-2">+57 312 456 7890</p>
+</div>
+<div>
+<label class="font-label-sm text-on-surface-variant block mb-1">Correo Institucional</label>
+<p class="font-body-md text-primary font-semibold border-b border-surface-container-high pb-2">j.perez@gimnasioamericanoabc.edu.co</p>
+</div>
+</div>
+</div>
+</div>
+<div class="space-y-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<h3 class="font-title-lg text-primary mb-6 flex items-center gap-2">
+<span class="material-symbols-outlined" data-icon="medical_services">medical_services</span>
+                                Información Médica
+                            </h3>
+<div class="space-y-4">
+<div class="flex justify-between items-center py-2 border-b border-surface-container-high">
+<span class="text-label-md text-on-surface-variant">RH</span>
+<span class="font-semibold text-error">O Positive</span>
+</div>
+<div class="flex justify-between items-center py-2 border-b border-surface-container-high">
+<span class="text-label-md text-on-surface-variant">EPS</span>
+<span class="font-semibold">Sanitas</span>
+</div>
+<div class="flex justify-between items-start py-2 border-b border-surface-container-high">
+<span class="text-label-md text-on-surface-variant">Alergias</span>
+<span class="font-semibold text-right">Ninguna reportada</span>
+</div>
+<div class="flex justify-between items-start py-2">
+<span class="text-label-md text-on-surface-variant">Condiciones</span>
+<span class="font-semibold text-right">Ninguna</span>
+</div>
+</div>
+<div class="mt-6 bg-surface-container-low p-4 rounded-lg">
+<p class="text-label-sm text-on-surface-variant italic">"En caso de emergencia contactar a la madre de inmediato."</p>
+</div>
+</div>
+<!-- Mini map visualization -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-2 h-48 overflow-hidden relative group">
+<div class="absolute inset-0 bg-cover bg-center transition-transform group-hover:scale-105" data-alt="A stylized, minimalist vector map of a residential neighborhood in a Latin American city, featuring clean lines, professional institutional blue and gray tones, and a single prominent red location pin marking a specific address. The style is modern and cartographic, fitting for a corporate administrative dashboard." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuC40b3WefiSyXKKzDS04f_nPN77DVNy5_3-s5CBudWxglIGE8JWSi04CSTK7Twxu-bI5tI4DxPctXlTjUkJPwJ-dfKcGxxywrmeoDnBf1GMuwmcTMeKxISffHlybPytW6GN8H9klf1LhK_AsgMdcdrUEZ3niOtqREnKVr5tGp-sEeHoyh-y7K-vSID10JUBz6iddIhFoBz2IzEVrHlaSxS5BN-lkhYPfBin8XdfKPVUBCSqhS4wCZJLBw')"></div>
+<div class="absolute bottom-4 left-4 bg-white/90 backdrop-blur-md px-3 py-1 rounded-full text-xs font-bold text-primary shadow-sm">Ubicación Residencial</div>
+</div>
+</div>
+</div>
+<!-- Tab: Grades (Hidden by default) -->
+<div class="hidden lg:col-span-3 space-y-6" id="section-grades">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="p-6 border-b border-outline-variant flex justify-between items-center">
+<h3 class="font-title-lg text-primary">Boletín de Calificaciones - Periodo 2</h3>
+<div class="flex gap-2">
+<span class="bg-surface-container-high px-3 py-1 rounded-full text-label-sm">Año Lectivo 2024</span>
+</div>
+</div>
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-6 py-4 font-label-sm text-on-surface-variant uppercase">Asignatura</th>
+<th class="px-6 py-4 font-label-sm text-on-surface-variant uppercase">Docente</th>
+<th class="px-6 py-4 font-label-sm text-on-surface-variant uppercase text-center">Fallas</th>
+<th class="px-6 py-4 font-label-sm text-on-surface-variant uppercase text-center">Nota</th>
+<th class="px-6 py-4 font-label-sm text-on-surface-variant uppercase">Desempeño</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-6 py-4 font-semibold">Matemáticas</td>
+<td class="px-6 py-4 text-on-surface-variant">Carlos Restrepo</td>
+<td class="px-6 py-4 text-center">2</td>
+<td class="px-6 py-4 text-center"><span class="bg-primary text-on-primary px-2 py-1 rounded-sm font-bold">4.8</span></td>
+<td class="px-6 py-4"><span class="text-tertiary-container bg-tertiary/10 px-2 py-0.5 rounded text-xs font-bold">Superior</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-6 py-4 font-semibold">Lengua Castellana</td>
+<td class="px-6 py-4 text-on-surface-variant">Marta Lucia Bernal</td>
+<td class="px-6 py-4 text-center">0</td>
+<td class="px-6 py-4 text-center"><span class="bg-primary text-on-primary px-2 py-1 rounded-sm font-bold">4.5</span></td>
+<td class="px-6 py-4"><span class="text-tertiary-container bg-tertiary/10 px-2 py-0.5 rounded text-xs font-bold">Superior</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-6 py-4 font-semibold">Ciencias Naturales</td>
+<td class="px-6 py-4 text-on-surface-variant">Jorge Iván Duque</td>
+<td class="px-6 py-4 text-center">1</td>
+<td class="px-6 py-4 text-center"><span class="bg-primary text-on-primary px-2 py-1 rounded-sm font-bold">4.2</span></td>
+<td class="px-6 py-4"><span class="text-secondary bg-secondary-container px-2 py-0.5 rounded text-xs font-bold">Alto</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-6 py-4 font-semibold">Inglés Intermedio</td>
+<td class="px-6 py-4 text-on-surface-variant">Wilson Smith</td>
+<td class="px-6 py-4 text-center">3</td>
+<td class="px-6 py-4 text-center"><span class="bg-primary text-on-primary px-2 py-1 rounded-sm font-bold">5.0</span></td>
+<td class="px-6 py-4"><span class="text-tertiary-container bg-tertiary/10 px-2 py-0.5 rounded text-xs font-bold">Superior</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="px-6 py-4 font-semibold">Educación Física</td>
+<td class="px-6 py-4 text-on-surface-variant">Ricardo Mejía</td>
+<td class="px-6 py-4 text-center">0</td>
+<td class="px-6 py-4 text-center"><span class="bg-primary text-on-primary px-2 py-1 rounded-sm font-bold">4.9</span></td>
+<td class="px-6 py-4"><span class="text-tertiary-container bg-tertiary/10 px-2 py-0.5 rounded text-xs font-bold">Superior</span></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- Tab: Guardians (Hidden by default) -->
+<div class="hidden lg:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-gutter" id="section-guardians">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6">
+<div class="flex items-center gap-4 mb-6">
+<img class="w-16 h-16 rounded-full object-cover" data-alt="A detailed portrait of a professional middle-aged woman named María Gómez, with a kind and responsible look. She is dressed in business casual attire. The image is set in a bright, modern corporate office interior with soft natural light and a clean institutional color palette of blues and soft grays." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCl1JP8XBEgTccv7D19spT3k61bJaZE_zDNhAgMQOcpU9dZzZkZ8FDScYcAoIROGC1mMEJKFs4IlZiCV8Q_oqvZxqnTFqcleCP7YsGM3vdVIuhFhxEPxuaMk3j4IgFwAdBiaDTxi4-RARNfmWycZlAvxAOOWzGrbwWgx-7Z481cynYVE882GaKYsNb2I1bJnUM4A0yYEvigoFRB9fnvYdo7TIEY08jnyc83SUYG8TCoGnemfmSbyy8yVA">
+<div>
+<h4 class="font-title-lg text-on-surface">María Gómez</h4>
+<span class="bg-primary/10 text-primary px-2 py-0.5 rounded text-[10px] font-bold uppercase">Acudiente Principal / Madre</span>
+</div>
+</div>
+<div class="space-y-4">
+<div class="flex justify-between border-b border-surface-container-high pb-2">
+<span class="text-on-surface-variant">Cédula</span>
+<span class="font-medium">52.345.678</span>
+</div>
+<div class="flex justify-between border-b border-surface-container-high pb-2">
+<span class="text-on-surface-variant">Ocupación</span>
+<span class="font-medium">Contadora Pública</span>
+</div>
+<div class="flex justify-between border-b border-surface-container-high pb-2">
+<span class="text-on-surface-variant">Empresa</span>
+<span class="font-medium">Consultores Asociados</span>
+</div>
+<div class="flex justify-between border-b border-surface-container-high pb-2">
+<span class="text-on-surface-variant">Teléfono</span>
+<span class="font-medium">+57 300 987 6543</span>
+</div>
+<div class="flex justify-between">
+<span class="text-on-surface-variant">Correo</span>
+<span class="font-medium">m.gomez@email.com</span>
+</div>
+</div>
+<button class="mt-8 w-full py-2 border border-outline-variant rounded-lg text-label-md flex items-center justify-center gap-2 hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined text-sm" data-icon="chat">chat</span>
+                            Enviar Mensaje
+                        </button>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-6 border-dashed flex flex-col items-center justify-center text-on-surface-variant opacity-60">
+<span class="material-symbols-outlined text-4xl mb-2" data-icon="person_add">person_add</span>
+<p class="font-label-md">Agregar Segundo Acudiente</p>
+<p class="text-[11px]">Padre o Tutor Legal</p>
+</div>
+</div>
+</div>
+</div>
+</main>
+<script>
+        function switchTab(tabName) {
+            // Hide all sections
+            const sections = ['info', 'academic', 'guardians', 'grades', 'attendance', 'docs'];
+            sections.forEach(sec => {
+                const element = document.getElementById('section-' + sec);
+                if (element) element.classList.add('hidden');
+                
+                const btn = document.getElementById('tab-' + sec);
+                if (btn) btn.classList.remove('active-tab');
+            });
+
+            // Show target section
+            const targetSec = document.getElementById('section-' + tabName);
+            if (targetSec) {
+                targetSec.classList.remove('hidden');
+            } else {
+                // Fallback for demo: show personal info if tab doesn't have a view yet
+                document.getElementById('section-info').classList.remove('hidden');
+            }
+
+            // Update tab styling
+            const targetBtn = document.getElementById('tab-' + tabName);
+            if (targetBtn) targetBtn.classList.add('active-tab');
+        }
+
+        // Simple animation for numbers (e.g. grades)
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Profile loaded for Juan Pérez');
+        });
+    </script>
+
+
+
+
+
+
+</body></html>

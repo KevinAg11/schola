@@ -1,0 +1,321 @@
+<!DOCTYPE html><html class="light" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Calificaciones - Gimnasio Americano ABC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#c7c3fe",
+                        "outline": "#757684",
+                        "on-surface-variant": "#444653",
+                        "surface-dim": "#d3daef",
+                        "inverse-primary": "#b8c4ff",
+                        "on-secondary-fixed-variant": "#444173",
+                        "background": "#f9f9ff",
+                        "on-primary-fixed-variant": "#173bab",
+                        "surface-container-low": "#f1f3ff",
+                        "on-tertiary-container": "#3fd298",
+                        "primary": "#00288e",
+                        "inverse-on-surface": "#edf0ff",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e1e8fd",
+                        "on-secondary-container": "#514f81",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-container": "#a8b8ff",
+                        "inverse-surface": "#293040",
+                        "surface": "#f9f9ff",
+                        "on-tertiary-fixed": "#002113",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "outline-variant": "#c4c5d5",
+                        "surface-container-highest": "#dce2f7",
+                        "error": "#ba1a1a",
+                        "surface-bright": "#f9f9ff",
+                        "on-primary-fixed": "#001453",
+                        "on-secondary-fixed": "#181445",
+                        "primary-fixed": "#dde1ff",
+                        "primary-container": "#1e40af",
+                        "tertiary-container": "#00563a",
+                        "tertiary-fixed": "#6ffbbe",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "on-background": "#141b2b",
+                        "tertiary": "#003d27",
+                        "surface-tint": "#3755c3",
+                        "surface-container": "#e9edff",
+                        "secondary-fixed": "#e3dfff",
+                        "secondary-fixed-dim": "#c4c1fb",
+                        "secondary": "#5b598c",
+                        "on-secondary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "surface-variant": "#dce2f7",
+                        "on-surface": "#141b2b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "container-max": "1280px",
+                        "base": "4px",
+                        "gutter": "24px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "3xl": "64px",
+                        "sm": "8px",
+                        "xl": "32px",
+                        "2xl": "48px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "600" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col md:flex-row">
+<!-- SideNavBar (Desktop) -->
+<nav class="hidden lg:flex flex-col fixed left-0 top-0 h-full py-lg px-md w-64 z-40 bg-surface-container-low dark:bg-inverse-surface border-r border-outline-variant dark:border-outline">
+<div class="flex items-center gap-sm mb-xl">
+<img alt="Escudo Gimnasio Americano ABC" class="h-10 w-10 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuC3Nww2onSJos5v6ivjQUID-sXQjIVQaLSVwN3XwAw1TYEEblhrv9hT_jJNvS73VDJgJXKPy-BaJ3urb34WEa7c8rs7bPTDQ8e-2zIlkbRe966gEM-1WgsqYGiuAaIu9fByMXsOC7K-QY3Dj_blxDrmTyKqKzlKnXzalbp8iZA0v5VI9ci1yPPQFj3kxatHhN-o4vz_-b2KUmTJYr9fWWe24Jggf0vLpKlI2r-9K18tkR2juKL4YbNX3PQ0CewUvCfOwCE">
+<div>
+<h1 class="font-headline-md text-headline-md text-primary dark:text-inverse-primary">Gimnasio Americano ABC</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Portal de Padres</p>
+</div>
+</div>
+<div class="flex-1 flex flex-col gap-sm">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high hover:bg-surface-container-highest dark:hover:bg-on-secondary-fixed-variant transition-all font-label-md text-label-md scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg bg-primary-container text-on-primary-container font-semibold font-label-md text-label-md scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="school" data-weight="fill" style="font-variation-settings: 'FILL' 1;">school</span>
+<span class="">Académico</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high hover:bg-surface-container-highest dark:hover:bg-on-secondary-fixed-variant transition-all font-label-md text-label-md scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="">Asistencia</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high hover:bg-surface-container-highest dark:hover:bg-on-secondary-fixed-variant transition-all font-label-md text-label-md scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="">Finanzas</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high hover:bg-surface-container-highest dark:hover:bg-on-secondary-fixed-variant transition-all font-label-md text-label-md scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="app_registration">app_registration</span>
+<span class="">Matrícula</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high hover:bg-surface-container-highest dark:hover:bg-on-secondary-fixed-variant transition-all font-label-md text-label-md scale-95 active:scale-90 transition-transform" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="">Calendario</span>
+</a>
+</div>
+</nav>
+<!-- TopNavBar (Mobile) -->
+<header class="flex justify-between items-center w-full px-lg h-16 sticky top-0 z-50 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline lg:hidden">
+<div class="flex items-center gap-sm">
+<img alt="Gimnasio Americano ABC Logo" class="h-8 w-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCE57yIpv2-Rdqg0sRouTMXedpPaGHpMQRW77J96ssQkZtdx0qvukfhFwEchjoXXyo_NsEIPZ1R8lna5ec_B97SuxqUNQ-QBsBe6hwgNl9EH5zqa1vYWKtLXQ9F1a2yWFgIL9MRFH-AhuB8exChQwuLoHy_xsXcXt-u0ojsyMaIr61Q7Z_50O_eg6F2wxmb2wsUelfGbe9JTbWOaJm7sjz07w7Jjq9lpw1vI0Vsu8BGUAMPwjSMnWLz_1M4heayHWtwNj8">
+<span class="text-title-lg font-headline-lg text-primary dark:text-inverse-primary">Gimnasio Americano ABC</span>
+</div>
+<div class="flex items-center gap-md">
+<span class="material-symbols-outlined cursor-pointer duration-200 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-colors p-sm rounded-full" data-icon="notifications">notifications</span>
+<span class="material-symbols-outlined cursor-pointer duration-200 hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-colors p-sm rounded-full" data-icon="settings">settings</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="flex-1 lg:ml-64 p-margin-mobile md:p-gutter max-w-container-max mx-auto w-full">
+<header class="mb-xl flex flex-col md:flex-row md:items-end justify-between gap-md">
+<div>
+<h2 class="font-headline-lg text-headline-lg md:text-headline-lg text-on-surface mb-xs">Calificaciones</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Juan Pérez 8°A - Periodo Académico 2024</p>
+</div>
+<button class="bg-primary text-on-primary font-label-md text-label-md px-lg py-sm rounded-full flex items-center gap-sm hover:bg-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined text-[18px]" data-icon="download">download</span>
+                Descargar Boletín
+            </button>
+</header>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Overall Average Card (Spans 4 cols on desktop) -->
+<div class="col-span-1 md:col-span-4 bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col items-center justify-center text-center shadow-sm relative overflow-hidden">
+<div class="absolute -top-10 -right-10 w-32 h-32 bg-primary-container/10 rounded-full blur-2xl"></div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-md">Promedio General</h3>
+<div class="w-32 h-32 rounded-full border-4 border-primary-container flex items-center justify-center mb-md relative">
+<span class="font-display-lg text-display-lg text-primary">8.5</span>
+<svg class="absolute inset-0 w-full h-full -rotate-90" viewBox="0 0 100 100">
+<circle class="text-surface-variant" cx="50" cy="50" fill="none" r="45" stroke="currentColor" stroke-width="4"></circle>
+<circle class="text-primary" cx="50" cy="50" fill="none" r="45" stroke="currentColor" stroke-dasharray="282.7" stroke-dashoffset="42.4" stroke-width="4"></circle>
+</svg>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Rendimiento Destacado</p>
+<div class="mt-4 px-md py-xs bg-tertiary-container/10 text-tertiary-container rounded-full font-label-sm text-label-sm">
+                    +0.3 vs periodo anterior
+                </div>
+</div>
+<!-- Subject List (Spans 8 cols on desktop) -->
+<div class="col-span-1 md:col-span-8 bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden shadow-sm flex flex-col">
+<div class="p-lg border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+<h3 class="font-title-lg text-title-lg text-on-surface">Periodo Vigente (Q2)</h3>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Actualizado hace 2 días</span>
+</div>
+<div class="flex-1 overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-bright border-b border-outline-variant">
+<th class="py-sm px-lg font-label-sm text-label-sm text-on-surface-variant">Materia</th>
+<th class="py-sm px-lg font-label-sm text-label-sm text-on-surface-variant text-right">Nota</th>
+<th class="py-sm px-lg font-label-sm text-label-sm text-on-surface-variant">Estado</th>
+<th class="py-sm px-lg font-label-sm text-label-sm text-on-surface-variant text-right">Ausencias</th>
+</tr>
+</thead>
+<tbody class="font-body-sm text-body-sm text-on-surface divide-y divide-surface-variant">
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-md px-lg font-medium">Matemáticas Avanzadas</td>
+<td class="py-md px-lg text-right font-semibold text-primary">9.2</td>
+<td class="py-md px-lg">
+<span class="inline-flex items-center px-2 py-1 rounded-sm bg-[#10B981]/10 text-[#10B981] text-[10px] font-bold uppercase tracking-wider">Aprobado</span>
+</td>
+<td class="py-md px-lg text-right text-on-surface-variant">0</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-md px-lg font-medium">Literatura Contemporánea</td>
+<td class="py-md px-lg text-right font-semibold text-primary">8.8</td>
+<td class="py-md px-lg">
+<span class="inline-flex items-center px-2 py-1 rounded-sm bg-[#10B981]/10 text-[#10B981] text-[10px] font-bold uppercase tracking-wider">Aprobado</span>
+</td>
+<td class="py-md px-lg text-right text-on-surface-variant">1</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-md px-lg font-medium">Ciencias Físicas</td>
+<td class="py-md px-lg text-right font-semibold text-on-surface">7.5</td>
+<td class="py-md px-lg">
+<span class="inline-flex items-center px-2 py-1 rounded-sm bg-[#F59E0B]/10 text-[#F59E0B] text-[10px] font-bold uppercase tracking-wider">En Riesgo</span>
+</td>
+<td class="py-md px-lg text-right text-on-surface-variant">3</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-md px-lg font-medium">Historia Universal</td>
+<td class="py-md px-lg text-right font-semibold text-primary">9.5</td>
+<td class="py-md px-lg">
+<span class="inline-flex items-center px-2 py-1 rounded-sm bg-[#10B981]/10 text-[#10B981] text-[10px] font-bold uppercase tracking-wider">Aprobado</span>
+</td>
+<td class="py-md px-lg text-right text-on-surface-variant">0</td>
+</tr>
+<tr class="hover:bg-surface-container-low transition-colors">
+<td class="py-md px-lg font-medium">Educación Física</td>
+<td class="py-md px-lg text-right font-semibold text-primary">10.0</td>
+<td class="py-md px-lg">
+<span class="inline-flex items-center px-2 py-1 rounded-sm bg-[#10B981]/10 text-[#10B981] text-[10px] font-bold uppercase tracking-wider">Aprobado</span>
+</td>
+<td class="py-md px-lg text-right text-on-surface-variant">0</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- History Section (Full width) -->
+<div class="col-span-1 md:col-span-12 mt-lg">
+<h3 class="font-title-lg text-title-lg text-on-surface mb-md">Historial de Periodos</h3>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-md">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Periodo 1 (Q1)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Feb - May 2024</p>
+</div>
+<div class="flex items-center gap-md">
+<div class="text-right">
+<span class="block font-title-lg text-title-lg text-primary">8.2</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">Promedio</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Periodo 4 (Q4)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Oct - Dic 2023</p>
+</div>
+<div class="flex items-center gap-md">
+<div class="text-right">
+<span class="block font-title-lg text-title-lg text-on-surface">7.9</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">Promedio</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</div>
+</div>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md flex items-center justify-between hover:shadow-md transition-shadow cursor-pointer">
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Periodo 3 (Q3)</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Jul - Sep 2023</p>
+</div>
+<div class="flex items-center gap-md">
+<div class="text-right">
+<span class="block font-title-lg text-title-lg text-primary">8.4</span>
+<span class="block font-label-sm text-label-sm text-on-surface-variant">Promedio</span>
+</div>
+<span class="material-symbols-outlined text-outline-variant">chevron_right</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- BottomNavBar (Mobile) -->
+<nav class="md:hidden fixed bottom-0 w-full bg-surface border-t border-outline-variant z-50 flex justify-around items-center h-16 pb-safe">
+<a class="flex flex-col items-center justify-center w-full h-full text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-[10px] mt-1">Dashboard</span>
+</a>
+<a class="flex flex-col items-center justify-center w-full h-full text-primary" href="#">
+<span class="material-symbols-outlined" data-icon="school" data-weight="fill" style="font-variation-settings: 'FILL' 1;">school</span>
+<span class="font-label-sm text-[10px] mt-1">Académico</span>
+</a>
+<a class="flex flex-col items-center justify-center w-full h-full text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="font-label-sm text-[10px] mt-1">Asistencia</span>
+</a>
+<a class="flex flex-col items-center justify-center w-full h-full text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="more_horiz">more_horiz</span>
+<span class="font-label-sm text-[10px] mt-1">Más</span>
+</a>
+</nav>
+</body></html>

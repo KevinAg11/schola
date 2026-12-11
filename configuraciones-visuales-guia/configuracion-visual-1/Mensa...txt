@@ -1,0 +1,392 @@
+<!DOCTYPE html><html class="light" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Mensajes - Gimnasio Americano ABC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "primary-fixed-dim": "#b8c4ff",
+                        "surface-container": "#e9edff",
+                        "tertiary-container": "#00563a",
+                        "outline-variant": "#c4c5d5",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "tertiary": "#003d27",
+                        "on-secondary-fixed": "#181445",
+                        "inverse-on-surface": "#edf0ff",
+                        "tertiary-fixed": "#6ffbbe",
+                        "background": "#f9f9ff",
+                        "on-surface-variant": "#444653",
+                        "outline": "#757684",
+                        "on-error-container": "#93000a",
+                        "primary-fixed": "#dde1ff",
+                        "on-secondary-container": "#514f81",
+                        "primary": "#00288e",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-highest": "#dce2f7",
+                        "surface-dim": "#d3daef",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-fixed": "#001453",
+                        "on-background": "#141b2b",
+                        "on-primary-fixed-variant": "#173bab",
+                        "on-primary-container": "#a8b8ff",
+                        "surface-container-high": "#e1e8fd",
+                        "secondary-fixed": "#e3dfff",
+                        "surface-variant": "#dce2f7",
+                        "error": "#ba1a1a",
+                        "surface-tint": "#3755c3",
+                        "surface-container-low": "#f1f3ff",
+                        "on-secondary-fixed-variant": "#444173",
+                        "inverse-surface": "#293040",
+                        "on-error": "#ffffff",
+                        "on-surface": "#141b2b",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "secondary-container": "#c7c3fe",
+                        "inverse-primary": "#b8c4ff",
+                        "on-tertiary-fixed": "#002113",
+                        "on-secondary": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#c4c1fb",
+                        "surface": "#f9f9ff",
+                        "primary-container": "#1e40af",
+                        "secondary": "#5b598c",
+                        "surface-bright": "#f9f9ff",
+                        "on-tertiary-container": "#3fd298",
+                        "error-container": "#ffdad6"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "2xl": "48px",
+                        "container-max": "1280px",
+                        "base": "4px",
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "3xl": "64px",
+                        "lg": "24px",
+                        "sm": "8px",
+                        "xl": "32px",
+                        "gutter": "24px",
+                        "md": "16px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "body-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "600" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        .scrollbar-hide::-webkit-scrollbar {
+            display: none;
+        }
+        .scrollbar-hide {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-background font-body-md min-h-screen flex flex-col md:flex-row">
+<!-- Mobile Top Navigation Bar (Shown only on Mobile) -->
+<header class="md:hidden flex justify-between items-center px-md py-sm bg-surface-container-lowest border-b border-outline-variant z-50 fixed w-full top-0">
+<div class="flex items-center gap-sm"><img alt="Logo Institucional Gimnasio Americano ABC" class="h-8 w-auto" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBeNpzC9mr90u-EEYaPeofuTRUiT_bAPJkdtstM8dEi8gsOLxLItFXVXnXwahMK8_NmY8gfI1aE7AHoBFkDAE7k4DMNgVT4QOPcVYoVM9B6yzkAjoZObgiTJ5FyknAeg840fRUMvXNiGswilo1wssorZpGGazG4fshodh30INje9LCHQROn1tnaFIPHvGEEhrtaRPYGNKATRSc9htoWkPh1mY3d2yjD5SObHrX4y2-Pcvi38KrrvYUYOXpnWyPoBGsRt6Q">
+<span class="font-headline-md text-headline-md text-primary font-serif">Gimnasio Americano ABC</span></div>
+<button class="p-xs text-on-surface-variant focus:outline-none">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+</button>
+</header>
+<!-- Side Navigation Bar (Hidden on Mobile, persistent on Desktop) -->
+<nav class="hidden md:flex bg-surface-container-lowest h-full w-64 fixed left-0 top-0 border-r border-outline-variant flex-col p-md z-40">
+<div class="flex items-center gap-md mb-xl px-sm"><img alt="Logo Institucional Gimnasio Americano ABC" class="h-12 w-auto" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB756c6L4nPWB6uYoudViEnA9VPaGyB-FCS2RIAsBrZhFNbIadnTR0_4RERefurs7Q2Bgpc4qMWmsjq6nEHzzp1fqTT-D2qdNG9emTVucTPXcfchxUsmaLukHeDO1pQERILL9Qe3IAlRMPaM_6TiEnhsx0Qi89f7mol9gQ6aHex3XMJb35fLH4agpHNXSDl0JBAJ3FPP1Gj0fbCg2PIwZds1hfdG3AteUlKhS3dq_mH4KmgJBI7p9Uv_RwiHiirLNMA1Iw">
+<div>
+<h1 class="font-headline-md text-headline-md text-primary font-serif leading-none">Gimnasio Americano ABC</h1>
+<span class="font-label-sm text-label-sm text-on-surface-variant block mt-xs">Portal Docente</span>
+</div></div>
+<ul class="flex flex-col gap-xs flex-1">
+<!-- Inactive -->
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="dashboard">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+</li>
+<!-- Inactive -->
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="school">school</span>
+<span class="font-label-md text-label-md">Académico</span>
+</a>
+</li>
+<!-- Inactive -->
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="assignment_turned_in">assignment_turned_in</span>
+<span class="font-label-md text-label-md">Asistencia</span>
+</a>
+</li>
+<!-- Inactive -->
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="calendar_month">calendar_month</span>
+<span class="font-label-md text-label-md">Calendario</span>
+</a>
+</li>
+<!-- Active -->
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-xl bg-secondary-container text-on-secondary-container font-bold transition-transform scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="mail" data-weight="fill" style="font-variation-settings: 'FILL' 1;">mail</span>
+<span class="font-label-md text-label-md">Mensajes</span>
+</a>
+</li>
+</ul>
+<div class="mt-auto border-t border-outline-variant pt-md">
+<ul class="flex flex-col gap-xs">
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="settings">settings</span>
+<span class="font-label-md text-label-md">Configuración</span>
+</a>
+</li>
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-xl text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary transition-colors" data-icon="logout">logout</span>
+<span class="font-label-md text-label-md">Cerrar Sesión</span>
+</a>
+</li>
+</ul>
+</div>
+</nav>
+<!-- Main Content Area -->
+<main class="flex-1 flex flex-col md:ml-64 mt-[64px] md:mt-0 min-h-screen bg-background">
+<!-- Desktop Top Navigation Bar (Hidden on Mobile) -->
+<div class="hidden md:flex bg-surface fixed top-0 right-0 w-[calc(100%-16rem)] h-16 border-b border-outline-variant justify-between items-center px-lg py-sm z-40">
+<!-- Search on Left -->
+<div class="relative w-96">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="w-full pl-xl pr-sm py-xs bg-surface-container-low border border-outline-variant rounded-full font-body-sm text-body-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-all" placeholder="Buscar mensajes..." type="text">
+</div>
+<div class="flex items-center gap-md">
+<button class="p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full opacity-80 hover:opacity-100 transition-all relative">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+<span class="absolute top-1 right-1 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full opacity-80 hover:opacity-100 transition-all">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant cursor-pointer ml-sm">
+<img alt="Foto de Perfil del Docente" class="w-full h-full object-cover" data-alt="A professional headshot of a teacher, well-lit, modern corporate style, light background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqPlCarLk979nWlov0NHOE4ORlg1ZEfddPT1upWY1eQ_6MUJprsSTF_NszRQEk_ONyjsFufRJyQiPeGSOAVFDVqBqdnChnl_EqoSQv5lllrPCvcLCcF5wuRA4drW0Hq_8qeD3fV0Re1sBbj4ESqnIBAFO5z8G_eftXK1RqI6vaHTnh3WUmQjjTjQPuAk0LhNV1DgvpnrrFTWC2_aeEA6OZ8DwyuKvlD_6UMmcSPzIrqsk-pYayWZwotA">
+</div>
+</div>
+</div>
+<!-- Messaging Layout -->
+<div class="flex-1 flex flex-col md:flex-row h-[calc(100vh-64px)] overflow-hidden mt-0 md:mt-16">
+<!-- Inbox List (Left Panel) -->
+<div class="w-full md:w-1/3 lg:w-1/4 flex flex-col bg-surface-container-lowest border-r border-outline-variant h-full">
+<!-- Inbox Header & Actions -->
+<div class="p-lg border-b border-outline-variant bg-surface-container-lowest sticky top-0 z-10 flex flex-col gap-md">
+<div class="flex justify-between items-center">
+<h2 class="font-title-lg text-title-lg text-on-background">Bandeja de Entrada</h2>
+</div>
+<button class="w-full flex justify-center items-center gap-sm bg-primary text-on-primary py-sm px-md rounded-full font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm">
+<span class="material-symbols-outlined" data-icon="edit_square">edit_square</span>
+                        Nuevo Comunicado
+                    </button>
+<!-- Tabs -->
+<div class="flex gap-4 border-b border-outline-variant">
+<button class="pb-xs font-label-md text-label-md text-primary font-bold border-b-2 border-primary">
+                            Recibidos
+                        </button>
+<button class="pb-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors">
+                            Enviados
+                        </button>
+<button class="pb-xs font-label-md text-label-md text-on-surface-variant hover:text-primary transition-colors">
+                            Circulares
+                        </button>
+</div>
+</div>
+<!-- Message List (Scrollable) -->
+<div class="flex-1 overflow-y-auto scrollbar-hide bg-background">
+<!-- Selected Message Item -->
+<div class="p-md bg-secondary-container border-l-4 border-primary cursor-pointer hover:bg-surface-container-highest transition-colors">
+<div class="flex justify-between items-start mb-xs">
+<span class="font-label-md text-label-md text-on-background font-semibold truncate w-3/4">Familia Gómez Martínez</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">10:45 AM</span>
+</div>
+<h4 class="font-body-sm text-body-sm text-on-background font-medium mb-xs truncate">Consulta sobre excursión a la granja</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">Estimado profesor, quisiera saber si aún hay cupo para que mi hijo Andrés participe en la salida del viernes...</p>
+<div class="mt-sm flex gap-2">
+<span class="px-2 py-0.5 rounded-sm bg-surface-tint/10 text-surface-tint font-label-sm text-label-sm">Acudiente</span>
+</div>
+</div>
+<!-- Unread Message Item -->
+<div class="p-md bg-surface-container-lowest border-b border-outline-variant cursor-pointer hover:bg-surface-container-low transition-colors relative">
+<div class="absolute left-2 top-4 w-2 h-2 rounded-full bg-primary"></div>
+<div class="flex justify-between items-start mb-xs pl-sm">
+<span class="font-label-md text-label-md text-on-background font-bold truncate w-3/4">Rectoría</span>
+<span class="font-label-sm text-label-sm text-primary font-bold">Ayer</span>
+</div>
+<h4 class="font-body-sm text-body-sm text-on-background font-bold mb-xs truncate pl-sm">Circular 045: Cierre de Trimestre</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 pl-sm">Por medio de la presente, se les recuerda que el próximo viernes es el cierre de notas del segundo trimestre...</p>
+<div class="mt-sm flex gap-2 pl-sm">
+<span class="px-2 py-0.5 rounded-sm bg-tertiary/10 text-tertiary font-label-sm text-label-sm">Circular</span>
+<span class="material-symbols-outlined text-outline text-[16px]" data-icon="attachment">attachment</span>
+</div>
+</div>
+<!-- Read Message Item -->
+<div class="p-md bg-surface-container-lowest border-b border-outline-variant cursor-pointer hover:bg-surface-container-low transition-colors">
+<div class="flex justify-between items-start mb-xs pl-sm">
+<span class="font-label-md text-label-md text-on-background truncate w-3/4">Coord. Disciplina</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Lun</span>
+</div>
+<h4 class="font-body-sm text-body-sm text-on-background mb-xs truncate pl-sm">Reporte de llegada tarde - Grado 5B</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 pl-sm">Adjunto el consolidado semanal de llegadas tarde para que lo revise con los estudiantes en dirección de grupo.</p>
+</div>
+<!-- Read Message Item -->
+<div class="p-md bg-surface-container-lowest border-b border-outline-variant cursor-pointer hover:bg-surface-container-low transition-colors">
+<div class="flex justify-between items-start mb-xs pl-sm">
+<span class="font-label-md text-label-md text-on-background truncate w-3/4">María Elena Rojas</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">12/05</span>
+</div>
+<h4 class="font-body-sm text-body-sm text-on-background mb-xs truncate pl-sm">Justificación inasistencia Mariana</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2 pl-sm">Buenos días, Mariana amaneció indispuesta hoy, adjunto la excusa médica para justificar la inasistencia.</p>
+</div>
+</div>
+</div>
+<!-- Message Detail (Right Panel) - Desktop only by default, responsive logic needed for real app -->
+<div class="hidden md:flex flex-col flex-1 bg-surface-container-lowest h-full">
+<!-- Message Header -->
+<div class="p-lg border-b border-outline-variant flex justify-between items-start">
+<div class="flex gap-md">
+<div class="w-12 h-12 rounded-full bg-secondary-container flex items-center justify-center text-on-secondary-container font-title-lg text-title-lg font-bold shrink-0">
+                            FG
+                        </div>
+<div>
+<h3 class="font-title-lg text-title-lg text-on-background mb-xs">Consulta sobre excursión a la granja</h3>
+<div class="flex items-center gap-sm">
+<span class="font-label-md text-label-md text-on-surface-variant">De: <strong>Familia Gómez Martínez</strong> <span class="text-outline text-sm">&lt;familia.gomez@ejemplo.com&gt;</span></span>
+</div>
+<div class="flex items-center gap-sm mt-xs">
+<span class="font-label-sm text-label-sm text-outline">Para: mí</span>
+<span class="px-2 py-0.5 rounded-sm bg-surface-tint/10 text-surface-tint font-label-sm text-label-sm">Acudiente</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hoy, 10:45 AM</span>
+<div class="flex gap-1 ml-sm">
+<button class="p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Responder">
+<span class="material-symbols-outlined" data-icon="reply">reply</span>
+</button>
+<button class="p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Reenviar">
+<span class="material-symbols-outlined" data-icon="forward">forward</span>
+</button>
+<button class="p-xs text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors" title="Archivar">
+<span class="material-symbols-outlined" data-icon="archive">archive</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Message Body -->
+<div class="flex-1 p-lg overflow-y-auto font-body-md text-body-md text-on-background space-y-md">
+<p class="">Estimado profesor,</p>
+<p class="">Espero que se encuentre muy bien.</p>
+<p class="">Le escribo para consultarle si aún hay cupo para que mi hijo Andrés Gómez (Grado 4A) participe en la salida pedagógica a la granja interactiva programada para este viernes. No pudimos enviar la colilla de autorización la semana pasada porque estábamos esperando confirmar si podíamos cubrir el costo adicional.</p>
+<p class="">Si es posible, enviaremos el dinero y la autorización mañana a primera hora con él.</p>
+<p class="">Quedo atenta a su respuesta y le agradezco de antemano su gestión.</p>
+<br>
+<p class="">Cordialmente,</p>
+<p class="font-semibold">Patricia Martínez</p>
+<p class="text-on-surface-variant text-sm">Madre de Andrés Gómez - Grado 4A</p>
+</div>
+<!-- Reply Area -->
+<div class="p-md border-t border-outline-variant bg-surface-container-low m-lg rounded-xl">
+<div class="flex gap-md items-start">
+<div class="w-8 h-8 rounded-full bg-surface-container-highest overflow-hidden border border-outline-variant shrink-0 mt-xs">
+<img alt="Tu perfil" class="w-full h-full object-cover" data-alt="A professional headshot of a teacher, well-lit, modern corporate style, light background." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCSkcRmYheqyXRLHH84w5cXXlrthHV2KnBmy7rwfTSgn-NbI0viN3Sc3AzdhMEDGYvYgtf42DYQuPUSlF2R2pqPw6TWuyf5vWaLMe3qtPFRTf-CTkoMS0Y7psqwXSkUG54lHUXGJBg9KKrBbnngAaDwxB5SjQzN8qmTwOF9kSL-nIHtoo5-ti8VuqX8HEMm53DQT6Dg7vQWBKtLh3xmSPBy6hjONf48Qy9gyC5r0ZoWxdYdeKhWRb3nIw">
+</div>
+<div class="flex-1 flex flex-col gap-sm">
+<div class="relative">
+<textarea class="w-full min-h-[100px] p-sm bg-surface-container-lowest border border-outline-variant rounded-lg font-body-md text-body-md text-on-background focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary resize-none transition-all" placeholder="Escribe tu respuesta aquí..."></textarea>
+</div>
+<div class="flex justify-between items-center">
+<div class="flex gap-sm">
+<button class="p-xs text-on-surface-variant hover:text-primary transition-colors" title="Adjuntar archivo">
+<span class="material-symbols-outlined" data-icon="attach_file">attach_file</span>
+</button>
+<button class="p-xs text-on-surface-variant hover:text-primary transition-colors" title="Formato">
+<span class="material-symbols-outlined" data-icon="format_bold">format_bold</span>
+</button>
+<button class="p-xs text-on-surface-variant hover:text-primary transition-colors" title="Insertar imagen">
+<span class="material-symbols-outlined" data-icon="image">image</span>
+</button>
+</div>
+<button class="flex items-center gap-sm bg-primary text-on-primary py-xs px-md rounded-full font-label-md text-label-md hover:bg-primary-container hover:text-on-primary-container transition-colors shadow-sm">
+<span class="">Enviar</span>
+<span class="material-symbols-outlined text-[18px]" data-icon="send">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar (Shown only on Mobile) -->
+<nav class="md:hidden bg-surface-container-lowest border-t border-outline-variant fixed bottom-0 w-full z-40 flex justify-around items-center h-16 pb-2 pt-1">
+<a class="flex flex-col items-center justify-center w-1/5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-[10px] mt-1">Inicio</span>
+</a>
+<a class="flex flex-col items-center justify-center w-1/5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="school">school</span>
+<span class="font-label-sm text-[10px] mt-1">Acad.</span>
+</a>
+<a class="flex flex-col items-center justify-center w-1/5 text-primary font-bold" href="#">
+<div class="bg-secondary-container px-4 py-1 rounded-full mb-1">
+<span class="material-symbols-outlined text-on-secondary-container text-[24px]" data-icon="mail" data-weight="fill" style="font-variation-settings: 'FILL' 1;">mail</span>
+</div>
+<span class="font-label-sm text-[10px]">Mensajes</span>
+</a>
+<a class="flex flex-col items-center justify-center w-1/5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="calendar_month">calendar_month</span>
+<span class="font-label-sm text-[10px] mt-1">Cal.</span>
+</a>
+<a class="flex flex-col items-center justify-center w-1/5 text-on-surface-variant hover:text-primary transition-colors" href="#">
+<span class="material-symbols-outlined text-[24px]" data-icon="menu">menu</span>
+<span class="font-label-sm text-[10px] mt-1">Más</span>
+</a>
+</nav>
+
+
+</body></html>

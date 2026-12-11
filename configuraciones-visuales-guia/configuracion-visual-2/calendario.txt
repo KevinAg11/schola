@@ -1,0 +1,468 @@
+<!DOCTYPE html><html class="light" lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Calendario - Canadian Rivera</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com" rel="preconnect">
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "error-container": "#ffdad6",
+                      "secondary-container": "#c7c3fe",
+                      "outline": "#757684",
+                      "on-surface-variant": "#444653",
+                      "surface-dim": "#d3daef",
+                      "inverse-primary": "#b8c4ff",
+                      "on-secondary-fixed-variant": "#444173",
+                      "background": "#f9f9ff",
+                      "on-primary-fixed-variant": "#173bab",
+                      "surface-container-low": "#f1f3ff",
+                      "on-tertiary-container": "#3fd298",
+                      "primary": "#00288e",
+                      "inverse-on-surface": "#edf0ff",
+                      "on-primary": "#ffffff",
+                      "surface-container-high": "#e1e8fd",
+                      "on-secondary-container": "#514f81",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-container": "#a8b8ff",
+                      "inverse-surface": "#293040",
+                      "surface": "#f9f9ff",
+                      "on-tertiary-fixed": "#002113",
+                      "on-error": "#ffffff",
+                      "on-tertiary-fixed-variant": "#005236",
+                      "tertiary-fixed-dim": "#4edea3",
+                      "outline-variant": "#c4c5d5",
+                      "surface-container-highest": "#dce2f7",
+                      "error": "#ba1a1a",
+                      "surface-bright": "#f9f9ff",
+                      "on-primary-fixed": "#001453",
+                      "on-secondary-fixed": "#181445",
+                      "primary-fixed": "#dde1ff",
+                      "primary-container": "#1e40af",
+                      "tertiary-container": "#00563a",
+                      "tertiary-fixed": "#6ffbbe",
+                      "primary-fixed-dim": "#b8c4ff",
+                      "on-background": "#141b2b",
+                      "tertiary": "#003d27",
+                      "surface-tint": "#3755c3",
+                      "surface-container": "#e9edff",
+                      "secondary-fixed": "#e3dfff",
+                      "secondary-fixed-dim": "#c4c1fb",
+                      "secondary": "#5b598c",
+                      "on-secondary": "#ffffff",
+                      "surface-container-lowest": "#ffffff",
+                      "on-error-container": "#93000a",
+                      "surface-variant": "#dce2f7",
+                      "on-surface": "#141b2b"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "xs": "4px",
+                      "margin-mobile": "16px",
+                      "container-max": "1280px",
+                      "base": "4px",
+                      "gutter": "24px",
+                      "md": "16px",
+                      "lg": "24px",
+                      "3xl": "64px",
+                      "sm": "8px",
+                      "xl": "32px",
+                      "2xl": "48px"
+              },
+              "fontFamily": {
+                      "headline-lg": [
+                              "Inter"
+                      ],
+                      "title-lg": [
+                              "Inter"
+                      ],
+                      "headline-md": [
+                              "Inter"
+                      ],
+                      "label-md": [
+                              "Inter"
+                      ],
+                      "display-lg": [
+                              "Inter"
+                      ],
+                      "headline-lg-mobile": [
+                              "Inter"
+                      ],
+                      "body-md": [
+                              "Inter"
+                      ],
+                      "body-sm": [
+                              "Inter"
+                      ],
+                      "body-lg": [
+                              "Inter"
+                      ],
+                      "label-sm": [
+                              "Inter"
+                      ]
+              },
+              "fontSize": {
+                      "headline-lg": [
+                              "32px",
+                              {
+                                      "lineHeight": "40px",
+                                      "letterSpacing": "-0.01em",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "title-lg": [
+                              "20px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "headline-md": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "label-md": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "letterSpacing": "0.01em",
+                                      "fontWeight": "500"
+                              }
+                      ],
+                      "display-lg": [
+                              "48px",
+                              {
+                                      "lineHeight": "56px",
+                                      "letterSpacing": "-0.02em",
+                                      "fontWeight": "700"
+                              }
+                      ],
+                      "headline-lg-mobile": [
+                              "24px",
+                              {
+                                      "lineHeight": "32px",
+                                      "fontWeight": "600"
+                              }
+                      ],
+                      "body-md": [
+                              "16px",
+                              {
+                                      "lineHeight": "24px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-sm": [
+                              "14px",
+                              {
+                                      "lineHeight": "20px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "body-lg": [
+                              "18px",
+                              {
+                                      "lineHeight": "28px",
+                                      "fontWeight": "400"
+                              }
+                      ],
+                      "label-sm": [
+                              "12px",
+                              {
+                                      "lineHeight": "16px",
+                                      "fontWeight": "600"
+                              }
+                      ]
+              }
+      },
+          },
+        }
+      </script>
+<style>
+        body {
+            background-color: #F9FAFB; /* Level 0 Background */
+        }
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, minmax(0, 1fr));
+            gap: 1px;
+            background-color: #E5E7EB;
+        }
+        .calendar-cell {
+            background-color: #FFFFFF;
+            min-height: 100px;
+        }
+        .event-chip {
+            font-size: 11px;
+            line-height: 14px;
+            padding: 2px 6px;
+            margin-bottom: 2px;
+            border-radius: 4px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+    </style>
+</head>
+<body class="font-body-md text-on-surface bg-background antialiased flex">
+<!-- SideNavBar -->
+<nav class="hidden lg:flex flex-col fixed left-0 top-0 h-full py-lg px-md w-64 z-40 bg-surface-container-low border-r border-outline-variant">
+<div class="flex items-center gap-xs mb-xl px-xs">
+<img alt="Gimnasio Americano ABC" class="w-10 h-10 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDeGmahvscKwtUy6GDDNF70EjAOIE6GjjFiuIPtS0AKg41EXWRdyxevQEEO9fs2TaRMSo_-Hxf-CwTP0Fa8VeuJkL7sVLZh3lRB9bsZxW4gAtmc_-gBaLDNhKxcbJyWHHTZa5FcnD2D9IaYwwoQ10Jo8kNjHJkG_fzy8wOqC5SLY_HxxBHFBtu_tOlQSwGHaaj5tx-yPpjZ9kb5wFEVj620ZDOQoPzlOGHZ502xHesIklYVj5joWWRr9QbwUUXcHc2NfuM">
+<div>
+<h1 class="font-headline-md text-headline-md text-primary">Gimnasio Americano ABC</h1>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Portal de Padres</p>
+</div>
+</div>
+<div class="flex flex-col gap-sm flex-1">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:bg-surface-container-highest transition-all scale-95 active:scale-90 font-label-md text-label-md cursor-pointer duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 0;">dashboard</span>
+<span class="">Dashboard</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:bg-surface-container-highest transition-all scale-95 active:scale-90 font-label-md text-label-md cursor-pointer duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 0;">school</span>
+<span class="">Académico</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:bg-surface-container-highest transition-all scale-95 active:scale-90 font-label-md text-label-md cursor-pointer duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 0;">event_available</span>
+<span class="">Asistencia</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:bg-surface-container-highest transition-all scale-95 active:scale-90 font-label-md text-label-md cursor-pointer duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 0;">account_balance_wallet</span>
+<span class="">Finanzas</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:bg-surface-container-highest transition-all scale-95 active:scale-90 font-label-md text-label-md cursor-pointer duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 0;">app_registration</span>
+<span class="">Matrícula</span>
+</a>
+<a class="flex items-center gap-md px-md py-sm rounded-lg bg-primary-container text-on-primary-container font-semibold transition-all scale-95 active:scale-90 font-label-md text-label-md cursor-pointer duration-200" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">calendar_month</span>
+<span class="">Calendario</span>
+</a>
+</div>
+</nav>
+<!-- Main Content Wrapper -->
+<div class="flex-1 lg:ml-64 flex flex-col min-h-screen">
+<!-- TopNavBar (Mobile mainly, but acts as header here) -->
+<header class="flex justify-between items-center w-full px-lg h-16 sticky top-0 z-30 bg-surface border-b border-outline-variant lg:hidden">
+<div class="flex items-center gap-sm">
+<img alt="Escudo Institucional Canadian Rivera" class="w-8 h-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCHnr5pPqMmOlHInyuiZLNd1LlV9nwiJKws-6n3Zt0IW0MIJUNo-lqbcFqBsOlLBnFZe9qLEZiU9RIgctiIi2mWvCmAoeYJySaiRn-2PT7M3C4AJPFFZiYwR4F-hlYXRxINZmueivfosJlcR_oCGCbnfHt5YG1lYYr-nroHCkkrvC8QoTRlXdt5N64HmoYfCZ9Zxw6uCPWAqs51M9KN7ltw3WUzf9U7i_ms5xg1plafhVN3HriLAzbD-YKMz-80bur-Y1M">
+<span class="font-headline-md text-headline-md text-primary font-bold">Canadian Rivera</span>
+</div>
+<div class="flex items-center gap-md text-primary">
+<button class="hover:bg-surface-container-low rounded-full p-2 transition-colors cursor-pointer duration-200">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="hover:bg-surface-container-low rounded-full p-2 transition-colors cursor-pointer duration-200">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<img class="w-8 h-8 rounded-full border border-outline-variant object-cover ml-2" data-alt="A professional headshot of a smiling parent in a bright, modern indoor setting. The lighting is soft and natural, creating a welcoming and trustworthy mood. The subject is wearing business casual attire. The color palette is neutral with soft blues and warm whites, consistent with a clean, light-mode modern corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBv-XC6J0bFGOlHQVPETiIV_92fxYxb53Zrz7u5n-DHh4AvCaHNrS5D55BmV1DzSGdMiLvNyoFTkNotycQLdx5B6BsybtmRmQ2cOIMAx687a7rI30DsimAM98xMXfFMFWopKoDLqx639D1QAHMeNV9K1cH9D6ynaAlqbEWL8LCtYUssY8h5L-QUd6mCuaAfY0hAEaJ3cNJrfi90UeXLcOAwSAVuMV02gKb0KbBaL5viTMPYDdvW-QcJZQ">
+</div>
+</header>
+<!-- Desktop Header Substitute (Top App Bar equivalent for desktop canvas) -->
+<header class="hidden lg:flex justify-between items-center w-full px-gutter py-md sticky top-0 z-30 bg-background/90 backdrop-blur-md">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Calendario Escolar</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Noviembre 2023</p>
+</div>
+<div class="flex items-center gap-md">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-sm">search</span>
+<input class="pl-10 pr-4 py-2 border border-outline-variant rounded-lg bg-surface focus:border-primary-container focus:ring-1 focus:ring-primary-container outline-none font-body-sm text-body-sm w-64 transition-all" placeholder="Buscar eventos..." type="text">
+</div>
+<button class="hover:bg-surface-container-low rounded-full p-2 transition-colors text-on-surface-variant cursor-pointer duration-200">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<div class="flex items-center gap-2 ml-4">
+<img class="w-9 h-9 rounded-full border border-outline-variant object-cover" data-alt="A professional headshot of a smiling parent in a bright, modern indoor setting. The lighting is soft and natural, creating a welcoming and trustworthy mood. The subject is wearing business casual attire. The color palette is neutral with soft blues and warm whites, consistent with a clean, light-mode modern corporate aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC6L-P9gIr_T5ao5DIFm9uDxzRQnVx4oIviuBYiYfqqwOXyq3FYhpsA_Y8WD8rYEOhTAjHZd20zAQdBpqi2AJgeS9Hg4BBuJKGCvlbHUUbiwVHSkCCQ_gcjFGUJxgpS5nuGOIvhZ6QfL2Wk0VKJcFHMK0O06t5IqICHoWqDNhK1uma0eoB9pjscgb-DkRGCsYER-WIjGVrcHb2dLc5obUjPmmu6dRBhO2JNcJwwYINss70M1SJwClH5LQ">
+<div class="hidden xl:block">
+<p class="font-label-md text-label-md text-on-surface">Juan Pérez</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Padre - 8°A</p>
+</div>
+</div>
+</div>
+</header>
+<!-- Main Canvas -->
+<main class="flex-1 p-margin-mobile md:p-gutter max-w-container-max mx-auto w-full">
+<div class="flex flex-col xl:flex-row gap-gutter">
+<!-- Calendar Section -->
+<div class="flex-1 bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm overflow-hidden flex flex-col">
+<!-- Calendar Header Controls -->
+<div class="p-lg border-b border-outline-variant flex flex-col sm:flex-row justify-between items-start sm:items-center gap-md">
+<div class="flex items-center gap-sm">
+<button class="p-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_left</span>
+</button>
+<h3 class="font-title-lg text-title-lg text-on-surface min-w-[150px] text-center">Noviembre 2023</h3>
+<button class="p-2 rounded-lg border border-outline-variant hover:bg-surface-container-low text-on-surface-variant transition-colors">
+<span class="material-symbols-outlined text-sm">chevron_right</span>
+</button>
+</div>
+<div class="flex items-center gap-xs bg-surface-container-low p-1 rounded-lg border border-outline-variant">
+<button class="px-md py-sm bg-surface rounded shadow-sm font-label-md text-label-md text-on-surface">Mes</button>
+<button class="px-md py-sm hover:bg-surface-variant rounded text-on-surface-variant font-label-md text-label-md transition-colors">Semana</button>
+<button class="px-md py-sm hover:bg-surface-variant rounded text-on-surface-variant font-label-md text-label-md transition-colors">Día</button>
+</div>
+</div>
+<!-- Filter Chips -->
+<div class="px-lg py-sm bg-background border-b border-outline-variant flex gap-sm overflow-x-auto hide-scrollbar">
+<span class="font-label-sm text-label-sm text-on-surface-variant flex items-center mr-2">Filtros:</span>
+<button class="px-3 py-1 rounded-full bg-primary-container text-on-primary-container font-label-sm text-label-sm flex items-center gap-1 border border-primary-container">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Todos
+                        </button>
+<button class="px-3 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="w-2 h-2 rounded-full bg-tertiary-container"></span> Institucional
+                        </button>
+<button class="px-3 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="w-2 h-2 rounded-full bg-[#8b5cf6]"></span> Académico
+                        </button>
+<button class="px-3 py-1 rounded-full bg-surface border border-outline-variant text-on-surface-variant hover:bg-surface-container-low font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="w-2 h-2 rounded-full bg-error"></span> Festivos
+                        </button>
+</div>
+<!-- Grid -->
+<div class="flex-1 flex flex-col bg-outline-variant">
+<!-- Days Header -->
+<div class="grid grid-cols-7 bg-surface-container-low border-b border-outline-variant">
+<div class="py-sm text-center font-label-sm text-label-sm text-on-surface-variant">Lun</div>
+<div class="py-sm text-center font-label-sm text-label-sm text-on-surface-variant">Mar</div>
+<div class="py-sm text-center font-label-sm text-label-sm text-on-surface-variant">Mié</div>
+<div class="py-sm text-center font-label-sm text-label-sm text-on-surface-variant">Jue</div>
+<div class="py-sm text-center font-label-sm text-label-sm text-on-surface-variant">Vie</div>
+<div class="py-sm text-center font-label-sm text-label-sm text-error">Sáb</div>
+<div class="py-sm text-center font-label-sm text-label-sm text-error">Dom</div>
+</div>
+<!-- Calendar Body -->
+<div class="calendar-grid flex-1">
+<!-- Week 1 -->
+<div class="calendar-cell p-2 bg-surface-dim/30">
+<span class="font-body-sm text-body-sm text-outline">30</span>
+</div>
+<div class="calendar-cell p-2 bg-surface-dim/30">
+<span class="font-body-sm text-body-sm text-outline">31</span>
+</div>
+<div class="calendar-cell p-2 relative">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">1</span>
+<div class="mt-1 event-chip bg-surface-container-highest text-on-surface-variant border border-outline-variant/30">
+                                    Inicio Mes
+                                </div>
+</div>
+<div class="calendar-cell p-2">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">2</span>
+</div>
+<div class="calendar-cell p-2">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">3</span>
+</div>
+<div class="calendar-cell p-2 bg-surface-container-low/50">
+<span class="font-body-sm text-body-sm text-error">4</span>
+</div>
+<div class="calendar-cell p-2 bg-surface-container-low/50">
+<span class="font-body-sm text-body-sm text-error">5</span>
+</div>
+<!-- Week 2 -->
+<div class="calendar-cell p-2 bg-error-container/20">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">6</span>
+<div class="mt-1 event-chip bg-error-container text-on-error-container font-medium border border-error/20">
+                                    Festivo
+                                </div>
+</div>
+<div class="calendar-cell p-2">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">7</span>
+</div>
+<div class="calendar-cell p-2">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">8</span>
+<div class="mt-1 event-chip bg-[#8b5cf6]/10 text-[#6d28d9] border border-[#8b5cf6]/20">
+                                    Simulacro ICFES
+                                </div>
+</div>
+<div class="calendar-cell p-2">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">9</span>
+</div>
+<div class="calendar-cell p-2">
+<span class="font-body-sm text-body-sm text-on-surface font-medium">10</span>
+<div class="mt-1 event-chip bg-tertiary-container/10 text-tertiary border border-tertiary-container/20">
+                                    Día de la Familia
+                                </div>
+</div>
+<div class="calendar-cell p-2 bg-surface-container-low/50">
+<span class="font-body-sm text-body-sm text-error">11</span>
+</div>
+<div class="calendar-cell p-2 bg-surface-container-low/50">
+<span class="font-body-sm text-body-sm text-error">12</span>
+</div>
+<!-- Add more rows to complete grid as needed for structure -->
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Upcoming Events -->
+<div class="w-full xl:w-80 flex flex-col gap-lg">
+<div class="bg-surface-container-lowest rounded-xl border border-outline-variant shadow-sm p-lg">
+<div class="flex items-center justify-between mb-md">
+<h3 class="font-title-lg text-title-lg text-on-surface">Próximos Eventos</h3>
+<span class="material-symbols-outlined text-on-surface-variant">event_note</span>
+</div>
+<div class="flex flex-col gap-md">
+<!-- Event Item 1 -->
+<div class="flex gap-md p-md rounded-lg border border-outline-variant hover:bg-surface-container-low transition-colors group cursor-pointer">
+<div class="flex flex-col items-center justify-center min-w-[48px] h-12 bg-error-container/30 rounded-lg text-error">
+<span class="font-label-sm text-label-sm uppercase">Nov</span>
+<span class="font-title-lg text-title-lg font-bold leading-none">6</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors">Día de Todos los Santos</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Festivo Nacional</p>
+</div>
+</div>
+<!-- Event Item 2 -->
+<div class="flex gap-md p-md rounded-lg border border-primary/20 bg-primary-container/5 hover:bg-primary-container/10 transition-colors group cursor-pointer relative overflow-hidden">
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-primary"></div>
+<div class="flex flex-col items-center justify-center min-w-[48px] h-12 bg-[#8b5cf6]/10 rounded-lg text-[#6d28d9]">
+<span class="font-label-sm text-label-sm uppercase">Nov</span>
+<span class="font-title-lg text-title-lg font-bold leading-none">8</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors">Simulacro ICFES 11°</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">schedule</span> 07:00 AM
+                                    </p>
+</div>
+</div>
+<!-- Event Item 3 -->
+<div class="flex gap-md p-md rounded-lg border border-outline-variant hover:bg-surface-container-low transition-colors group cursor-pointer">
+<div class="flex flex-col items-center justify-center min-w-[48px] h-12 bg-tertiary-container/10 rounded-lg text-tertiary">
+<span class="font-label-sm text-label-sm uppercase">Nov</span>
+<span class="font-title-lg text-title-lg font-bold leading-none">10</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface group-hover:text-primary transition-colors">Día de la Familia</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1 mt-1">
+<span class="material-symbols-outlined text-[14px]">location_on</span> Coliseo Principal
+                                    </p>
+</div>
+</div>
+</div>
+<button class="mt-md w-full py-2 border border-primary text-primary font-label-md text-label-md rounded-lg hover:bg-primary-container/10 transition-colors">
+                            Ver Lista Completa
+                        </button>
+</div>
+</div>
+</div>
+</main>
+</div>
+
+
+</body></html>

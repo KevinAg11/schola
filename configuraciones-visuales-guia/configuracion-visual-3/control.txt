@@ -1,0 +1,493 @@
+<!DOCTYPE html><html class="light" lang="es" style="width: 1280px; height: 1194px; overflow: hidden; position: relative;"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Gimnasio Americano ABC - Seguimiento de Asistencia</title>
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#003d27",
+                    "tertiary-container": "#00563a",
+                    "surface-container-highest": "#dce2f7",
+                    "on-tertiary-fixed": "#002113",
+                    "on-surface-variant": "#444653",
+                    "surface-variant": "#dce2f7",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#b8c4ff",
+                    "error-container": "#ffdad6",
+                    "background": "#f9f9ff",
+                    "surface-container-high": "#e1e8fd",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "primary-fixed": "#dde1ff",
+                    "outline": "#757684",
+                    "on-secondary-fixed-variant": "#444173",
+                    "surface-bright": "#f9f9ff",
+                    "error": "#ba1a1a",
+                    "on-tertiary-container": "#3fd298",
+                    "tertiary-fixed": "#6ffbbe",
+                    "primary-container": "#1e40af",
+                    "on-primary-fixed": "#001453",
+                    "on-secondary-fixed": "#181445",
+                    "primary": "#00288e",
+                    "secondary-fixed": "#e3dfff",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "surface-container-low": "#f1f3ff",
+                    "inverse-surface": "#293040",
+                    "surface-tint": "#3755c3",
+                    "on-primary-fixed-variant": "#173bab",
+                    "outline-variant": "#c4c5d5",
+                    "surface-container": "#e9edff",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "surface": "#f9f9ff",
+                    "secondary-container": "#c7c3fe",
+                    "on-surface": "#141b2b",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "surface-dim": "#d3daef",
+                    "inverse-on-surface": "#edf0ff",
+                    "secondary-fixed-dim": "#c4c1fb",
+                    "on-secondary-container": "#514f81",
+                    "secondary": "#5b598c",
+                    "on-primary-container": "#a8b8ff",
+                    "on-background": "#141b2b",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "xs": "4px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "base": "4px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "lg": "24px",
+                    "sm": "8px",
+                    "2xl": "48px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "title-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f9f9ff;
+        }
+        /* Custom radio styling to match institutional blue */
+        input[type="radio"]:checked {
+            background-color: #00288e;
+            border-color: #00288e;
+        }
+    </style>
+</head>
+<body class="flex min-h-screen bg-background text-on-surface">
+<!-- SideNavBar (Authority: JSON & Style Guidance) -->
+<aside class="hidden lg:flex flex-col h-screen sticky top-0 py-md bg-surface-container-low border-r border-outline-variant w-64">
+<div class="px-gutter mb-xl">
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBL5JetUwlrT2Pt8suQCG_V7mgd4Mp44oDXHc0u03aXacH98CHwwlVHB8NpJXNA8_MVHU4Op8J4UlNXy4lnTKIAOkiG6gTwD-JVg0mY3Pew_qi7CJZ5dMgjtQ3wv5ps_oUCZ5jP3zJ1JnQx1kPezyKBmAnRzokZb8vlLC2kl5UL3PesIOEdcu-eaMOxEbHRueZvYUq0pADwpb5Xh52PYXWFPN4nbTJL0970tFoiyNv8e7pSEBKjTLO-qPlA0p0B8gHtmsQ" alt="Gimnasio Americano ABC Logo" class="h-10 w-auto mb-xs object-contain" style="height: 40px;"><h1 class="text-primary font-bold" style="font-family: Georgia, serif; font-size: 28px; line-height: 1.2;">Gimnasio Americano ABC</h1>
+<p class="font-label-md text-label-md text-on-surface-variant">Management Portal</p>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="font-label-md text-label-md">Academic</span>
+</a>
+<!-- Active Tab: Attendance -->
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 flex items-center gap-3 font-semibold scale-[0.98]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">fact_check</span>
+<span class="font-label-md text-label-md">Attendance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-md text-label-md">Finance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">person_add</span>
+<span class="font-label-md text-label-md">Enrollment</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="font-label-md text-label-md">Calendar</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-md space-y-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md text-label-md">Help</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar (Authority: JSON & Style Guidance) -->
+<header class="flex justify-between items-center w-full px-gutter h-16 sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-outline-variant">
+<div class="flex items-center gap-4">
+<button class="lg:hidden p-2 hover:bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuBYz1r2inlYde9_ZH0_63ElfyZrwqzzcRm5baZG21kHaJtc1Rxj-oFsl213Qxq7riLfMS99J2MyihbPIjmZve8x2nyX1E8MZwt-niOcnwRXloGqH5QXse4E8gJ85hygTBf6g6a8A6L9awRDlBpK0hxb-wFGBuSpqWPBwHsVUEzqGrfUyv6jvEc5vmZRLizdXjvMUy1poOe1h7n-jCVmK2_OogMTSK5_XXFjbIGffcdmI3SvAsmKVzknllXbiWpy_zId8fw" alt="Gimnasio Americano ABC Logo" class="h-10 w-10 object-cover mr-2"><span class="font-title-lg text-title-lg font-bold text-primary">Gimnasio Americano ABC</span>
+</div>
+<div class="hidden md:flex flex-1 max-w-md mx-gutter">
+<div class="relative w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-body-md focus:ring-2 focus:ring-primary" placeholder="Buscar alumnos, materias..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined">notifications</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-fixed overflow-hidden border border-outline-variant">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a middle-aged academic administrator with a warm smile, wearing a professional navy blue suit. The background is a brightly lit, modern office with soft-focus bookshelves and natural light streaming in, adhering to a clean institutional aesthetic with light mode lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDj9AGn_l8wfElgB0pOp2khU0jed6ASQ_iesgd6Wr8rOnu_VqmQHwlM3VIFPnF2Jw92fVMnJPx6P7yYDRhfsEZivMOi-iWl-uyief-uFdK5BjfN0tU88_skqp2BQIVHykra4TH0Jv2VjmvPxrkr-xTfdBkXAVYZVjrBKJecokIpQ1U7NJLJ1Sauf9GT8XapVKtCusix_1zZFZlCWE3UY9zAWPFmREf3kgDH8SxK5CqI5dsaS_qwuwUC1w">
+</div>
+</div>
+</header>
+<!-- Main Workspace -->
+<main class="p-gutter max-w-container-max mx-auto w-full">
+<!-- Page Header & Filters -->
+<div class="mb-xl">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-lg mb-xl">
+<div>
+<nav class="flex items-center gap-2 text-label-sm text-on-surface-variant mb-xs">
+<span class="">Académico</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="">Seguimiento de Asistencia</span>
+</nav>
+<h2 class="font-headline-md text-headline-md text-on-surface mb-xs">Toma de Asistencia</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Gestione el reporte diario de presencia escolar de sus estudiantes.</p>
+</div>
+<button class="bg-primary text-on-primary px-lg py-md rounded-lg font-label-md flex items-center gap-2 hover:bg-primary-container transition-all shadow-sm">
+<span class="material-symbols-outlined">save</span>
+                        Guardar asistencia
+                    </button>
+</div>
+<!-- Context Selector Bento (3-col) -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-lg">
+<div class="bg-white p-lg border border-outline-variant rounded-xl flex items-center gap-4">
+<div class="h-12 w-12 rounded-lg bg-primary-container/10 text-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">groups</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Curso</p>
+<p class="font-title-lg text-title-lg text-on-surface">8°A - Secundaria</p>
+</div>
+<button class="ml-auto text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">expand_more</span>
+</button>
+</div>
+<div class="bg-white p-lg border border-outline-variant rounded-xl flex items-center gap-4">
+<div class="h-12 w-12 rounded-lg bg-secondary-container/20 text-secondary flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">calculate</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Materia</p>
+<p class="font-title-lg text-title-lg text-on-surface">Matemáticas</p>
+</div>
+<button class="ml-auto text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">expand_more</span>
+</button>
+</div>
+<div class="bg-white p-lg border border-outline-variant rounded-xl flex items-center gap-4">
+<div class="h-12 w-12 rounded-lg bg-tertiary-container/10 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-2xl">event</span>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Fecha</p>
+<p class="font-title-lg text-title-lg text-on-surface">02 agosto 2026</p>
+</div>
+<button class="ml-auto text-on-surface-variant hover:text-primary transition-colors">
+<span class="material-symbols-outlined">calendar_today</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Attendance Table -->
+<div class="bg-white border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+<div class="p-lg border-b border-outline-variant bg-surface-container-low flex justify-between items-center">
+<h3 class="font-title-lg text-title-lg text-on-surface">Lista de Estudiantes (28 alumnos)</h3>
+<div class="flex gap-2">
+<button class="px-sm py-xs text-label-sm bg-primary-container text-on-primary-container rounded-sm border border-primary/20">Marcar todos: Presente</button>
+<button class="px-sm py-xs text-label-sm bg-white text-on-surface-variant rounded-sm border border-outline-variant hover:bg-surface-container">Limpiar selección</button>
+</div>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant border-b border-outline-variant uppercase">Estudiante</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant border-b border-outline-variant uppercase text-center">Presente</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant border-b border-outline-variant uppercase text-center">Ausente</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant border-b border-outline-variant uppercase text-center">Retardo</th>
+<th class="px-lg py-md font-label-sm text-label-sm text-on-surface-variant border-b border-outline-variant uppercase text-center">Observaciones</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<!-- Student 1 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-primary">JP</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-on-surface">Juan Pérez</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">ID: 2026001</p>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-center">
+<input checked="" class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_1" type="radio" value="present">
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_1" type="radio" value="absent">
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_1" type="radio" value="late">
+</td>
+<td class="px-lg py-md">
+<input class="w-full bg-transparent border-none focus:ring-0 text-body-sm text-on-surface-variant border-b border-transparent hover:border-outline-variant focus:border-primary" placeholder="Añadir nota..." type="text">
+</td>
+</tr>
+<!-- Student 2 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-primary">LG</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-on-surface">Laura Gómez</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">ID: 2026042</p>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-center">
+<input checked="" class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_2" type="radio" value="present">
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_2" type="radio" value="absent">
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_2" type="radio" value="late">
+</td>
+<td class="px-lg py-md">
+<input class="w-full bg-transparent border-none focus:ring-0 text-body-sm text-on-surface-variant border-b border-transparent hover:border-outline-variant focus:border-primary" placeholder="Añadir nota..." type="text">
+</td>
+</tr>
+<!-- Student 3 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-primary">CR</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-on-surface">Carlos Rodríguez</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">ID: 2026089</p>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_3" type="radio" value="present">
+</td>
+<td class="px-lg py-md text-center">
+<input checked="" class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_3" type="radio" value="absent">
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_3" type="radio" value="late">
+</td>
+<td class="px-lg py-md">
+<div class="flex items-center gap-2">
+<span class="inline-flex items-center rounded-sm bg-error/10 px-2 py-0.5 text-[11px] font-bold text-error">FALTA JUSTIFICADA</span>
+<button class="text-on-surface-variant hover:text-primary"><span class="material-symbols-outlined text-[18px]">edit</span></button>
+</div>
+</td>
+</tr>
+<!-- Student 4 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-lg py-md">
+<div class="flex items-center gap-3">
+<div class="h-10 w-10 rounded-full bg-surface-container-highest flex items-center justify-center font-bold text-primary">AM</div>
+<div>
+<p class="font-body-md text-body-md font-semibold text-on-surface">Ana Martínez</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">ID: 2026115</p>
+</div>
+</div>
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_4" type="radio" value="present">
+</td>
+<td class="px-lg py-md text-center">
+<input class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_4" type="radio" value="absent">
+</td>
+<td class="px-lg py-md text-center">
+<input checked="" class="h-5 w-5 text-primary border-outline focus:ring-primary" name="attendance_4" type="radio" value="late">
+</td>
+<td class="px-lg py-md">
+<input class="w-full bg-transparent border-none focus:ring-0 text-body-sm text-on-surface-variant border-b border-outline-variant/30" type="text" value="Llegó 10 min tarde por transporte">
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination/Summary Footer -->
+<div class="p-lg bg-surface-container-low border-t border-outline-variant flex flex-col sm:flex-row justify-between items-center gap-md">
+<div class="flex gap-lg">
+<div class="flex items-center gap-2">
+<span class="h-2 w-2 rounded-full bg-primary"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Presentes: 22</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="h-2 w-2 rounded-full bg-error"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Ausentes: 4</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="h-2 w-2 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Retardos: 2</span>
+</div>
+</div>
+<div class="flex items-center gap-2">
+<button class="p-2 border border-outline-variant rounded-lg hover:bg-white transition-all disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<span class="font-label-md text-label-md px-4">Página 1 de 1</span>
+<button class="p-2 border border-outline-variant rounded-lg hover:bg-white transition-all disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Dashboard micro-charts for context -->
+<div class="mt-2xl grid grid-cols-1 md:grid-cols-2 gap-lg">
+<div class="bg-white p-lg border border-outline-variant rounded-xl">
+<div class="flex justify-between items-start mb-lg">
+<h4 class="font-title-lg text-title-lg text-on-surface">Histórico Mensual - 8°A</h4>
+<span class="material-symbols-outlined text-on-surface-variant">more_vert</span>
+</div>
+<div class="h-32 flex items-end justify-between gap-1">
+<!-- Bar chart simulation -->
+<div class="w-full bg-primary-container/20 rounded-t-sm" style="height: 85%;"></div>
+<div class="w-full bg-primary-container/20 rounded-t-sm" style="height: 92%;"></div>
+<div class="w-full bg-primary-container/20 rounded-t-sm" style="height: 78%;"></div>
+<div class="w-full bg-primary-container/20 rounded-t-sm" style="height: 95%;"></div>
+<div class="w-full bg-primary rounded-t-sm" style="height: 88%;"></div>
+<div class="w-full bg-primary-container/20 rounded-t-sm" style="height: 0%;"></div>
+<div class="w-full bg-primary-container/20 rounded-t-sm" style="height: 0%;"></div>
+</div>
+<div class="flex justify-between mt-sm text-label-sm text-on-surface-variant">
+<span class="">Lun</span><span class="">Mar</span><span class="">Mié</span><span class="">Jue</span><span class="text-primary font-bold">Vie</span><span class="">Sáb</span><span class="">Dom</span>
+</div>
+</div>
+<div class="bg-white p-lg border border-outline-variant rounded-xl flex flex-col justify-center text-center">
+<p class="font-label-md text-label-md text-on-surface-variant mb-xs">Porcentaje de Asistencia Hoy</p>
+<div class="relative inline-flex items-center justify-center mx-auto my-md">
+<svg class="h-24 w-24 transform -rotate-90">
+<circle class="text-surface-container-highest" cx="48" cy="48" fill="transparent" r="40" stroke="currentColor" stroke-width="8"></circle>
+<circle class="text-primary" cx="48" cy="48" fill="transparent" r="40" stroke="currentColor" stroke-dasharray="251.2" stroke-dashoffset="30" stroke-width="8"></circle>
+</svg>
+<span class="absolute font-display-lg text-headline-md text-primary">86%</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Excelente tasa de asistencia comparada con el promedio institucional (79%).</p>
+</div>
+</div>
+</main>
+</div>
+<!-- Mobile Navigation Shell -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full bg-surface/95 backdrop-blur-md border-t border-outline-variant flex justify-around items-center h-16 z-50">
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-label-md">Panel</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">fact_check</span>
+<span class="text-[10px] font-bold">Asistencia</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="text-[10px] font-label-md">Académico</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-label-md">Perfil</span>
+</a>
+</nav>
+<script>
+        // Simple interactive micro-interaction for rows
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', (e) => {
+                if (e.target.type !== 'radio' && e.target.tagName !== 'INPUT' && e.target.tagName !== 'BUTTON' && e.target.tagName !== 'SPAN') {
+                    const radio = row.querySelector('input[type="radio"]');
+                    if (radio) radio.click();
+                }
+            });
+        });
+
+        // Toast notification logic for 'Guardar'
+        const saveButton = document.querySelector('button.bg-primary');
+        saveButton.addEventListener('click', () => {
+            saveButton.innerHTML = `<span class="material-symbols-outlined animate-spin">sync</span> Guardando...`;
+            setTimeout(() => {
+                saveButton.innerHTML = `<span class="material-symbols-outlined">check_circle</span> ¡Guardado!`;
+                saveButton.classList.replace('bg-primary', 'bg-tertiary');
+                setTimeout(() => {
+                    saveButton.innerHTML = `<span class="material-symbols-outlined">save</span> Guardar asistencia`;
+                    saveButton.classList.replace('bg-tertiary', 'bg-primary');
+                }, 3000);
+            }, 1000);
+        });
+    </script>
+
+
+
+
+</body></html>

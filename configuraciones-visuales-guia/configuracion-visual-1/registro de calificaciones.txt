@@ -1,0 +1,452 @@
+<!DOCTYPE html><html class="light" lang="es" style="width: 1280px; height: 846px; overflow: hidden; position: relative;"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Registro de Calificaciones - IE San José</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "secondary-fixed": "#e3dfff",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "surface-container-highest": "#dce2f7",
+                    "secondary-fixed-dim": "#c4c1fb",
+                    "on-error": "#ffffff",
+                    "inverse-surface": "#293040",
+                    "tertiary-container": "#00563a",
+                    "tertiary": "#003d27",
+                    "on-primary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "primary-container": "#1e40af",
+                    "on-surface-variant": "#444653",
+                    "surface-container-lowest": "#ffffff",
+                    "surface-container-high": "#e1e8fd",
+                    "inverse-primary": "#b8c4ff",
+                    "on-tertiary-container": "#3fd298",
+                    "on-primary-fixed-variant": "#173bab",
+                    "surface-tint": "#3755c3",
+                    "on-secondary": "#ffffff",
+                    "surface-bright": "#f9f9ff",
+                    "on-tertiary": "#ffffff",
+                    "on-surface": "#141b2b",
+                    "outline-variant": "#c4c5d5",
+                    "tertiary-fixed": "#6ffbbe",
+                    "surface-dim": "#d3daef",
+                    "secondary-container": "#c7c3fe",
+                    "inverse-on-surface": "#edf0ff",
+                    "surface-variant": "#dce2f7",
+                    "on-secondary-fixed": "#181445",
+                    "error-container": "#ffdad6",
+                    "on-primary-container": "#a8b8ff",
+                    "primary-fixed": "#dde1ff",
+                    "surface-container": "#e9edff",
+                    "surface": "#f9f9ff",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "surface-container-low": "#f1f3ff",
+                    "on-secondary-container": "#514f81",
+                    "secondary": "#5b598c",
+                    "on-secondary-fixed-variant": "#444173",
+                    "on-tertiary-fixed": "#002113",
+                    "background": "#f9f9ff",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "primary": "#00288e",
+                    "outline": "#757684",
+                    "on-primary-fixed": "#001453",
+                    "on-error-container": "#93000a",
+                    "on-background": "#141b2b"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "base": "4px",
+                    "3xl": "64px",
+                    "2xl": "48px",
+                    "xs": "4px",
+                    "lg": "24px",
+                    "xl": "32px",
+                    "gutter": "24px",
+                    "sm": "8px",
+                    "md": "16px",
+                    "container-max": "1280px",
+                    "margin-mobile": "16px"
+            },
+            "fontFamily": {
+                    "display-lg": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "title-lg": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9ff; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Custom scrollbar for better institutional look */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #dce2f7; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #c4c5d5; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col lg:flex-row">
+<!-- SideNavBar (Desktop) -->
+<aside class="hidden lg:flex flex-col h-screen sticky top-0 py-md bg-surface-container-low dark:bg-surface-container-lowest border-r border-outline-variant dark:border-outline w-64 shrink-0 overflow-y-auto">
+<div class="px-gutter mb-xl"><div class="flex items-center gap-3 mb-2"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsD8mAW8kjopZJq8sOdEiJG2P465h7EriFXq2ezoLHKGMCOf2-8tMyZ2qqcerEaOaxbrK5cCUZXb-bUrUDDs95IDK19tK8tpCEirN3M9C7020VIWQezfXuXd7Qpnn_oSxHr6mRqkk8y4hkyNnCDuM5s6LJIK7TCbWGDVOmCvx24unEpK8RTpz1T7_Z3hQ13uZQJCIiFHFy6h7Xnzfb9EIWlo76axW8UEJxJGBSX-exDAcnZXu2jH1GnfmlJxwwvWioOH8" alt="Gimnasio Americano ABC Logo" class="h-[40px] w-auto object-contain"></div><h1 class="text-primary font-bold leading-tight" style="font-family: Georgia, serif; font-size: 28px;">Gimnasio Americano ABC</h1><p class="font-label-md text-label-md text-on-surface-variant">Management Portal</p></div>
+<nav class="flex-grow flex flex-col gap-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 flex items-center gap-3 font-semibold scale-[0.98]" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="font-label-md text-label-md">Academic</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span class="font-label-md text-label-md">Attendance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-md text-label-md">Finance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">person_add</span>
+<span class="font-label-md text-label-md">Enrollment</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="font-label-md text-label-md">Calendar</span>
+</a>
+</nav>
+<div class="mt-auto pt-md border-t border-outline-variant flex flex-col gap-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md text-label-md">Help</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Area -->
+<main class="flex-grow flex flex-col min-w-0">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-gutter h-16 sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-outline-variant dark:border-outline">
+<div class="flex items-center gap-4 flex-grow">
+<!-- Mobile Menu Trigger (Simple) -->
+<button class="lg:hidden p-2 hover:bg-surface-container-low rounded-full">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="hidden sm:flex items-center bg-surface-container-low px-4 py-2 rounded-full w-full max-w-md">
+<span class="material-symbols-outlined text-outline">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-md w-full ml-2" placeholder="Search grades or students..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="material-symbols-outlined text-primary hover:bg-surface-container-low p-2 rounded-full transition-colors">notifications</button>
+<button class="material-symbols-outlined text-primary hover:bg-surface-container-low p-2 rounded-full transition-colors">settings</button>
+<div class="h-10 w-10 rounded-full overflow-hidden border border-primary/20">
+<img class="h-full w-full object-cover" data-alt="A professional portrait of a school teacher in their late 30s, wearing a smart casual navy blazer, smiling warmly in a bright, modern school hallway. The lighting is soft and natural, emphasizing a professional and welcoming institutional atmosphere with high-key whites and subtle blue accents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDjRmvqKhcUrBipPeWAtOcIqkupRMCf4RZmV-md8OMjWBzASNjtyVn9pLvHN9tMs7HyMsHQSKb6GUOONixu3O7rMSL6FuovFs8oPp1ZdtOsvWkOOFq6rQAflLGzLKyICUtd7eAHo2AhSk-GRkf2W1QUr0YvhUbZYxzN5WZpQjPBDKshDusJ9ISeS95LcZVy2f5jlTRRKLp6A946md-7bHNTao1Nv2WkzTx9nPBftWKIme0RHZE7NljBjg">
+</div>
+</div>
+</header>
+<!-- Page Canvas -->
+<section class="p-gutter max-w-container-max mx-auto w-full">
+<!-- Page Header & Title -->
+<div class="mb-xl flex flex-col md:flex-row md:items-end justify-between gap-md">
+<div>
+<div class="flex items-center gap-2 text-primary font-label-md mb-xs">
+<span class="material-symbols-outlined text-sm">arrow_back</span>
+<span class="">Volver al Dashboard</span>
+</div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Registro de Calificaciones - Matemáticas 8°A</h2>
+<p class="text-on-surface-variant font-body-md">Gestione el rendimiento académico de sus estudiantes de forma eficiente.</p>
+</div>
+<button class="bg-primary text-on-primary px-xl py-3 rounded-xl font-bold flex items-center gap-2 shadow-md hover:opacity-90 active:scale-95 transition-all w-fit">
+<span class="material-symbols-outlined">save</span>
+                    Guardar Calificaciones
+                </button>
+</div>
+<!-- Bento Filters Grid -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-gutter mb-xl">
+<!-- Filter: Periodo -->
+<div class="md:col-span-1 bg-surface border border-outline-variant p-md rounded-xl flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Periodo Académico</label>
+<select class="w-full bg-surface-container-low border-none rounded-lg font-body-md focus:ring-2 focus:ring-primary text-on-surface">
+<option>Periodo 1</option>
+<option selected="">Periodo 2</option>
+<option>Periodo 3</option>
+<option>Periodo 4</option>
+</select>
+</div>
+<!-- Filter: Actividad -->
+<div class="md:col-span-1 bg-surface border border-outline-variant p-md rounded-xl flex flex-col gap-2">
+<label class="font-label-sm text-label-sm text-outline uppercase tracking-wider">Actividad / Tarea</label>
+<select class="w-full bg-surface-container-low border-none rounded-lg font-body-md focus:ring-2 focus:ring-primary text-on-surface">
+<option>Examen Parcial de Álgebra</option>
+<option selected="">Taller de Ecuaciones Lineales</option>
+<option>Proyecto de Geometría</option>
+<option>Quiz 2: Funciones</option>
+</select>
+</div>
+<!-- Summary Card 1 -->
+<div class="md:col-span-1 bg-primary-container/10 border border-primary-container/20 p-md rounded-xl flex items-center gap-4">
+<div class="h-12 w-12 rounded-full bg-primary-container text-on-primary-container flex items-center justify-center">
+<span class="material-symbols-outlined">groups</span>
+</div>
+<div>
+<p class="text-on-surface-variant font-label-sm">Estudiantes</p>
+<p class="text-title-lg font-title-lg text-primary">32 Registrados</p>
+</div>
+</div>
+<!-- Summary Card 2 -->
+<div class="md:col-span-1 bg-tertiary-fixed/10 border border-tertiary-fixed/30 p-md rounded-xl flex items-center gap-4">
+<div class="h-12 w-12 rounded-full bg-tertiary text-on-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined">pending_actions</span>
+</div>
+<div>
+<p class="text-on-surface-variant font-label-sm">Completado</p>
+<p class="text-title-lg font-title-lg text-tertiary">18 / 32 Notas</p>
+</div>
+</div>
+</div>
+<!-- Grades Table Container -->
+<div class="bg-surface border border-outline-variant rounded-xl overflow-hidden shadow-sm">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead class="bg-surface-container-low">
+<tr>
+<th class="px-md py-4 font-label-sm text-label-sm text-outline uppercase tracking-wider w-12">#</th>
+<th class="px-md py-4 font-label-sm text-label-sm text-outline uppercase tracking-wider">Estudiante</th>
+<th class="px-md py-4 font-label-sm text-label-sm text-outline uppercase tracking-wider text-center">Promedio Actual</th>
+<th class="px-md py-4 font-label-sm text-label-sm text-outline uppercase tracking-wider w-32">Nueva Nota</th>
+<th class="px-md py-4 font-label-sm text-label-sm text-outline uppercase tracking-wider">Observaciones</th>
+<th class="px-md py-4 font-label-sm text-label-sm text-outline uppercase tracking-wider text-right">Estado</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant/30">
+<!-- Student Row 1 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-md py-4 font-body-sm text-on-surface-variant">01</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-full bg-secondary-container text-on-secondary-container flex items-center justify-center text-xs font-bold">JP</div>
+<div>
+<p class="font-title-lg text-label-md text-on-surface">Juan Pérez</p>
+<p class="text-xs text-on-surface-variant">ID: 20240801</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4 text-center">
+<span class="font-semibold text-primary">4.2</span>
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-surface-container-highest border border-outline-variant rounded px-2 py-1 focus:ring-2 focus:ring-primary focus:outline-none text-center font-bold" max="5" min="0" placeholder="0.0" step="0.1" type="number">
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-transparent border-none border-b border-outline-variant/50 focus:border-primary focus:ring-0 text-body-sm px-0" placeholder="Escribir observación..." type="text">
+</td>
+<td class="px-md py-4 text-right">
+<span class="px-2 py-1 rounded bg-error-container/20 text-error text-[10px] font-bold uppercase">Pendiente</span>
+</td>
+</tr>
+<!-- Student Row 2 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-md py-4 font-body-sm text-on-surface-variant">02</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-full bg-primary-fixed-dim text-on-primary-fixed flex items-center justify-center text-xs font-bold">LG</div>
+<div>
+<p class="font-title-lg text-label-md text-on-surface">Laura Gómez</p>
+<p class="text-xs text-on-surface-variant">ID: 20240802</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4 text-center">
+<span class="font-semibold text-primary">3.8</span>
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-surface-container-highest border border-outline-variant rounded px-2 py-1 focus:ring-2 focus:ring-primary focus:outline-none text-center font-bold" type="number" value="4.5">
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-transparent border-none border-b border-outline-variant/50 focus:border-primary focus:ring-0 text-body-sm px-0" type="text" value="Excelente participación en clase.">
+</td>
+<td class="px-md py-4 text-right">
+<span class="px-2 py-1 rounded bg-tertiary-fixed/20 text-on-tertiary-fixed-variant text-[10px] font-bold uppercase">Calificado</span>
+</td>
+</tr>
+<!-- Student Row 3 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-md py-4 font-body-sm text-on-surface-variant">03</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-full bg-tertiary-fixed-dim text-on-tertiary-fixed flex items-center justify-center text-xs font-bold">CR</div>
+<div>
+<p class="font-title-lg text-label-md text-on-surface">Carlos Rodríguez</p>
+<p class="text-xs text-on-surface-variant">ID: 20240803</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4 text-center">
+<span class="font-semibold text-primary">2.9</span>
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-surface-container-highest border border-outline-variant rounded px-2 py-1 focus:ring-2 focus:ring-primary focus:outline-none text-center font-bold" placeholder="0.0" type="number">
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-transparent border-none border-b border-outline-variant/50 focus:border-primary focus:ring-0 text-body-sm px-0" placeholder="Escribir observación..." type="text">
+</td>
+<td class="px-md py-4 text-right">
+<span class="px-2 py-1 rounded bg-error-container/20 text-error text-[10px] font-bold uppercase">Pendiente</span>
+</td>
+</tr>
+<!-- Student Row 4 -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-md py-4 font-body-sm text-on-surface-variant">04</td>
+<td class="px-md py-4">
+<div class="flex items-center gap-3">
+<div class="h-8 w-8 rounded-full bg-secondary-fixed text-on-secondary-fixed flex items-center justify-center text-xs font-bold">AM</div>
+<div>
+<p class="font-title-lg text-label-md text-on-surface">Ana Martínez</p>
+<p class="text-xs text-on-surface-variant">ID: 20240804</p>
+</div>
+</div>
+</td>
+<td class="px-md py-4 text-center">
+<span class="font-semibold text-primary">4.9</span>
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-surface-container-highest border border-outline-variant rounded px-2 py-1 focus:ring-2 focus:ring-primary focus:outline-none text-center font-bold" type="number" value="5.0">
+</td>
+<td class="px-md py-4">
+<input class="w-full bg-transparent border-none border-b border-outline-variant/50 focus:border-primary focus:ring-0 text-body-sm px-0" type="text" value="Entrega puntual y perfecta.">
+</td>
+<td class="px-md py-4 text-right">
+<span class="px-2 py-1 rounded bg-tertiary-fixed/20 text-on-tertiary-fixed-variant text-[10px] font-bold uppercase">Calificado</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer Pagination -->
+<div class="bg-surface-container-low px-md py-4 border-t border-outline-variant flex items-center justify-between">
+<p class="text-label-sm text-on-surface-variant">Mostrando 4 de 32 estudiantes</p>
+<div class="flex gap-2">
+<button class="p-1 hover:bg-surface-container-high rounded disabled:opacity-30" disabled="">
+<span class="material-symbols-outlined">chevron_left</span>
+</button>
+<button class="px-3 py-1 bg-primary text-on-primary rounded text-xs font-bold">1</button>
+<button class="px-3 py-1 hover:bg-surface-container-high rounded text-xs">2</button>
+<button class="px-3 py-1 hover:bg-surface-container-high rounded text-xs">3</button>
+<button class="p-1 hover:bg-surface-container-high rounded">
+<span class="material-symbols-outlined">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Floating Action Button for Mobile Context -->
+<button class="lg:hidden fixed bottom-6 right-6 h-14 w-14 bg-primary text-on-primary rounded-full shadow-2xl flex items-center justify-center z-50">
+<span class="material-symbols-outlined">save</span>
+</button>
+</section>
+<!-- Extra Info Footer -->
+<footer class="mt-auto p-gutter border-t border-outline-variant/30 flex flex-col sm:flex-row justify-between items-center gap-md">
+<p class="text-body-sm text-on-surface-variant">© 2024 Institución Educativa San José. Todos los derechos reservados.</p>
+<div class="flex items-center gap-xl">
+<a class="text-label-sm text-primary hover:underline" href="#">Soporte Técnico</a>
+<a class="text-label-sm text-primary hover:underline" href="#">Manual del Docente</a>
+</div>
+</footer>
+</main>
+<!-- BottomNavBar (Mobile Only) -->
+<nav class="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-surface/95 backdrop-blur-md flex items-center justify-around border-t border-outline-variant z-50 px-md">
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="text-[10px] font-medium">Dashboard</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-primary" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">school</span>
+<span class="text-[10px] font-bold">Académico</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span class="text-[10px] font-medium">Asistencia</span>
+</a>
+<a class="flex flex-col items-center gap-1 text-on-surface-variant" href="#">
+<span class="material-symbols-outlined">person</span>
+<span class="text-[10px] font-medium">Perfil</span>
+</a>
+</nav>
+<script>
+        // Simple Interaction: Grade entry highlights
+        document.querySelectorAll('input[type="number"]').forEach(input => {
+            input.addEventListener('change', (e) => {
+                const val = parseFloat(e.target.value);
+                const statusSpan = e.target.closest('tr').querySelector('.text-right span');
+                
+                if (!isNaN(val)) {
+                    statusSpan.className = "px-2 py-1 rounded bg-tertiary-fixed/20 text-on-tertiary-fixed-variant text-[10px] font-bold uppercase";
+                    statusSpan.textContent = "Calificado";
+                } else {
+                    statusSpan.className = "px-2 py-1 rounded bg-error-container/20 text-error text-[10px] font-bold uppercase";
+                    statusSpan.textContent = "Pendiente";
+                }
+            });
+        });
+
+        // Save Button Simulation
+        document.querySelector('button.bg-primary').addEventListener('click', function() {
+            const btn = this;
+            const originalContent = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Guardando...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = '<span class="material-symbols-outlined">check_circle</span> ¡Guardado!';
+                btn.classList.replace('bg-primary', 'bg-tertiary');
+                btn.classList.replace('text-on-primary', 'text-on-tertiary');
+                
+                setTimeout(() => {
+                    btn.innerHTML = originalContent;
+                    btn.classList.replace('bg-tertiary', 'bg-primary');
+                    btn.classList.replace('text-on-tertiary', 'text-on-primary');
+                    btn.disabled = false;
+                }, 2000);
+            }, 1000);
+        });
+    </script>
+
+
+</body></html>

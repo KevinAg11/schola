@@ -1,0 +1,325 @@
+<!DOCTYPE html><html class="light" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Perfil del Estudiante - Gimnasio Americano ABC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "error-container": "#ffdad6",
+                        "secondary-container": "#c7c3fe",
+                        "outline": "#757684",
+                        "on-surface-variant": "#444653",
+                        "surface-dim": "#d3daef",
+                        "inverse-primary": "#b8c4ff",
+                        "on-secondary-fixed-variant": "#444173",
+                        "background": "#f9f9ff",
+                        "on-primary-fixed-variant": "#173bab",
+                        "surface-container-low": "#f1f3ff",
+                        "on-tertiary-container": "#3fd298",
+                        "primary": "#00288e",
+                        "inverse-on-surface": "#edf0ff",
+                        "on-primary": "#ffffff",
+                        "surface-container-high": "#e1e8fd",
+                        "on-secondary-container": "#514f81",
+                        "on-tertiary": "#ffffff",
+                        "on-primary-container": "#a8b8ff",
+                        "inverse-surface": "#293040",
+                        "surface": "#f9f9ff",
+                        "on-tertiary-fixed": "#002113",
+                        "on-error": "#ffffff",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "outline-variant": "#c4c5d5",
+                        "surface-container-highest": "#dce2f7",
+                        "error": "#ba1a1a",
+                        "surface-bright": "#f9f9ff",
+                        "on-primary-fixed": "#001453",
+                        "on-secondary-fixed": "#181445",
+                        "primary-fixed": "#dde1ff",
+                        "primary-container": "#1e40af",
+                        "tertiary-container": "#00563a",
+                        "tertiary-fixed": "#6ffbbe",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "on-background": "#141b2b",
+                        "tertiary": "#003d27",
+                        "surface-tint": "#3755c3",
+                        "surface-container": "#e9edff",
+                        "secondary-fixed": "#e3dfff",
+                        "secondary-fixed-dim": "#c4c1fb",
+                        "secondary": "#5b598c",
+                        "on-secondary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "on-error-container": "#93000a",
+                        "surface-variant": "#dce2f7",
+                        "on-surface": "#141b2b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "xs": "4px",
+                        "margin-mobile": "16px",
+                        "container-max": "1280px",
+                        "base": "4px",
+                        "gutter": "24px",
+                        "md": "16px",
+                        "lg": "24px",
+                        "3xl": "64px",
+                        "sm": "8px",
+                        "xl": "32px",
+                        "2xl": "48px"
+                    },
+                    "fontFamily": {
+                        "headline-lg": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "label-md": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-lg-mobile": ["Inter"],
+                        "body-md": ["Inter"],
+                        "body-sm": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "label-sm": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg": ["32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "title-lg": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-md": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "label-md": ["14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500" }],
+                        "display-lg": ["48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "body-md": ["16px", { "lineHeight": "24px", "fontWeight": "400" }],
+                        "body-sm": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "body-lg": ["18px", { "lineHeight": "28px", "fontWeight": "400" }],
+                        "label-sm": ["12px", { "lineHeight": "16px", "fontWeight": "600" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-background text-on-surface flex min-h-screen">
+<!-- SideNavBar (Desktop) -->
+<nav class="hidden lg:flex flex-col fixed left-0 top-0 h-full py-lg px-md w-64 z-40 bg-surface-container-low dark:bg-inverse-surface border-r border-outline-variant dark:border-outline">
+<div class="flex items-center gap-md mb-xl">
+<img alt="Logo Gimnasio Americano ABC" class="w-12 h-12 rounded-full object-cover" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDky7gtVrv8H5rI8-utRMiAq3mEVQweG6GrQ-MZYeis56ZFSpTDknGWDEvsP9_v7qaN26EYuCOmZkc6nJy3cHDOBhYnsVLHjdXQ8zSQ9Vtm32Xw9S2fiIU_gi54BHXq_M2vPwA7G8EnI_EAdmGbqLuJ0rxgkwGxs9HwqdzPITCRmxkzwElLJ6kZYh9EDlYriG5Qon6xYuRsUuSd_2TO6HPgI40jztNSuzqq3H9mQ5uvz5RlPftuUVD7ebwRgrmQQWj5d6g">
+<div>
+<h1 class="font-headline-md text-headline-md text-primary dark:text-inverse-primary">Gimnasio Americano ABC</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Portal de Padres</p>
+</div>
+</div>
+<ul class="flex flex-col gap-sm flex-1">
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high font-label-md text-label-md transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="">Dashboard</span>
+</a>
+</li>
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high font-label-md text-label-md transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="">Académico</span>
+</a>
+</li>
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high font-label-md text-label-md transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="event_available">event_available</span>
+<span class="">Asistencia</span>
+</a>
+</li>
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high font-label-md text-label-md transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="account_balance_wallet">account_balance_wallet</span>
+<span class="">Finanzas</span>
+</a>
+</li>
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high font-label-md text-label-md transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="app_registration">app_registration</span>
+<span class="">Matrícula</span>
+</a>
+</li>
+<li class="">
+<a class="flex items-center gap-md px-md py-sm rounded-lg text-on-surface-variant dark:text-on-secondary-fixed-variant hover:bg-surface-container-high font-label-md text-label-md transition-all scale-95 active:scale-90" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="">Calendario</span>
+</a>
+</li>
+</ul>
+<div class="mt-auto">
+<!-- Settings / Profile indicator in sidenav usually? Not specified in JSON, leaving as empty space or could add a logout button -->
+</div>
+</nav>
+<!-- Main Content Area -->
+<div class="flex-1 lg:ml-64 flex flex-col min-h-screen">
+<!-- TopNavBar -->
+<header class="flex justify-between items-center w-full px-lg h-16 sticky top-0 z-50 bg-surface dark:bg-inverse-surface border-b border-outline-variant dark:border-outline">
+<div class="flex items-center gap-md">
+<!-- Hamburger for mobile could go here, omitting for simplicity as per standard desktop focus -->
+<span class="lg:hidden text-title-lg font-headline-lg text-primary dark:text-inverse-primary">Gimnasio Americano ABC</span>
+<div class="hidden lg:flex items-center bg-surface-container-low rounded-full px-md py-xs">
+<span class="material-symbols-outlined text-on-surface-variant mr-sm">search</span>
+<input class="bg-transparent border-none focus:ring-0 text-body-sm font-body-sm w-48 text-on-surface" placeholder="Buscar..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-sm rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-sm rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors duration-200 cursor-pointer">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<img alt="Juan Pérez 8°A" class="w-8 h-8 rounded-full border border-outline-variant object-cover" data-alt="A small, circular profile picture of a young male student with dark hair, wearing a neat school uniform consisting of a white shirt and dark blue tie, smiling gently. The background is a soft, out-of-focus grey, ensuring the face is the clear focal point. The lighting is even and professional, suitable for an official school ID photo." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBFSr9YUp7xL75o_e3NNnf0LF_Ky0c9rPwpclQLLm6YkCHQoYnpWTG6Vre0wdG9nv7VziFKCcRYYKdGdARsq0cfPU4lUqPzuG72GJ_Spnla9QGtPV84IpZcJ-rxlyaGAj8eXyl0h1xhNDPx8EHXooMzyjZaXAHcDgu1CNBRJgpwk4hitlp19S7lhYdVH-ECN_V3zWkZbIpBj9xrGOtu7C3QpyojEd4lkLXLiNaJ1i9mZ_s4tZ8Hr2fotA">
+</div>
+</header>
+<!-- Page Canvas -->
+<main class="flex-1 p-margin-mobile md:p-gutter max-w-container-max mx-auto w-full">
+<div class="mb-xl flex items-center justify-between">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface">Perfil del Estudiante</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">Información personal y académica</p>
+</div>
+<button class="bg-primary text-on-primary px-md py-sm rounded-lg font-label-md text-label-md hover:bg-primary-container transition-colors shadow-sm flex items-center gap-xs">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+                    Editar Perfil
+                </button>
+</div>
+<!-- Bento Grid Layout -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-gutter">
+<!-- Main Profile Card (Left Col) -->
+<div class="col-span-1 md:col-span-4 flex flex-col gap-gutter">
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg flex flex-col items-center text-center">
+<img class="w-32 h-32 rounded-full mb-md object-cover border-4 border-surface-container-low shadow-sm" data-alt="A clear, professional portrait photo of Juan Pérez, a middle school student. He has dark, neatly combed hair and is wearing a crisp white polo shirt with the Canadian Rivera school crest on the left chest. He has a warm, confident smile. The background is a solid, light institutional blue color, creating a clean and formal appearance suitable for a student information system profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRCVezvDj9Y0hm8veG-WMfqjuElkOwnH9UY5CmDDizAuQnefBfzGZawzo3Et-oT_XN6P_GVoZhAiLv-Xop432DzhOUizP_ib_gzn3oHT1u2OOnnONu4xGg-RFSpRqpGJyK4kd1K1HPIWbeWdNRJdRSMFR4MwxC1-0lMSbWSL1Q9faZfAmp6kJNCq-2L2yVY0fHhXTUAkz7Z8QcfGdnWWZ7mRTj1mSbeHorff3S6iEkjJEYFcpFOrmy6Q">
+<h3 class="font-headline-md text-headline-md text-on-surface mb-xs">Juan Pérez</h3>
+<p class="font-body-md text-body-md text-on-surface-variant mb-md">Estudiante Activo</p>
+<div class="w-full grid grid-cols-2 gap-sm mt-sm">
+<div class="bg-surface-container-low p-sm rounded-lg border border-outline-variant">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Grado</p>
+<p class="font-title-lg text-title-lg text-primary">8°A</p>
+</div>
+<div class="bg-surface-container-low p-sm rounded-lg border border-outline-variant">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Matrícula</p>
+<p class="font-title-lg text-title-lg text-primary">#2023-08A-45</p>
+</div>
+</div>
+</div>
+<!-- Medical/Emergency Info -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg">
+<div class="flex items-center gap-sm mb-md pb-sm border-b border-outline-variant">
+<span class="material-symbols-outlined text-error">medical_information</span>
+<h4 class="font-title-lg text-title-lg text-on-surface">Información Médica</h4>
+</div>
+<div class="space-y-md">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Grupo Sanguíneo</p>
+<p class="font-body-md text-body-md text-on-surface font-medium">O Positivo (O+)</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Alergias</p>
+<p class="font-body-md text-body-md text-on-surface">Penicilina, Nueces</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Condiciones Médicas</p>
+<p class="font-body-md text-body-md text-on-surface text-on-surface-variant italic">Ninguna reportada</p>
+</div>
+</div>
+</div>
+</div>
+<!-- Details & Academic Summary (Right Col) -->
+<div class="col-span-1 md:col-span-8 flex flex-col gap-gutter">
+<!-- Contact & Family Info -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg">
+<div class="flex items-center gap-sm mb-md pb-sm border-b border-outline-variant">
+<span class="material-symbols-outlined text-secondary">family_restroom</span>
+<h4 class="font-title-lg text-title-lg text-on-surface">Datos Familiares y de Contacto</h4>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-lg">
+<div>
+<h5 class="font-label-md text-label-md text-on-surface mb-sm">Tutor Legal Principal</h5>
+<div class="space-y-sm bg-surface-container-low p-md rounded-lg border border-outline-variant">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Nombre</p>
+<p class="font-body-md text-body-md text-on-surface">María Rodríguez (Madre)</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Teléfono</p>
+<p class="font-body-md text-body-md text-on-surface">+57 300 123 4567</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Correo Electrónico</p>
+<p class="font-body-md text-body-md text-on-surface">maria.rodriguez@email.com</p>
+</div>
+</div>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-on-surface mb-sm">Contacto de Emergencia</h5>
+<div class="space-y-sm bg-surface-container-low p-md rounded-lg border border-outline-variant">
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Nombre</p>
+<p class="font-body-md text-body-md text-on-surface">Carlos Pérez (Padre)</p>
+</div>
+<div>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Teléfono</p>
+<p class="font-body-md text-body-md text-on-surface">+57 310 987 6543</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-lg pt-lg border-t border-outline-variant">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Dirección de Residencia</p>
+<p class="font-body-md text-body-md text-on-surface flex items-center gap-xs mt-xs">
+<span class="material-symbols-outlined text-[18px] text-outline">location_on</span>
+                                Calle 123 #45-67, Apto 802, Barrio Los Pinos, Ciudad.
+                            </p>
+</div>
+</div>
+<!-- Academic Summary -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-lg">
+<div class="flex items-center gap-sm mb-md pb-sm border-b border-outline-variant">
+<span class="material-symbols-outlined text-tertiary">trending_up</span>
+<h4 class="font-title-lg text-title-lg text-on-surface">Resumen Académico</h4>
+</div>
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-md mb-lg">
+<div class="bg-surface-container-low p-md rounded-lg border border-outline-variant flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-4xl text-primary mb-xs">military_tech</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Puesto en Salón</p>
+<p class="font-display-lg text-display-lg text-on-surface">3<span class="text-title-lg text-on-surface-variant">/35</span></p>
+</div>
+<div class="bg-surface-container-low p-md rounded-lg border border-outline-variant flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-4xl text-tertiary mb-xs">task_alt</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Promedio Actual</p>
+<p class="font-display-lg text-display-lg text-on-surface">4.5<span class="text-title-lg text-on-surface-variant">/5.0</span></p>
+</div>
+<div class="bg-surface-container-low p-md rounded-lg border border-outline-variant flex flex-col items-center justify-center text-center">
+<span class="material-symbols-outlined text-4xl text-secondary mb-xs">event_available</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Asistencia</p>
+<p class="font-display-lg text-display-lg text-on-surface">98<span class="text-title-lg text-on-surface-variant">%</span></p>
+</div>
+</div>
+<div>
+<h5 class="font-label-md text-label-md text-on-surface mb-sm">Asignaturas Destacadas</h5>
+<div class="flex flex-wrap gap-sm">
+<span class="px-3 py-1 rounded-full bg-primary-container/10 text-primary-container font-label-md text-label-md border border-primary-container/20">Matemáticas (4.8)</span>
+<span class="px-3 py-1 rounded-full bg-tertiary-container/10 text-tertiary-container font-label-md text-label-md border border-tertiary-container/20">Física (4.7)</span>
+<span class="px-3 py-1 rounded-full bg-secondary-container/20 text-on-secondary-container font-label-md text-label-md border border-secondary-container/30">Inglés (4.6)</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,239 @@
+<!DOCTYPE html><html class="light" lang="es" style="width: 1280px; height: 1024px; overflow: hidden; position: relative;"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Login | Gimnasio Americano ABC</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#003d27",
+                    "tertiary-container": "#00563a",
+                    "surface-container-highest": "#dce2f7",
+                    "on-tertiary-fixed": "#002113",
+                    "on-surface-variant": "#444653",
+                    "surface-variant": "#dce2f7",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#b8c4ff",
+                    "error-container": "#ffdad6",
+                    "background": "#f9f9ff",
+                    "surface-container-high": "#e1e8fd",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "primary-fixed": "#dde1ff",
+                    "outline": "#757684",
+                    "on-secondary-fixed-variant": "#444173",
+                    "surface-bright": "#f9f9ff",
+                    "error": "#ba1a1a",
+                    "on-tertiary-container": "#3fd298",
+                    "tertiary-fixed": "#6ffbbe",
+                    "primary-container": "#1e40af",
+                    "on-primary-fixed": "#001453",
+                    "on-secondary-fixed": "#181445",
+                    "primary": "#00288e",
+                    "secondary-fixed": "#e3dfff",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "surface-container-low": "#f1f3ff",
+                    "inverse-surface": "#293040",
+                    "surface-tint": "#3755c3",
+                    "on-primary-fixed-variant": "#173bab",
+                    "outline-variant": "#c4c5d5",
+                    "surface-container": "#e9edff",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "surface": "#f9f9ff",
+                    "secondary-container": "#c7c3fe",
+                    "on-surface": "#141b2b",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "surface-dim": "#d3daef",
+                    "inverse-on-surface": "#edf0ff",
+                    "secondary-fixed-dim": "#c4c1fb",
+                    "on-secondary-container": "#514f81",
+                    "secondary": "#5b598c",
+                    "on-primary-container": "#a8b8ff",
+                    "on-background": "#141b2b",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "xs": "4px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "base": "4px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "lg": "24px",
+                    "sm": "8px",
+                    "2xl": "48px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "title-lg": ["Inter"],
+                    "headline-lg": ["Playfair Display", "serif"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Playfair Display", "serif"],
+                    "body-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Playfair Display", "serif"],
+                    "display-lg": ["Playfair Display", "serif"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "0em", "fontWeight": "700"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-md": ["28px", {"lineHeight": "36px", "fontWeight": "700"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "700"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.01em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; }
+        .institutional-overlay {
+            background: linear-gradient(135deg, rgba(0, 40, 142, 0.85) 0%, rgba(20, 27, 43, 0.9) 100%);
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .font-serif-brand {
+            font-family: 'Playfair Display', serif;
+        }
+    </style>
+</head>
+<body class="bg-background min-h-screen flex items-center justify-center p-md">
+<!-- Background Section: Subtle Institutional Architectural Photography -->
+<div class="fixed inset-0 z-0 overflow-hidden">
+
+<div class="absolute inset-0 institutional-overlay"></div>
+</div>
+<!-- Login Container -->
+<main class="relative z-10 w-full max-w-[440px] animate-fade-in" style="opacity: 1; transform: translateY(0px); transition: opacity 0.6s ease-out, transform 0.6s ease-out;">
+<div class="bg-surface-container-lowest border border-outline-variant shadow-lg p-xl md:p-2xl flex flex-col items-center">
+<!-- School Brand Identity -->
+<div class="mb-xl text-center">
+<div class="w-24 h-24 mb-md mx-auto flex items-center justify-center bg-surface-container-low rounded-lg p-sm">
+<img alt="Logo Gimnasio Americano ABC" class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDhDmzJBLjzVjYggOy4L7BtSlxS0yVqu2wd1CZRMcqFtVO_UtA0DLnnOThfGjJGXImqPmeda_vU_K2zQ4_b-hYt8kCrmpmSm6fvYsRltjwQ53ZYSMgmwHc3PQOf5ghX39tk4x-8oBZesBu6cGXITSJEHMVoAF9IUTWq_sKac6bGDP4jLKHmkdTssGo51jQ42T5Cmfq9Ysi67WwxiMZNEJr6n6FADTekCFBZel7VSbNKdcIia1UIfVS4rBFtem7HMYWMJiU">
+</div>
+<h1 class="font-serif-brand text-[32px] font-bold text-primary tracking-tight leading-tight mb-xs">Gimnasio Americano ABC</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                    Portal de Gestión Administrativa
+                </p>
+</div>
+<!-- Login Form -->
+<form action="#" class="w-full space-y-lg" method="POST">
+<!-- Email / User Field -->
+<div class="space-y-xs">
+<label class="font-label-md text-label-md text-on-surface-variant block px-xs" for="email">
+                        Correo Electrónico o Usuario
+                    </label>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">
+                            person
+                        </span>
+<input class="w-full pl-12 pr-4 py-3 bg-white border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-primary transition-all outline-none" id="email" name="email" placeholder="nombre@ejemplo.com" required="" type="text">
+</div>
+</div>
+<!-- Password Field -->
+<div class="space-y-xs">
+<div class="flex justify-between items-center px-xs">
+<label class="font-label-md text-label-md text-on-surface-variant block" for="password">
+                            Contraseña
+                        </label>
+<a class="font-label-sm text-label-sm text-primary hover:underline transition-all" href="#">
+                            ¿Olvidó su contraseña?
+                        </a>
+</div>
+<div class="relative group">
+<span class="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">
+                            lock
+                        </span>
+<input class="w-full pl-12 pr-12 py-3 bg-white border border-outline-variant rounded-lg font-body-md text-body-md text-on-surface focus:ring-2 focus:ring-primary-container focus:border-primary transition-all outline-none" id="password" name="password" placeholder="••••••••" required="" type="password">
+<button class="absolute right-4 top-1/2 -translate-y-1/2 text-outline hover:text-on-surface transition-colors focus:outline-none" onclick="togglePassword()" type="button">
+<span class="material-symbols-outlined" id="eye-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Remember Me -->
+<div class="flex items-center space-x-sm px-xs">
+<input class="w-4 h-4 text-primary border-outline-variant rounded focus:ring-primary cursor-pointer" id="remember" name="remember" type="checkbox">
+<label class="font-label-md text-label-md text-on-surface-variant cursor-pointer select-none" for="remember">
+                        Recordar mis credenciales
+                    </label>
+</div>
+<!-- Submit Button -->
+<button class="w-full bg-primary text-on-primary py-4 rounded-lg font-title-lg text-title-lg hover:bg-primary-container active:scale-[0.98] transition-all flex items-center justify-center gap-sm shadow-md hover:shadow-lg" type="submit">
+<span class="">Ingresar</span>
+<span class="material-symbols-outlined">login</span>
+</button>
+</form>
+<!-- Footer Institutional Info -->
+<footer class="mt-2xl text-center space-y-md border-t border-outline-variant pt-xl w-full">
+<p class="font-body-sm text-body-sm text-outline">© 2024 Gimnasio Americano ABC <br> Todos los derechos reservados.</p>
+<div class="flex justify-center gap-lg">
+<a class="text-outline hover:text-primary transition-colors flex items-center gap-xs font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">help</span>
+                        Soporte
+                    </a>
+<a class="text-outline hover:text-primary transition-colors flex items-center gap-xs font-label-sm text-label-sm" href="#">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+                        Privacidad
+                    </a>
+</div>
+</footer>
+</div>
+</main>
+<script>
+        function togglePassword() {
+            const passwordInput = document.getElementById('password');
+            const eyeIcon = document.getElementById('eye-icon');
+            if (passwordInput.type === 'password') {
+                passwordInput.type = 'text';
+                eyeIcon.textContent = 'visibility_off';
+            } else {
+                passwordInput.type = 'password';
+                eyeIcon.textContent = 'visibility';
+            }
+        }
+
+        // Simple fade-in animation for the login card
+        document.addEventListener('DOMContentLoaded', () => {
+            const main = document.querySelector('main');
+            main.style.opacity = '0';
+            main.style.transform = 'translateY(20px)';
+            main.style.transition = 'opacity 0.6s ease-out, transform 0.6s ease-out';
+            
+            setTimeout(() => {
+                main.style.opacity = '1';
+                main.style.transform = 'translateY(0)';
+            }, 100);
+        });
+    </script>
+
+
+
+
+
+
+
+
+</body></html>

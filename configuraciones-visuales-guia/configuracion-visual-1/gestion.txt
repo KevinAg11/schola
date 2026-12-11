@@ -1,0 +1,337 @@
+<!DOCTYPE html><html class="h-full" lang="es" style=""><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Gestión de Cursos y Materiales - Canadian Rivera</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+          darkMode: "class",
+          theme: {
+            extend: {
+              "colors": {
+                      "primary-fixed-dim": "#b8c4ff",
+                      "surface-container": "#e9edff",
+                      "tertiary-container": "#00563a",
+                      "outline-variant": "#c4c5d5",
+                      "on-tertiary-fixed-variant": "#005236",
+                      "tertiary": "#003d27",
+                      "on-secondary-fixed": "#181445",
+                      "inverse-on-surface": "#edf0ff",
+                      "tertiary-fixed": "#6ffbbe",
+                      "background": "#f9f9ff",
+                      "on-surface-variant": "#444653",
+                      "outline": "#757684",
+                      "on-error-container": "#93000a",
+                      "primary-fixed": "#dde1ff",
+                      "on-secondary-container": "#514f81",
+                      "primary": "#00288e",
+                      "surface-container-lowest": "#ffffff",
+                      "surface-container-highest": "#dce2f7",
+                      "surface-dim": "#d3daef",
+                      "on-tertiary": "#ffffff",
+                      "on-primary-fixed": "#001453",
+                      "on-background": "#141b2b",
+                      "on-primary-fixed-variant": "#173bab",
+                      "on-primary-container": "#a8b8ff",
+                      "surface-container-high": "#e1e8fd",
+                      "secondary-fixed": "#e3dfff",
+                      "surface-variant": "#dce2f7",
+                      "error": "#ba1a1a",
+                      "surface-tint": "#3755c3",
+                      "surface-container-low": "#f1f3ff",
+                      "on-secondary-fixed-variant": "#444173",
+                      "inverse-surface": "#293040",
+                      "on-error": "#ffffff",
+                      "on-surface": "#141b2b",
+                      "tertiary-fixed-dim": "#4edea3",
+                      "secondary-container": "#c7c3fe",
+                      "inverse-primary": "#b8c4ff",
+                      "on-tertiary-fixed": "#002113",
+                      "on-secondary": "#ffffff",
+                      "on-primary": "#ffffff",
+                      "secondary-fixed-dim": "#c4c1fb",
+                      "surface": "#f9f9ff",
+                      "primary-container": "#1e40af",
+                      "secondary": "#5b598c",
+                      "surface-bright": "#f9f9ff",
+                      "on-tertiary-container": "#3fd298",
+                      "error-container": "#ffdad6"
+              },
+              "borderRadius": {
+                      "DEFAULT": "0.125rem",
+                      "lg": "0.25rem",
+                      "xl": "0.5rem",
+                      "full": "0.75rem"
+              },
+              "spacing": {
+                      "2xl": "48px",
+                      "container-max": "1280px",
+                      "base": "4px",
+                      "xs": "4px",
+                      "margin-mobile": "16px",
+                      "3xl": "64px",
+                      "lg": "24px",
+                      "sm": "8px",
+                      "xl": "32px",
+                      "gutter": "24px",
+                      "md": "16px"
+              },
+              "fontFamily": {
+                      "headline-lg": ["Inter"],
+                      "label-md": ["Inter"],
+                      "body-lg": ["Inter"],
+                      "body-md": ["Inter"],
+                      "headline-lg-mobile": ["Inter"],
+                      "headline-md": ["Inter"],
+                      "label-sm": ["Inter"],
+                      "display-lg": ["Inter"],
+                      "title-lg": ["Inter"],
+                      "body-sm": ["Inter"]
+              },
+              "fontSize": {
+                      "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                      "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                      "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                      "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                      "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                      "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}],
+                      "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                      "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                      "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}]
+              }
+            }
+          }
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background h-full font-sans antialiased overflow-hidden flex">
+<!-- SideNavBar -->
+<nav class="bg-surface-container-lowest dark:bg-inverse-surface h-full w-64 fixed left-0 top-0 border-r border-outline-variant dark:border-outline flex flex-col h-screen p-md z-50 hidden lg:flex">
+<div class="flex items-center gap-sm mb-lg">
+<img alt="Logo Institucional Gimnasio Americano ABC" class="h-10 w-10 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrZxWUD33XcWVqD5bQ-NRn3r8bp8Er03n_Omy36n6G90egPfNOkK5SmO1MrMsJGueHLVds38_Ow-KgKjRz0rdvUmiE-0Asq2VbKL-2jmIvmhB-F8gDgMrNscI9noPXLaUNRn8ptRUisupG_rpEWT_-6UgLOmxICNLk4sBUiAVjc4q4QNhn2T_2kt1WFQNXwZGuzsfdTMemTtB-Lrcwxcnp2EC4SfQZ4OE-lvNxNru-ysn2ukMpudET5ewHydRHriFI6gw">
+<div>
+<div class="font-headline-md text-headline-md text-primary dark:text-primary-fixed-dim font-serif">Gimnasio Americano ABC</div>
+<div class="font-label-sm text-label-sm text-on-surface-variant">Portal Docente</div>
+</div>
+</div>
+<div class="flex-1 flex flex-col gap-sm overflow-y-auto">
+<a class="flex items-center gap-md p-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform rounded-xl font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="">Dashboard</span>
+</a>
+<a class="flex items-center gap-md p-sm bg-secondary-container dark:bg-secondary text-on-secondary-container dark:text-on-secondary font-bold rounded-xl hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" data-icon="school">school</span>
+<span class="">Académico</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform rounded-xl font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" data-icon="assignment_turned_in">assignment_turned_in</span>
+<span class="">Asistencia</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform rounded-xl font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="">Calendario</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform rounded-xl font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" data-icon="mail">mail</span>
+<span class="">Mensajes</span>
+</a>
+</div>
+<div class="mt-auto border-t border-outline-variant pt-sm flex flex-col gap-sm">
+<a class="flex items-center gap-md p-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform rounded-xl font-body-md text-body-md" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="">Configuración</span>
+</a>
+<a class="flex items-center gap-md p-sm text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant hover:bg-surface-container-high transition-colors duration-200 scale-95 active:scale-90 transition-transform rounded-xl font-body-md text-body-md text-error" href="#">
+<span class="material-symbols-outlined" data-icon="logout">logout</span>
+<span class="">Cerrar Sesión</span>
+</a>
+</div>
+</nav>
+<!-- TopNavBar (Mobile mainly, but structured for context) -->
+<header class="bg-surface dark:bg-surface-dim fixed top-0 right-0 w-full lg:w-[calc(100%-16rem)] h-16 border-b border-outline-variant dark:border-outline flex justify-between items-center px-lg py-sm z-40 hidden md:flex">
+<div class="flex items-center gap-md">
+<div class="lg:hidden flex items-center gap-sm">
+<img alt="Logo Institucional Gimnasio Americano ABC" class="h-8 w-8 object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-CIRq_Ul6k0cciOl1aGIdC6-7mY67RKyf5wdK_KILeaUO9CBHIAzxgkA4KpUkr_NhAW1w2aS_5LgZBTJN5QISV8yWXlgikCQaoIPMSBeLjigVq2Q99vjoexKtklVKBkkIbnfXF6_hIjqIIqfyF8VXc0T0W-7bq5ioScQkAkQbt7XFYk1r-9HSjd9Hsj9TSXZIJgqUR57o9LmM5lzGm_XSuHLYZcExOoe2ZQrblq2hVqNJ1psLCNFe1hFfC5XJg_aUMwk">
+<span class="font-title-lg text-title-lg text-primary dark:text-primary-fixed-dim font-serif">Gimnasio Americano ABC</span>
+</div>
+<div class="relative hidden sm:block">
+<span class="material-symbols-outlined absolute left-sm top-1/2 -translate-y-1/2 text-on-surface-variant" data-icon="search">search</span>
+<input class="pl-xl pr-sm py-xs border border-outline-variant rounded-full bg-surface-container-lowest focus:border-primary focus:ring-1 focus:ring-primary w-64 font-body-sm text-body-sm" placeholder="Buscar..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-xs text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant rounded-full opacity-80 hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" data-icon="notifications">notifications</span>
+</button>
+<button class="p-xs text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-surface-variant rounded-full opacity-80 hover:opacity-100 transition-opacity">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full overflow-hidden bg-surface-container-high border border-outline-variant">
+<img alt="Foto de Perfil del Docente" class="object-cover w-full h-full" data-alt="A close up, professional portrait of a confident male teacher in a modern, brightly lit classroom setting. He is wearing a crisp white shirt. The background features a blurred whiteboard and institutional light-mode aesthetic elements. The lighting is soft, even, and natural, creating a trustworthy and academic mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuC0CzqIVt4Mx4jZLxThbKVk51SOaN30pyUryV69OHmXM4Mx7kxpAJbDvDrF81GERCCyJjNfsB0XLX5m7iVAYmimRt3ftMiwKkSyFGEhMARrBFTCchambuul-a7hxXyF04kvgim6j7zpVgteeZVoYvX0aP99Lr4redihl3dPvCP-kKjDUCnPE9h_CGJNGHiDxkb5EK491uoMQK4mJ9r3Y-Lb3-_Seloa085Jo8uuluV4mcJaQn5TPqs0cQ">
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-1 w-full lg:ml-64 pt-16 md:pt-16 lg:pt-16 h-full overflow-y-auto bg-background p-md md:p-lg lg:p-xl transition-all">
+<div class="max-w-container-max mx-auto w-full flex flex-col gap-xl">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row justify-between items-start md:items-end gap-sm border-b border-outline-variant pb-md">
+<div>
+<h1 class="font-headline-lg-mobile md:font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-background">Gestión de Cursos</h1>
+<p class="font-body-md text-body-md text-on-surface-variant mt-xs">Administra tus materias, materiales y estudiantes asignados.</p>
+</div>
+<button class="bg-primary text-on-primary px-md py-sm rounded-lg font-label-md text-label-md flex items-center gap-xs hover:bg-primary-container transition-colors">
+<span class="material-symbols-outlined" data-icon="add" style="font-variation-settings: 'FILL' 1;">add</span>
+                    Nuevo Anuncio
+                </button>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-3 gap-lg">
+<!-- Courses Grid (Bento Style) -->
+<div class="xl:col-span-2 flex flex-col gap-lg">
+<h2 class="font-title-lg text-title-lg text-on-surface flex items-center gap-xs">
+<span class="material-symbols-outlined text-primary" data-icon="class">class</span>
+                        Mis Cursos Actuales
+                    </h2>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-md">
+<!-- Course Card 1 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md flex flex-col hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-shadow">
+<div class="flex justify-between items-start mb-md">
+<div class="bg-primary-fixed text-on-primary-fixed px-xs py-[2px] rounded-sm font-label-sm text-label-sm uppercase tracking-wider">
+                                    Bachillerato
+                                </div>
+<button class="text-outline hover:text-on-surface"><span class="material-symbols-outlined" data-icon="more_vert">more_vert</span></button>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-xs">Matemáticas Avanzadas II</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-xs mb-lg">
+<span class="material-symbols-outlined text-sm" data-icon="group">group</span> 28 Estudiantes • Semestre A
+                            </p>
+<div class="mt-auto flex flex-col gap-sm">
+<button class="w-full border border-primary text-primary hover:bg-primary-fixed hover:text-on-primary-fixed px-md py-sm rounded-lg font-label-md text-label-md flex items-center justify-center gap-xs transition-colors">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span> Subir Material
+                                </button>
+<div class="grid grid-cols-2 gap-sm">
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface px-sm py-sm rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="visibility">visibility</span> Programa
+                                    </button>
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface px-sm py-sm rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="checklist">checklist</span> Estudiantes
+                                    </button>
+</div>
+</div>
+</div>
+<!-- Course Card 2 -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md flex flex-col hover:shadow-[0px_4px_12px_rgba(0,0,0,0.05)] transition-shadow">
+<div class="flex justify-between items-start mb-md">
+<div class="bg-secondary-fixed text-on-secondary-fixed px-xs py-[2px] rounded-sm font-label-sm text-label-sm uppercase tracking-wider">
+                                    Secundaria
+                                </div>
+<button class="text-outline hover:text-on-surface"><span class="material-symbols-outlined" data-icon="more_vert">more_vert</span></button>
+</div>
+<h3 class="font-title-lg text-title-lg text-on-surface mb-xs">Física Elemental</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-xs mb-lg">
+<span class="material-symbols-outlined text-sm" data-icon="group">group</span> 32 Estudiantes • Semestre A
+                            </p>
+<div class="mt-auto flex flex-col gap-sm">
+<button class="w-full border border-primary text-primary hover:bg-primary-fixed hover:text-on-primary-fixed px-md py-sm rounded-lg font-label-md text-label-md flex items-center justify-center gap-xs transition-colors">
+<span class="material-symbols-outlined" data-icon="upload_file">upload_file</span> Subir Material
+                                </button>
+<div class="grid grid-cols-2 gap-sm">
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface px-sm py-sm rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="visibility">visibility</span> Programa
+                                    </button>
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface px-sm py-sm rounded-lg font-label-sm text-label-sm flex items-center justify-center gap-xs transition-colors">
+<span class="material-symbols-outlined text-[16px]" data-icon="checklist">checklist</span> Estudiantes
+                                    </button>
+</div>
+</div>
+</div>
+<!-- Add Course Placeholder -->
+<div class="bg-surface-container border border-dashed border-outline-variant rounded-xl p-md flex flex-col items-center justify-center hover:bg-surface-container-high transition-colors cursor-pointer min-h-[240px]">
+<span class="material-symbols-outlined text-4xl text-outline mb-sm" data-icon="add_circle">add_circle</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Solicitar Nuevo Curso</span>
+</div>
+</div>
+</div>
+<!-- Right Sidebar: Recent Updates -->
+<div class="flex flex-col gap-md">
+<h2 class="font-title-lg text-title-lg text-on-surface flex items-center gap-xs">
+<span class="material-symbols-outlined text-secondary" data-icon="history">history</span>
+                        Actividad Reciente
+                    </h2>
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<!-- List Item 1 -->
+<div class="p-md border-b border-outline-variant hover:bg-surface-container-low transition-colors flex gap-md items-start">
+<div class="bg-primary-container text-on-primary-container p-sm rounded-lg flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="description">description</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Guía de Ejercicios TEMA 4.pdf</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Subido a Matemáticas Avanzadas II</p>
+<p class="font-label-sm text-label-sm text-outline mt-xs">Hace 2 horas</p>
+</div>
+</div>
+<!-- List Item 2 -->
+<div class="p-md border-b border-outline-variant hover:bg-surface-container-low transition-colors flex gap-md items-start">
+<div class="bg-tertiary-container text-on-tertiary-container p-sm rounded-lg flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="campaign">campaign</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Aviso de Examen Parcial</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Publicado en Física Elemental</p>
+<p class="font-label-sm text-label-sm text-outline mt-xs">Ayer, 14:30</p>
+</div>
+</div>
+<!-- List Item 3 -->
+<div class="p-md hover:bg-surface-container-low transition-colors flex gap-md items-start">
+<div class="bg-error-container text-on-error-container p-sm rounded-lg flex-shrink-0">
+<span class="material-symbols-outlined" data-icon="warning">warning</span>
+</div>
+<div>
+<h4 class="font-label-md text-label-md text-on-surface">Cierre de Calificaciones</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Alerta del sistema académico</p>
+<p class="font-label-sm text-label-sm text-outline mt-xs">Ayer, 09:00</p>
+</div>
+</div>
+<div class="p-sm bg-surface-container text-center border-t border-outline-variant">
+<a class="font-label-sm text-label-sm text-primary hover:underline" href="#">Ver todo el historial</a>
+</div>
+</div>
+<!-- Decorative Graphic Placeholder -->
+<div class="mt-auto rounded-xl overflow-hidden border border-outline-variant relative h-48 bg-surface-container">
+<div class="absolute inset-0 bg-cover bg-center opacity-80 mix-blend-multiply" data-alt="A clean, abstract, isometric 3D illustration of floating folders and documents in a minimalist modern style, using light blue and white corporate color tones to represent academic file organization in a light-mode UI setting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD9pl1UkIk6EFKOuGzBBGlvNRJi9vfPCwj9b6Iqncqqq3eYFA7G2gUt17Iz26hJtFz4zrqjekEPSr1ZkvbEMG1oaDZfysfqVYyXnD3NbqYOm21Fkfy48vqSbrJMhR6WoDMlmpWBtTR_VImU6oPN7VZ0U7jO5jHalK7v4gbFuycFvZGuv8TvTwL6Z1i2RmmwZGx-uwSIr0ywRlZI7OU8Qumy0LDKlFVWu8KK1nJiHH1Uk04Ba18GFYqJ1A')"></div>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-lowest to-transparent flex items-end p-md">
+<p class="font-label-sm text-label-sm text-on-surface-variant">Almacenamiento: 45% utilizado</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Nav for Mobile -->
+<nav class="lg:hidden fixed bottom-0 w-full bg-surface border-t border-outline-variant flex justify-around p-sm z-50">
+<a class="flex flex-col items-center p-xs text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="dashboard">dashboard</span>
+<span class="font-label-sm text-label-sm text-[10px] mt-xs">Inicio</span>
+</a>
+<a class="flex flex-col items-center p-xs text-primary font-bold" href="#">
+<span class="material-symbols-outlined" data-icon="school" style="font-variation-settings: 'FILL' 1;">school</span>
+<span class="font-label-sm text-label-sm text-[10px] mt-xs">Académico</span>
+</a>
+<a class="flex flex-col items-center p-xs text-on-surface-variant" href="#">
+<span class="material-symbols-outlined" data-icon="calendar_month">calendar_month</span>
+<span class="font-label-sm text-label-sm text-[10px] mt-xs">Agenda</span>
+</a>
+<a class="flex flex-col items-center p-xs text-on-surface-variant" href="#">
+<div class="h-6 w-6 rounded-full overflow-hidden bg-surface-container-high border border-outline-variant mb-xs">
+<img alt="Foto de Perfil del Docente" class="object-cover w-full h-full" data-alt="A close up, professional portrait of a confident male teacher in a modern, brightly lit classroom setting. He is wearing a crisp white shirt. The background features a blurred whiteboard and institutional light-mode aesthetic elements. The lighting is soft, even, and natural, creating a trustworthy and academic mood." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDfd5oqo2nL1HCbSCU2B483KH7F-QeVvPrXcWOZ4JHuivnREQpowdPDFbChNUY3QnpyzfJwLeVEmNirtl1661yQCq15L4fDCOMFYX0ZTy2egcPO7OSXRjj3yFIpEgV_uG5C6lLsy6ICbnkhQwRsFbVYN7A4Lhb3MCQwwzh-MeijQx0sOniw7UJQHkJDeKCHPqKhe8hHKLxML1mC1c7SZDU4kHbXeV-qyGgQXksxaoUu8Ue6E9u-2Pt6-g">
+</div>
+<span class="font-label-sm text-label-sm text-[10px]">Perfil</span>
+</a>
+</nav>
+
+
+</body></html>

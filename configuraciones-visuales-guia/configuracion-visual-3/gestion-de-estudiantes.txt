@@ -1,0 +1,544 @@
+<!DOCTYPE html><html class="light" lang="es"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Estudiantes - Gimnasio Americano ABC</title>
+<!-- Google Fonts: Inter -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<!-- Material Symbols -->
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#003d27",
+                    "tertiary-container": "#00563a",
+                    "surface-container-highest": "#dce2f7",
+                    "on-tertiary-fixed": "#002113",
+                    "on-surface-variant": "#444653",
+                    "surface-variant": "#dce2f7",
+                    "on-error-container": "#93000a",
+                    "inverse-primary": "#b8c4ff",
+                    "error-container": "#ffdad6",
+                    "background": "#f9f9ff",
+                    "surface-container-high": "#e1e8fd",
+                    "on-tertiary": "#ffffff",
+                    "on-primary": "#ffffff",
+                    "primary-fixed": "#dde1ff",
+                    "outline": "#757684",
+                    "on-secondary-fixed-variant": "#444173",
+                    "surface-bright": "#f9f9ff",
+                    "error": "#ba1a1a",
+                    "on-tertiary-container": "#3fd298",
+                    "tertiary-fixed": "#6ffbbe",
+                    "primary-container": "#1e40af",
+                    "on-primary-fixed": "#001453",
+                    "on-secondary-fixed": "#181445",
+                    "primary": "#00288e",
+                    "secondary-fixed": "#e3dfff",
+                    "on-error": "#ffffff",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "surface-container-low": "#f1f3ff",
+                    "inverse-surface": "#293040",
+                    "surface-tint": "#3755c3",
+                    "on-primary-fixed-variant": "#173bab",
+                    "outline-variant": "#c4c5d5",
+                    "surface-container": "#e9edff",
+                    "tertiary-fixed-dim": "#4edea3",
+                    "surface": "#f9f9ff",
+                    "secondary-container": "#c7c3fe",
+                    "on-surface": "#141b2b",
+                    "on-tertiary-fixed-variant": "#005236",
+                    "surface-dim": "#d3daef",
+                    "inverse-on-surface": "#edf0ff",
+                    "secondary-fixed-dim": "#c4c1fb",
+                    "on-secondary-container": "#514f81",
+                    "secondary": "#5b598c",
+                    "on-primary-container": "#a8b8ff",
+                    "on-background": "#141b2b",
+                    "on-secondary": "#ffffff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "md": "16px",
+                    "xs": "4px",
+                    "3xl": "64px",
+                    "xl": "32px",
+                    "base": "4px",
+                    "gutter": "24px",
+                    "margin-mobile": "16px",
+                    "lg": "24px",
+                    "sm": "8px",
+                    "2xl": "48px",
+                    "container-max": "1280px"
+            },
+            "fontFamily": {
+                    "title-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-md": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "label-md": ["Inter"],
+                    "body-md": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "label-sm": ["Inter"]
+            },
+            "fontSize": {
+                    "title-lg": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-md": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-md": ["14px", {"lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "display-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "fontWeight": "600"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9ff; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f3ff; }
+        ::-webkit-scrollbar-thumb { background: #c4c5d5; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #757684; }
+    </style>
+</head>
+<body class="text-on-surface bg-background min-h-screen flex">
+<!-- SideNavBar (from Shared Components JSON) -->
+<aside class="hidden lg:flex flex-col h-screen sticky top-0 py-md bg-surface-container-low border-r border-outline-variant w-64 shrink-0 overflow-y-auto">
+<div class="px-gutter mb-xl flex items-center gap-3">
+<img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDp40gDwFhFjJ35YGnrXAcSIGjSQOurM8guhuwYQD8AZk9SVEbr_ZTHwBYvLLl0WeICQZ_bMMkpyvv0oFjtRUjdrOvwus1iOtcYOyj6nike8kOLSmIKg4TRjLyg--BTNas9M2oUiO9ESY5NtT5Z-r31Cl-qKJaJ_m4Q_6QGdS_nw-4JL9X5BT8oC_FZuwTWUK__5ItRvMBfcwZQJjZSlxl1jB6vCtf3AlUp9WjuxJrg8G-_XD7V8YGQXUp4vV36PyCtuuY" alt="Gimnasio Americano ABC" class="h-10 w-auto object-contain shrink-0">
+<div>
+<h1 class="text-primary leading-tight" style="font-family: Georgia, serif; font-size: 28px;">Gimnasio Americano ABC</h1>
+<p class="font-label-md text-label-md text-on-surface-variant">Management Portal</p>
+</div>
+</div>
+<nav class="flex-1 space-y-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all font-label-md text-label-md hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+                Dashboard
+            </a>
+<!-- Semantic Mapping: Students page is part of Academic -->
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 flex items-center gap-3 font-semibold font-label-md text-label-md scale-[0.98] transition-transform active" href="#">
+<span class="material-symbols-outlined">school</span>
+                Academic
+            </a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all font-label-md text-label-md hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+                Attendance
+            </a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all font-label-md text-label-md hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+                Finance
+            </a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all font-label-md text-label-md hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">person_add</span>
+                Enrollment
+            </a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all font-label-md text-label-md hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+                Calendar
+            </a>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-md space-y-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all font-label-md text-label-md hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">help</span>
+                Help
+            </a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all font-label-md text-label-md hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">logout</span>
+                Logout
+            </a>
+</div>
+</aside>
+<div class="flex-1 flex flex-col min-w-0">
+<!-- TopNavBar (from Shared Components JSON) -->
+<header class="flex justify-between items-center w-full px-gutter h-16 sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-outline-variant">
+<div class="flex items-center gap-4 flex-1">
+<button class="lg:hidden p-2 text-on-surface-variant">
+<span class="material-symbols-outlined">menu</span>
+</button>
+<div class="relative w-full max-w-md">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant">search</span>
+<input class="w-full pl-10 pr-4 py-2 bg-surface-container-low border-none rounded-full text-body-md font-body-md focus:ring-2 focus:ring-primary/20 placeholder:text-on-surface-variant" placeholder="Buscar..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-sm">
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-full relative">
+<span class="material-symbols-outlined">notifications</span>
+<span class="absolute top-2 right-2 w-2 h-2 bg-error rounded-full"></span>
+</button>
+<button class="p-2 text-on-surface-variant hover:bg-surface-container-low transition-colors rounded-full">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<div class="h-8 w-px bg-outline-variant mx-2"></div>
+<div class="flex items-center gap-3 pl-2">
+<div class="text-right hidden sm:block">
+<p class="font-label-md text-label-md font-bold text-primary">Admin User</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Coordinator</p>
+</div>
+<img class="w-10 h-10 rounded-full object-cover border border-outline-variant" data-alt="A professional headshot of a Hispanic male school administrator in his 40s, wearing a tailored navy blazer and a crisp white shirt. The background is a blurred high-end academic office with books and a soft warm light coming from a window. The style is modern corporate photography with natural skin tones and professional depth of field." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBWgxa7_jD86ysNNT4JeaLC-lHCCZG_R-NdBUXgo8TYiEapobcuBQvefTqNbBphem32dRb2ai4Lj2vOXYu-f_qT2gPAY_BRN2dpTADf4SifWXI0RDE1d4bfwZqUJg0jVdQh-xFbkk7j21Kqru6rGY2bwcgQWAEUs4X8R-qPHu31wi5vDnSHTxpdx02oTOfBvHHUiE6lCPIDmeDwXEE5fesspz4vUD0-0ypHM-VEmCIDcpDxbqQ3S0T4Hg">
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="p-gutter overflow-y-auto">
+<!-- Page Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between mb-xl gap-lg">
+<div>
+<h2 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Estudiantes</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Administra la información de los estudiantes de la institución</p>
+</div>
+<button class="bg-primary text-on-primary px-6 py-3 rounded-xl font-title-lg text-title-lg flex items-center gap-2 hover:bg-primary-container transition-all active:scale-95 shadow-sm">
+<span class="material-symbols-outlined">person_add</span>
+                    + Nuevo estudiante
+                </button>
+</div>
+<!-- Dashboard Filters Card -->
+<section class="bg-surface-container-lowest border border-outline-variant rounded-xl p-md mb-lg">
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-md items-end">
+<div class="space-y-1 lg:col-span-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">Grado</label>
+<select class="w-full bg-surface border-outline-variant rounded-lg text-body-sm font-body-sm py-2 px-3 focus:border-primary focus:ring-0">
+<option>Todos los grados</option>
+<option>8°</option>
+<option>9°</option>
+<option>10°</option>
+<option>11°</option>
+</select>
+</div>
+<div class="space-y-1 lg:col-span-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">Curso</label>
+<select class="w-full bg-surface border-outline-variant rounded-lg text-body-sm font-body-sm py-2 px-3 focus:border-primary focus:ring-0">
+<option>Todos</option>
+<option>A</option>
+<option>B</option>
+<option>C</option>
+</select>
+</div>
+<div class="space-y-1 lg:col-span-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">Jornada</label>
+<select class="w-full bg-surface border-outline-variant rounded-lg text-body-sm font-body-sm py-2 px-3 focus:border-primary focus:ring-0">
+<option>Mañana</option>
+<option>Tarde</option>
+<option>Única</option>
+</select>
+</div>
+<div class="space-y-1 lg:col-span-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">Estado</label>
+<select class="w-full bg-surface border-outline-variant rounded-lg text-body-sm font-body-sm py-2 px-3 focus:border-primary focus:ring-0">
+<option>Activo</option>
+<option>Inactivo</option>
+<option>Retirado</option>
+</select>
+</div>
+<div class="space-y-1 lg:col-span-1">
+<label class="font-label-sm text-label-sm text-on-surface-variant ml-1">Año lectivo</label>
+<select class="w-full bg-surface border-outline-variant rounded-lg text-body-sm font-body-sm py-2 px-3 focus:border-primary focus:ring-0">
+<option>2024</option>
+<option>2023</option>
+</select>
+</div>
+<div class="flex gap-2">
+<button class="flex-1 bg-surface-container border border-outline-variant text-on-surface py-2 rounded-lg font-label-md text-label-md hover:bg-surface-container-high transition-colors">
+                            Limpiar
+                        </button>
+</div>
+</div>
+</section>
+<!-- Students Table -->
+<div class="bg-surface-container-lowest border border-outline-variant rounded-xl overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-outline-variant">
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Foto</th>
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Nombre completo</th>
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Documento</th>
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Código</th>
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Grado/Curso</th>
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Acudiente</th>
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Estado</th>
+<th class="px-6 py-4 font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider text-right">Acciones</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-outline-variant">
+<!-- Row 1: Juan Pérez -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Close-up portrait of a young male Hispanic student around 14 years old, smiling gently at the camera. He is wearing a white collared school uniform polo with the 'San José' emblem. The background is a softly lit hallway. Minimalist, clean, and professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDm5HG4wkpC2yj9OXmVnUK_dsCb3IHmaSQBrA1DbX9FbW-ZyNvUcXE3y_b5mi8Jx-XtDvztrrG6XAs8ZglZEMok6zF0FQtw1_mIFG7L70tPnlnwsN8rVn804xogStHwU4xA6iqijaOcpA9-jv4MxvCrNDP6J0qkqJ2Yw0ZfFZFztPnPwwTe1-xRYhpcYwQFbU2QN4nOb4fcGMPezBaUhdEQDQ0HseOE7T1HETqT5bS74cPqQHOMeleP-Q">
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Juan Pérez</div>
+<div class="text-label-sm text-on-surface-variant">juan.perez@iesanjose.edu.co</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">TI 1023456789</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm font-mono bg-surface-container px-2 py-1 rounded inline-block">SJ-2024-001</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 py-1 bg-primary/5 text-primary rounded border border-primary/20 font-label-md text-label-md">8°A</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">María Pérez (Madre)</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-3 py-1 bg-tertiary/10 text-tertiary rounded-full font-label-sm text-label-sm font-bold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                                        Activo
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all" title="Editar">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all" title="Ver detalle">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 2: Laura Gómez -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A focused young female student about 13 years old with dark braided hair, wearing a white school polo shirt. She looks intelligent and engaged. The lighting is bright and institutional, reflecting a modern classroom setting with a white board in the background. Clean minimalist composition." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDIlJOJm_zkjvCzezFbsw-y8rtaS_PqBXHAFcPT9sx3Vo6dbSzWiTVRB9NVq1X2Wjiw67-4WbIuBtsVLMLMnh8TGhskhtl6vh-goekDOgPyXbLQa_u6M4f1SENT-ZBoTAyjQ9nDnv4JRCkzGMmS4ap_HLWeNon7kmDBkIeNY6WCqBSxJmmZ7q5RORtnxT2cW3Tci-r80eVWHl6afAsFobsj5pi4kqNW9yTtoESwVq3dze0vujVHoNF3CA">
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Laura Gómez</div>
+<div class="text-label-sm text-on-surface-variant">laura.gomez@iesanjose.edu.co</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">TI 1025432109</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm font-mono bg-surface-container px-2 py-1 rounded inline-block">SJ-2024-045</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 py-1 bg-primary/5 text-primary rounded border border-primary/20 font-label-md text-label-md">8°A</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">Roberto Gómez (Padre)</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-3 py-1 bg-tertiary/10 text-tertiary rounded-full font-label-sm text-label-sm font-bold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                                        Activo
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 3: Carlos Rodríguez -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait of a male teenager around 15 years old with short dark hair, wearing glasses and a school uniform. He has a friendly expression. The aesthetic is clean, academic, and well-lit with soft natural light, conveying a sense of stability and institutional quality. Modern professional portrait." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCGCQmOK1HVWqhw0WD2muvE_XgjSUYwPjrEedK-r7eJwKd1GLxMkd8_5VHJJMFAeHAX3T7fMc6dDNvyQ3nxeG6sTnC0C8OPwlVSOGo4SEflPIo7vd4YANqi10iZw3Z2AKngZMaMOXdr_rVxE4pGSwM7bvzvJf7_hyIbY_VE0sC3bW5vDdw77t8npOgGmPc9M-oYlAXIQscBnPQ6vLc7LwaibCbBUGRlk_y0zQKHD-2U_scWIgb3LD45Iw">
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Carlos Rodríguez</div>
+<div class="text-label-sm text-on-surface-variant">carlos.rod@iesanjose.edu.co</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">TI 1029876543</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm font-mono bg-surface-container px-2 py-1 rounded inline-block">SJ-2024-112</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 py-1 bg-primary/5 text-primary rounded border border-primary/20 font-label-md text-label-md">9°A</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">Elena Rodríguez (Madre)</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-3 py-1 bg-tertiary/10 text-tertiary rounded-full font-label-sm text-label-sm font-bold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                                        Activo
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 4: Ana Martínez -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="A portrait of a senior high school female student, approximately 16 years old, with her hair in a neat ponytail. She wears a clean school uniform. The scene is illuminated by gentle window light, creating a bright and positive institutional atmosphere. The overall style is high-end academic corporate." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDVKVWGiDvvl806QBJgp-5KRHJcRCs0kgveAI-bOEjdU67t5RY_gY-cA_VPO45GllgxP4w7BUpHn7lzbEIS2FqR4EKLMJgFI9_iZxDiqR9xAzcmwVshUlcJzfudttlbvDcqI9LPlf2z34JBlTggty5ysppssDoYebmqRBwUVtiAY3WQgP_soYHpaWZRdx3hTLwRr7LJG8eBHLleV7bWE_60Nl9GRqfoE1mzYKiN7Ro9d97jPFj2ofS8CA">
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Ana Martínez</div>
+<div class="text-label-sm text-on-surface-variant">ana.mar@iesanjose.edu.co</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">TI 1022233445</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm font-mono bg-surface-container px-2 py-1 rounded inline-block">SJ-2024-203</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 py-1 bg-primary/5 text-primary rounded border border-primary/20 font-label-md text-label-md">10°A</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">Jairo Martínez (Padre)</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-3 py-1 bg-tertiary/10 text-tertiary rounded-full font-label-sm text-label-sm font-bold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                                        Activo
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+<!-- Row 5: Santiago Rojas -->
+<tr class="hover:bg-surface-container-low transition-colors group">
+<td class="px-6 py-4 whitespace-nowrap">
+<img class="w-10 h-10 rounded-full object-cover" data-alt="Portrait of a young male student around 17 years old with a confident and serious expression. He represents the graduating class. He is wearing the official school sweater of IE San José. High-quality corporate school photography with soft background blur showing a library. Clean professional lighting." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAhxP5IB75_u_CB4qQe3yW8TPsdocVRp4-2M04_GslxkZjlAJh-AkuvWXDFhPOpm7o3LQDrQYp8fsdpcOZxH8-6V_2M5sR7VI_ZUSBqnAsptZRV9H1j7CMGr5HtpjW2KJZJoHgTBOf7qzXr3xG23bURycs4Y-NDSG3Kq6rZ1Wee0NRJ1XafW2_7YYOM_8AmCCSLOkwOHTfBkeH3YdxtKRKs2FUYiBF3XGUh1zkuc5nNNmCnjTjYu8Lk1g">
+</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<div class="font-body-md text-body-md font-semibold text-on-surface">Santiago Rojas</div>
+<div class="text-label-sm text-on-surface-variant">santi.rojas@iesanjose.edu.co</div>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">TI 1026677889</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm font-mono bg-surface-container px-2 py-1 rounded inline-block">SJ-2024-302</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-2 py-1 bg-primary/5 text-primary rounded border border-primary/20 font-label-md text-label-md">11°B</span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap font-body-sm text-body-sm text-on-surface-variant">Claudia Rojas (Madre)</td>
+<td class="px-6 py-4 whitespace-nowrap">
+<span class="px-3 py-1 bg-tertiary/10 text-tertiary rounded-full font-label-sm text-label-sm font-bold inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                                        Activo
+                                    </span>
+</td>
+<td class="px-6 py-4 whitespace-nowrap text-right space-x-1">
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+</button>
+<button class="p-2 text-on-surface-variant hover:text-primary hover:bg-primary/5 rounded-lg transition-all">
+<span class="material-symbols-outlined text-[20px]">visibility</span>
+</button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Pagination -->
+<div class="bg-surface-container-low px-6 py-4 flex items-center justify-between border-t border-outline-variant">
+<div class="font-label-md text-label-md text-on-surface-variant">
+                        Mostrando <span class="font-bold text-on-surface">1-5</span> de <span class="font-bold text-on-surface">120</span> estudiantes
+                    </div>
+<div class="flex items-center gap-2">
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-high disabled:opacity-50" disabled="">
+<span class="material-symbols-outlined text-[20px]">chevron_left</span>
+</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg bg-primary text-on-primary font-bold text-label-md">1</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md">2</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md">3</button>
+<span class="text-on-surface-variant px-1">...</span>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg hover:bg-surface-container-high text-on-surface-variant font-label-md text-label-md">24</button>
+<button class="w-8 h-8 flex items-center justify-center rounded-lg border border-outline-variant text-on-surface-variant hover:bg-surface-container-high">
+<span class="material-symbols-outlined text-[20px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Stats Overview (Asymmetric/Bento inspired detail) -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-lg mt-xl">
+<div class="bg-primary/5 border border-primary/10 rounded-xl p-md flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<p class="font-label-md text-label-md text-primary font-bold">Total Estudiantes</p>
+<span class="material-symbols-outlined text-primary/40">groups</span>
+</div>
+<p class="font-headline-md text-headline-md text-primary mt-4">1,248</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2 flex items-center gap-1">
+<span class="text-tertiary flex items-center"><span class="material-symbols-outlined text-[14px]">arrow_upward</span> 3%</span> vs mes anterior
+                    </p>
+</div>
+<div class="bg-tertiary/5 border border-tertiary/10 rounded-xl p-md flex flex-col justify-between">
+<div class="flex justify-between items-start">
+<p class="font-label-md text-label-md text-tertiary font-bold">Asistencia Promedio</p>
+<span class="material-symbols-outlined text-tertiary/40">event_available</span>
+</div>
+<p class="font-headline-md text-headline-md text-tertiary mt-4">94.2%</p>
+<p class="font-label-sm text-label-sm text-on-surface-variant mt-2">Semana actual</p>
+</div>
+<div class="bg-secondary/5 border border-secondary/10 rounded-xl p-md md:col-span-2 overflow-hidden relative group">
+<div class="relative z-10 flex flex-col h-full">
+<div class="flex justify-between items-start">
+<p class="font-label-md text-label-md text-secondary font-bold">Distribución por Jornada</p>
+</div>
+<div class="flex items-end gap-2 h-full mt-4">
+<div class="flex-1 bg-secondary rounded-t-lg transition-all h-[80%] hover:brightness-110 relative group/bar">
+<span class="absolute -top-6 left-1/2 -translate-x-1/2 text-label-sm font-bold opacity-0 group-hover/bar:opacity-100 transition-opacity">Mañana (65%)</span>
+</div>
+<div class="flex-1 bg-secondary/60 rounded-t-lg transition-all h-[30%] hover:brightness-110 relative group/bar">
+<span class="absolute -top-6 left-1/2 -translate-x-1/2 text-label-sm font-bold opacity-0 group-hover/bar:opacity-100 transition-opacity">Tarde (25%)</span>
+</div>
+<div class="flex-1 bg-secondary/30 rounded-t-lg transition-all h-[15%] hover:brightness-110 relative group/bar">
+<span class="absolute -top-6 left-1/2 -translate-x-1/2 text-label-sm font-bold opacity-0 group-hover/bar:opacity-100 transition-opacity">Única (10%)</span>
+</div>
+</div>
+</div>
+<!-- Aesthetic subtle background grid pattern -->
+<div class="absolute inset-0 opacity-[0.03] pointer-events-none" style="background-image: radial-gradient(circle at 1px 1px, #000 1px, transparent 0); background-size: 20px 20px;"></div>
+</div>
+</div>
+</main>
+</div>
+<!-- Mobile Bottom NavBar (from Shared Components JSON Logic) -->
+<nav class="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-surface-container-lowest border-t border-outline-variant flex items-center justify-around z-50">
+<button class="flex flex-col items-center justify-center flex-1 text-on-surface-variant">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-sm text-[10px]">Dashboard</span>
+</button>
+<button class="flex flex-col items-center justify-center flex-1 text-primary">
+<span class="material-symbols-outlined font-variation-settings: 'FILL' 1;">school</span>
+<span class="font-label-sm text-[10px] font-bold">Académico</span>
+</button>
+<button class="flex flex-col items-center justify-center flex-1 text-on-surface-variant">
+<span class="material-symbols-outlined">person_add</span>
+<span class="font-label-sm text-[10px]">Matrícula</span>
+</button>
+<button class="flex flex-col items-center justify-center flex-1 text-on-surface-variant">
+<span class="material-symbols-outlined">settings</span>
+<span class="font-label-sm text-[10px]">Ajustes</span>
+</button>
+</nav>
+<script>
+        // Simple Interaction logic
+        document.querySelectorAll('tbody tr').forEach(row => {
+            row.addEventListener('click', (e) => {
+                if (!e.target.closest('button')) {
+                    // Logic for row selection or navigation to detail
+                    console.log('Row clicked');
+                }
+            });
+        });
+
+        // Add active classes dynamically for desktop nav if needed (simulation)
+        const currentPath = "Academic"; // Mapping to student management
+        const navLinks = document.querySelectorAll('aside nav a');
+        navLinks.forEach(link => {
+            if (link.textContent.includes(currentPath)) {
+                link.classList.add('active');
+            }
+        });
+    </script>
+
+
+
+
+</body></html>

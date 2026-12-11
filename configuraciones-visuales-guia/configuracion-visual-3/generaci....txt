@@ -1,0 +1,448 @@
+<!DOCTYPE html><html class="light" lang="es" style="width: 1280px; height: 1338px; overflow: hidden; position: relative;"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<title>Generación de Boletines - IE San José</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "secondary-fixed": "#e3dfff",
+                        "on-tertiary-fixed-variant": "#005236",
+                        "surface-container-highest": "#dce2f7",
+                        "secondary-fixed-dim": "#c4c1fb",
+                        "on-error": "#ffffff",
+                        "inverse-surface": "#293040",
+                        "tertiary-container": "#00563a",
+                        "tertiary": "#003d27",
+                        "on-primary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "primary-container": "#1e40af",
+                        "on-surface-variant": "#444653",
+                        "surface-container-lowest": "#ffffff",
+                        "surface-container-high": "#e1e8fd",
+                        "inverse-primary": "#b8c4ff",
+                        "on-tertiary-container": "#3fd298",
+                        "on-primary-fixed-variant": "#173bab",
+                        "surface-tint": "#3755c3",
+                        "on-secondary": "#ffffff",
+                        "surface-bright": "#f9f9ff",
+                        "on-tertiary": "#ffffff",
+                        "on-surface": "#141b2b",
+                        "outline-variant": "#c4c5d5",
+                        "tertiary-fixed": "#6ffbbe",
+                        "surface-dim": "#d3daef",
+                        "secondary-container": "#c7c3fe",
+                        "inverse-on-surface": "#edf0ff",
+                        "surface-variant": "#dce2f7",
+                        "on-secondary-fixed": "#181445",
+                        "error-container": "#ffdad6",
+                        "on-primary-container": "#a8b8ff",
+                        "primary-fixed": "#dde1ff",
+                        "surface-container": "#e9edff",
+                        "surface": "#f9f9ff",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "surface-container-low": "#f1f3ff",
+                        "on-secondary-container": "#514f81",
+                        "secondary": "#5b598c",
+                        "on-secondary-fixed-variant": "#444173",
+                        "on-tertiary-fixed": "#002113",
+                        "background": "#f9f9ff",
+                        "tertiary-fixed-dim": "#4edea3",
+                        "primary": "#00288e",
+                        "outline": "#757684",
+                        "on-primary-fixed": "#001453",
+                        "on-error-container": "#93000a",
+                        "on-background": "#141b2b"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "base": "4px",
+                        "3xl": "64px",
+                        "2xl": "48px",
+                        "xs": "4px",
+                        "lg": "24px",
+                        "xl": "32px",
+                        "gutter": "24px",
+                        "sm": "8px",
+                        "md": "16px",
+                        "container-max": "1280px",
+                        "margin-mobile": "16px"
+                    },
+                    "fontFamily": {
+                        "display-lg": ["Inter"],
+                        "label-md": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "title-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "body-sm": ["Inter"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9ff; }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+        .scroll-hide::-webkit-scrollbar { display: none; }
+        .boletin-paper { box-shadow: 0 0 40px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="flex min-h-screen text-on-background">
+<!-- SideNavBar (Authority: JSON) -->
+<aside class="hidden lg:flex flex-col h-screen sticky top-0 py-md bg-surface-container-low border-r border-outline-variant w-64 shrink-0">
+<div class="px-gutter mb-xl"><div class="flex items-center gap-2 mb-2"><img src="https://lh3.googleusercontent.com/aida-public/AB6AXuDS3SJFix_qCE4BxryDnXE4wGyERcm0h80u57OAA5ChJlqLooGoqBNaYxO6Om_CEpH2mjO4r79XNkA_YGgr9kcunKjIimD6WMp5N6Ejp28MXQ3_uCxXTgSf838xiEWhvXsLPMVYFYqBhWasjgASFFtvNh9iZvOYv9W2ZGSnDjJRm-kCQ8Xx5_erjW1MxT92lLOV1tuIXZHOZEJkPZmhbeyvloJbhdGkQJe9cdcP3yGIxkwhrrTOb3eiJx1b0y2OKFIQUvc" class="h-10 w-auto object-contain" alt="Gimnasio Americano ABC Logo"></div><h1 class="text-[28px] text-primary font-black leading-tight" style="font-family: serif;">Gimnasio Americano ABC</h1><p class="font-label-md text-label-md text-on-surface-variant">Management Portal</p></div>
+<nav class="flex-1 space-y-1">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">dashboard</span>
+<span class="font-label-md text-label-md">Dashboard</span>
+</a>
+<a class="bg-primary-container text-on-primary-container rounded-full mx-2 px-4 py-3 flex items-center gap-3 font-semibold scale-[0.98] transition-transform" href="#">
+<span class="material-symbols-outlined">school</span>
+<span class="font-label-md text-label-md">Academic</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">fact_check</span>
+<span class="font-label-md text-label-md">Attendance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">account_balance_wallet</span>
+<span class="font-label-md text-label-md">Finance</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">person_add</span>
+<span class="font-label-md text-label-md">Enrollment</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">calendar_month</span>
+<span class="font-label-md text-label-md">Calendar</span>
+</a>
+</nav>
+<div class="mt-auto border-t border-outline-variant pt-md">
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">help</span>
+<span class="font-label-md text-label-md">Help</span>
+</a>
+<a class="text-on-surface-variant hover:text-primary mx-2 px-4 py-3 flex items-center gap-3 transition-all hover:bg-surface-container-high" href="#">
+<span class="material-symbols-outlined">logout</span>
+<span class="font-label-md text-label-md">Logout</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 flex flex-col min-w-0 bg-background">
+<!-- TopNavBar (Authority: JSON) -->
+<header class="flex justify-between items-center w-full px-gutter h-16 sticky top-0 z-50 bg-surface/95 backdrop-blur-sm border-b border-outline-variant">
+<div class="flex items-center gap-lg">
+<span class="font-title-lg text-title-lg font-bold text-primary">Generación de Boletines</span>
+<div class="hidden md:flex items-center bg-surface-container-low px-md py-1.5 rounded-full border border-outline-variant">
+<span class="material-symbols-outlined text-outline text-[20px]">search</span>
+<input class="bg-transparent border-none focus:ring-0 font-body-sm text-body-sm px-2 w-48" placeholder="Buscar estudiante..." type="text">
+</div>
+</div>
+<div class="flex items-center gap-md">
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">notifications</span>
+</button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors">
+<span class="material-symbols-outlined text-on-surface-variant">settings</span>
+</button>
+<div class="h-8 w-8 rounded-full bg-primary-container flex items-center justify-center overflow-hidden border border-outline-variant ml-2">
+<img class="h-full w-full object-cover" data-alt="A professional headshot of a Hispanic academic coordinator in a formal navy blue suit, smiling warmly against a soft-focus office background. The lighting is bright and natural, reflecting a modern corporate institutional style with clean lines and a sense of authority and approachability." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDC5axah2EE3mUrQLouni0dgp65H5HsIDLOUdlerVOoZgEHWLttAaR6EHY84c6Q_vCK3saQlQ-Hab-XR_oUtQRWyiae-LaXFu3eh3iUGZQQLai8J2u7c790KKJxR-owCpJnzS04MLa8PfZmofFaO7cbVLI5UiNv0IZaQFRsVHWpWpI_mOibGDcm-fOultSdI1S5fk9PcEx28oymKaLxjFT41kfAqvBdwlx2PyadLKQFciOK3OleJopU7A">
+</div>
+</div>
+</header>
+<!-- Page Content -->
+<div class="p-gutter lg:p-xl space-y-xl max-w-[1440px] mx-auto w-full">
+<!-- Filter Section -->
+<section class="grid grid-cols-1 md:grid-cols-4 gap-lg bg-surface p-lg rounded-xl border border-outline-variant">
+<div class="space-y-sm">
+<label class="font-label-sm text-label-sm text-outline px-1">Grado</label>
+<div class="relative">
+<select class="w-full h-12 bg-surface-container-low border border-outline-variant rounded-lg px-md font-body-md text-body-md focus:ring-2 focus:ring-primary appearance-none">
+<option>8°</option>
+<option>9°</option>
+<option>10°</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<div class="space-y-sm">
+<label class="font-label-sm text-label-sm text-outline px-1">Curso</label>
+<div class="relative">
+<select class="w-full h-12 bg-surface-container-low border border-outline-variant rounded-lg px-md font-body-md text-body-md focus:ring-2 focus:ring-primary appearance-none">
+<option>8°A</option>
+<option>8°B</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<div class="space-y-sm">
+<label class="font-label-sm text-label-sm text-outline px-1">Periodo</label>
+<div class="relative">
+<select class="w-full h-12 bg-surface-container-low border border-outline-variant rounded-lg px-md font-body-md text-body-md focus:ring-2 focus:ring-primary appearance-none">
+<option>Periodo 2</option>
+<option>Periodo 1</option>
+<option>Periodo 3</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 pointer-events-none text-on-surface-variant">expand_more</span>
+</div>
+</div>
+<div class="flex items-end gap-sm">
+<button class="h-12 flex-1 bg-primary text-on-primary font-label-md text-label-md rounded-lg flex items-center justify-center gap-2 hover:opacity-90 transition-opacity">
+<span class="material-symbols-outlined text-[20px]">sync</span>
+                        Actualizar Datos
+                    </button>
+</div>
+</section>
+<!-- Main Layout: Students & Preview -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-xl">
+<!-- Student List Section -->
+<section class="lg:col-span-4 space-y-lg">
+<div class="flex items-center justify-between">
+<h2 class="font-title-lg text-title-lg text-on-surface">Estudiantes (28)</h2>
+<span class="text-label-sm font-label-sm text-primary uppercase tracking-wider">8°A - Periodo 2</span>
+</div>
+<div class="space-y-md overflow-y-auto max-h-[800px] pr-2 scroll-hide">
+<!-- Student Item: Complete -->
+<div class="p-md bg-surface border border-outline-variant rounded-xl flex items-center gap-md cursor-pointer hover:border-primary transition-all group">
+<div class="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary border border-outline-variant">AA</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface truncate">Alvarez Arango, Santiago</p>
+<p class="text-[12px] flex items-center gap-1 text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    Notas completas
+                                </p>
+</div>
+<span class="material-symbols-outlined text-outline group-hover:text-primary transition-colors">chevron_right</span>
+</div>
+<!-- Student Item: Pending -->
+<div class="p-md bg-surface-container-highest/30 border border-primary rounded-xl flex items-center gap-md cursor-pointer ring-1 ring-primary transition-all relative">
+<div class="h-10 w-10 rounded-full bg-primary-container flex items-center justify-center font-bold text-on-primary-container border border-primary">CR</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface truncate">Castillo Ruiz, Valentina</p>
+<p class="text-[12px] flex items-center gap-1 text-error">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                                    Pendiente Inglés
+                                </p>
+</div>
+<span class="material-symbols-outlined text-primary">visibility</span>
+</div>
+<!-- Repeat Student Item -->
+<div class="p-md bg-surface border border-outline-variant rounded-xl flex items-center gap-md cursor-pointer hover:border-primary transition-all group">
+<div class="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary border border-outline-variant">DM</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface truncate">Díaz Moreno, Alejandro</p>
+<p class="text-[12px] flex items-center gap-1 text-on-tertiary-fixed-variant">
+<span class="material-symbols-outlined text-[14px]">check_circle</span>
+                                    Notas completas
+                                </p>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<!-- Repeat Student Item -->
+<div class="p-md bg-surface border border-outline-variant rounded-xl flex items-center gap-md cursor-pointer hover:border-primary transition-all group">
+<div class="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary border border-outline-variant">FG</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface truncate">Fernández Gómez, Lucía</p>
+<p class="text-[12px] flex items-center gap-1 text-error">
+<span class="material-symbols-outlined text-[14px]">warning</span>
+                                    Pendiente Matemáticas
+                                </p>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<!-- More Student Items (Placeholder logic) -->
+<div class="p-md bg-surface border border-outline-variant rounded-xl flex items-center gap-md opacity-60">
+<div class="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary">GL</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface">Giraldo López, Mateo</p>
+<p class="text-[12px] flex items-center gap-1 text-on-tertiary-fixed-variant">Notas completas</p>
+</div>
+</div>
+<div class="p-md bg-surface border border-outline-variant rounded-xl flex items-center gap-md opacity-60">
+<div class="h-10 w-10 rounded-full bg-surface-container-high flex items-center justify-center font-bold text-primary">HM</div>
+<div class="flex-1 min-w-0">
+<p class="font-label-md text-label-md text-on-surface">Herrera Marín, Sofía</p>
+<p class="text-[12px] flex items-center gap-1 text-on-tertiary-fixed-variant">Notas completas</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Preview Section -->
+<section class="lg:col-span-8 space-y-lg">
+<div class="flex items-center justify-between">
+<h2 class="font-title-lg text-title-lg text-on-surface">Previsualización de Boletín</h2>
+<div class="flex gap-sm">
+<button class="px-md py-2 border border-primary text-primary font-label-md text-label-md rounded-lg flex items-center gap-2 hover:bg-primary/5 transition-colors">
+<span class="material-symbols-outlined text-[20px]">download</span>
+                                Descargar PDF
+                            </button>
+<button class="px-md py-2 bg-primary text-on-primary font-label-md text-label-md rounded-lg flex items-center gap-2 hover:opacity-90 transition-opacity shadow-sm">
+<span class="material-symbols-outlined text-[20px]">print</span>
+                                Generar Boletines del Curso
+                            </button>
+</div>
+</div>
+<!-- PDF Mockup Canvas -->
+<div class="bg-surface-dim p-xl rounded-2xl flex justify-center overflow-hidden">
+<div class="boletin-paper bg-white w-full max-w-[700px] aspect-[1/1.41] p-xl flex flex-col gap-xl">
+<!-- Boletin Header -->
+<div class="flex items-center gap-xl border-b-2 border-primary pb-lg">
+<div class="w-20 h-20 bg-surface-container-low flex items-center justify-center p-2 rounded-lg">
+<img class="w-full h-full object-contain" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBc6jz00IwxIPhihTKpr6agidRrMo17I77YmSlv2geH6lFSXIGl-rVKG5ta7Pl00Fih7IGabzmU5aIRpY4gqXnrTzywqIda8V8j3D7gWnUxMSEyX_jay0xOnu--xP3jyeus2u9llKhT3bspgV_rXQKcWpb3BkxOSjofdWDxyXI49WJW8nEHGOYljyQ1GD5ncv456Ejxh4feLqbWtoyCwLp9CAaqmBz1q-HgkUWDTN41naHTUKDz_k-4HBuIXzNhT49q8xA" alt="Gimnasio Americano ABC Logo">
+</div>
+<div class="flex-1 text-center">
+<h3 class="font-headline-md text-headline-md text-primary font-black uppercase">GIMNASIO AMERICANO ABC</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Nit: 890.123.456-7 • Resolución 4122 de 2012</p>
+<p class="font-title-lg text-title-lg text-on-surface mt-2">Boletín Informativo de Calificaciones</p>
+</div>
+</div>
+<!-- Student Info Grid -->
+<div class="grid grid-cols-2 gap-y-md border-b border-outline-variant pb-md">
+<div class="space-y-xs">
+<p class="text-[10px] font-label-sm text-outline uppercase">Estudiante</p>
+<p class="font-body-md text-body-md text-on-surface font-semibold">Castillo Ruiz, Valentina</p>
+</div>
+<div class="space-y-xs">
+<p class="text-[10px] font-label-sm text-outline uppercase">Grado y Curso</p>
+<p class="font-body-md text-body-md text-on-surface font-semibold">Octavo - 8°A</p>
+</div>
+<div class="space-y-xs">
+<p class="text-[10px] font-label-sm text-outline uppercase">Periodo Académico</p>
+<p class="font-body-md text-body-md text-on-surface font-semibold">Segundo Periodo (2024)</p>
+</div>
+<div class="space-y-xs">
+<p class="text-[10px] font-label-sm text-outline uppercase">Puesto en Curso</p>
+<p class="font-body-md text-body-md text-primary font-bold">4° de 28</p>
+</div>
+</div>
+<!-- Academic Table -->
+<div class="flex-1">
+<table class="w-full border-collapse">
+<thead>
+<tr class="bg-surface-container-low">
+<th class="text-left py-2 px-md border border-outline-variant font-label-sm text-label-sm text-outline uppercase">Área / Asignatura</th>
+<th class="text-center py-2 px-md border border-outline-variant font-label-sm text-label-sm text-outline uppercase">Nota P2</th>
+<th class="text-center py-2 px-md border border-outline-variant font-label-sm text-label-sm text-outline uppercase">Inas.</th>
+<th class="text-left py-2 px-md border border-outline-variant font-label-sm text-label-sm text-outline uppercase">Desempeño</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<tr>
+<td class="py-2 px-md border border-outline-variant font-body-sm text-body-sm font-semibold">Matemáticas</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">4.2</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">2</td>
+<td class="py-2 px-md border border-outline-variant font-label-sm text-label-sm text-on-tertiary-fixed-variant">Superior</td>
+</tr>
+<tr>
+<td class="py-2 px-md border border-outline-variant font-body-sm text-body-sm font-semibold">Lengua Castellana</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">4.5</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">0</td>
+<td class="py-2 px-md border border-outline-variant font-label-sm text-label-sm text-on-tertiary-fixed-variant">Superior</td>
+</tr>
+<tr>
+<td class="py-2 px-md border border-outline-variant font-body-sm text-body-sm font-semibold">Ciencias Naturales</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">3.8</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">1</td>
+<td class="py-2 px-md border border-outline-variant font-label-sm text-label-sm text-secondary">Alto</td>
+</tr>
+<tr class="bg-error-container/20">
+<td class="py-2 px-md border border-outline-variant font-body-sm text-body-sm font-semibold text-error">Inglés</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm italic text-error">Pendiente</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm text-error">4</td>
+<td class="py-2 px-md border border-outline-variant font-label-sm text-label-sm text-error">Insuficiente</td>
+</tr>
+<tr>
+<td class="py-2 px-md border border-outline-variant font-body-sm text-body-sm font-semibold">Educación Física</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">4.8</td>
+<td class="text-center py-2 px-md border border-outline-variant font-body-sm text-body-sm">0</td>
+<td class="py-2 px-md border border-outline-variant font-label-sm text-label-sm text-on-tertiary-fixed-variant">Superior</td>
+</tr>
+</tbody>
+<tfoot>
+<tr class="bg-surface-container">
+<td class="py-3 px-md border border-outline-variant font-label-md text-label-md font-bold text-primary uppercase">Promedio General</td>
+<td class="text-center py-3 px-md border border-outline-variant font-label-md text-label-md font-bold text-primary">4.32</td>
+<td class="text-center py-3 px-md border border-outline-variant font-label-md text-label-md font-bold text-primary">7</td>
+<td class="py-3 px-md border border-outline-variant font-label-md text-label-md font-bold text-primary">ALTO</td>
+</tr>
+</tfoot>
+</table>
+</div>
+<!-- Boletin Footer (Signatures) -->
+<div class="mt-xl flex justify-between gap-xl">
+<div class="flex-1 flex flex-col items-center gap-sm">
+<div class="w-full border-t border-on-surface-variant mt-xl"></div>
+<p class="font-label-sm text-label-sm text-on-surface font-bold">CARLOS ANDRÉS MENDOZA</p>
+<p class="text-[10px] text-outline uppercase">Rector</p>
+</div>
+<div class="flex-1 flex flex-col items-center gap-sm relative">
+<!-- Signature Overlay Placeholder -->
+<div class="absolute -top-6 w-32 h-16 opacity-40">
+<img class="w-full h-full object-contain" data-alt="A clean, digital signature in blue ink on a transparent background. The signature belongs to 'Elena Sofia Rodriguez', a female academic coordinator. The stroke is professional and elegant, conveying institutional trust and administrative validation for school documents." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAB61fQHRe7577IrEelj_qr6X_oro2FLuGqtaNp3Dd2pdIv-9Tv0eW3Ut4vv-4AFjqEcGlvhDrNumL5Pjf6y97m46ILxn-OPbIIqw9iurtJ3baotjS9aiV9_1XkklSW3Vo1OKMBdaTbVRWGzOCb40IjWAkRuar6AoMsj42zQclLvua_eXoe0BrAqlsclYOcOhCoWi9-Kf1orWiGZ7TWkv2ZTFyh2kWDSXDG4MJM5TVaK2tuw8mBl0xj8w">
+</div>
+<div class="w-full border-t border-on-surface-variant mt-xl"></div>
+<p class="font-label-sm text-label-sm text-on-surface font-bold">ELENA SOFÍA RODRÍGUEZ</p>
+<p class="text-[10px] text-outline uppercase">Coordinadora Académica</p>
+</div>
+</div>
+<!-- Watermark / Footer Text -->
+<div class="text-center mt-auto">
+<p class="text-[10px] text-outline italic">Documento generado digitalmente por el Sistema de Gestión Académica Gimnasio Americano ABC - 2024</p>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+</main>
+<!-- FAB (Suppressed on Details/Transactional as per mandate, but keeping logic in mind if needed for main screens) -->
+<script>
+        // Micro-interactions
+        document.querySelectorAll('.student-item').forEach(item => {
+            item.addEventListener('click', () => {
+                // Toggle active state logic
+                document.querySelectorAll('.student-item').forEach(i => i.classList.remove('ring-1', 'ring-primary', 'bg-primary-container/10'));
+                item.classList.add('ring-1', 'ring-primary', 'bg-primary-container/10');
+            });
+        });
+
+        // Simple Print Simulation
+        function simulatePrint() {
+            const btn = event.currentTarget;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="material-symbols-outlined animate-spin">sync</span> Generando...';
+            btn.disabled = true;
+            
+            setTimeout(() => {
+                btn.innerHTML = '<span class="material-symbols-outlined">check</span> ¡Completado!';
+                setTimeout(() => {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }, 2000);
+            }, 1500);
+        }
+    </script>
+
+
+
+
+
+
+
+
+</body></html>
