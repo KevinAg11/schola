@@ -5,6 +5,8 @@ import { useDemoStore } from '@/stores/demo'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 import RoleSwitcher from './RoleSwitcher.vue'
+import { logout as logoutApi } from '@/lib/api'
+import { session, setIdentity } from '@/stores/session'
 
 const route = useRoute()
 const router = useRouter()
@@ -56,8 +58,17 @@ function openPreferences() {
   else showToast('Preferencias', 'Configuración visual disponible próximamente.', 'info')
 }
 
-function logout() {
+async function logout() {
   closePanels()
+  if (session.identity) {
+    try {
+      await logoutApi()
+    } catch {
+      showToast('No se pudo cerrar sesión', 'Vuelve a intentarlo antes de abandonar el equipo.', 'error')
+      return
+    }
+    setIdentity(null)
+  }
   endSession()
   router.push('/login')
 }
@@ -116,7 +127,7 @@ function viewAllNotifications() {
           <AppIcon name="search" :size="20" />
         </button>
 
-        <RoleSwitcher />
+        <RoleSwitcher v-if="!session.identity" />
 
         <div class="relative">
           <button

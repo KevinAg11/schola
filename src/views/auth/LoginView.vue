@@ -5,6 +5,8 @@ import type { Role } from '@/types'
 import { useDemoStore } from '@/stores/demo'
 import { institution } from '@/mocks/data'
 import { roleHome } from '@/lib/format'
+import { ApiError, getIdentity, loginAdmin, prepareSession, requestCode, verifyCode } from '@/lib/api'
+import { setIdentity } from '@/stores/session'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 
@@ -13,9 +15,15 @@ const { startSession, showToast } = useDemoStore()
 
 const email = ref('')
 const password = ref('')
-const remember = ref(true)
 const showPassword = ref(false)
 const loading = ref(false)
+const loginMode = ref<'code' | 'admin'>('code')
+const documentType = ref<number | null>(null)
+const documentNumber = ref('')
+const challengeId = ref('')
+const code = ref('')
+const errorMessage = ref('')
+const infoMessage = ref('')
 
 const demoRoles: Array<{ id: Role; label: string; detail: string; icon: string }> = [
   { id: 'admin', label: 'Administrador', detail: 'Mariana Restrepo', icon: 'admin_panel_settings' },
@@ -23,14 +31,70 @@ const demoRoles: Array<{ id: Role; label: string; detail: string; icon: string }
   { id: 'portal', label: 'Acudiente', detail: 'Paula Rojas', icon: 'family_restroom' },
 ]
 
-function submit() {
+function errorText(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 419) return 'La sesión expiró. Recarga la página e inténtalo de nuevo.'
+    if (error.status === 429) return 'Demasiados intentos. Espera antes de volver a intentar.'
+    if (error.status === 503) return 'El servicio de correo no está disponible.'
+    if (error.status === 422) return 'Revisa los datos ingresados o el código.'
+    return error.message
+  }
+  return 'No fue posible completar la solicitud.'
+}
+
+async function submitAdmin() {
   loading.value = true
-  window.setTimeout(() => {
+  errorMessage.value = ''
+  try {
+    await prepareSession()
+    await loginAdmin(email.value.trim(), password.value)
+    const identity = await getIdentity()
+    setIdentity(identity)
+    router.push('/admin/estudiantes')
+    showToast('Sesión iniciada', 'Acceso de administrador de pruebas.', 'success')
+  } catch (error) {
+    errorMessage.value = errorText(error)
+  } finally {
     loading.value = false
-    startSession('admin')
-    router.push('/admin')
-    showToast('Bienvenida, Mariana', 'Explora la maqueta visual de Schola.', 'success')
-  }, 650)
+  }
+}
+
+async function submitRequestCode() {
+  if (!documentType.value || !documentNumber.value.trim()) {
+    errorMessage.value = 'Ingresa el tipo y número de documento.'
+    return
+  }
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    await prepareSession()
+    const response = await requestCode(documentType.value, documentNumber.value.trim())
+    challengeId.value = response.challenge_id
+    infoMessage.value = 'Si hay una cuenta asociada, recibirás un código por correo. Revisa también la carpeta de spam.'
+  } catch (error) {
+    errorMessage.value = errorText(error)
+  } finally {
+    loading.value = false
+  }
+}
+
+async function submitCode() {
+  if (!/^\d{6}$/.test(code.value)) {
+    errorMessage.value = 'El código debe tener seis dígitos.'
+    return
+  }
+  loading.value = true
+  errorMessage.value = ''
+  try {
+    const identity = await verifyCode(challengeId.value, code.value)
+    setIdentity(identity)
+    code.value = ''
+    router.push(identity.perfiles.includes('Administrador') ? '/admin/estudiantes' : '/mi-sesion')
+  } catch (error) {
+    errorMessage.value = errorText(error)
+  } finally {
+    loading.value = false
+  }
 }
 
 function enterAs(role: Role) {
@@ -39,9 +103,6 @@ function enterAs(role: Role) {
   showToast('Modo demostración', 'Estás explorando la maqueta con datos simulados.', 'info')
 }
 
-function forgotPassword() {
-  showToast('Recuperación de contraseña', 'Esta acción es solo visual en la maqueta.', 'info')
-}
 </script>
 
 <template>
@@ -145,11 +206,37 @@ function forgotPassword() {
             <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">Bienvenido de nuevo</p>
             <h2 class="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.035em] text-on-surface">Ingresa a Schola</h2>
             <p class="mt-2 text-sm leading-6 text-on-surface-variant">
-              Accede al portal de tu comunidad educativa. Esta es una maqueta visual con datos de ejemplo.
+              Accede con un código enviado a tu correo. La contraseña es solo para el administrador de pruebas.
             </p>
           </div>
 
-          <form class="space-y-4" @submit.prevent="submit">
+          <div class="mb-5 flex gap-2">
+            <button type="button" class="rounded-full px-4 py-2 text-xs font-semibold" :class="loginMode === 'code' ? 'bg-primary text-white' : 'bg-surface-low'" @click="loginMode = 'code'; errorMessage = ''">Código por correo</button>
+            <button type="button" class="rounded-full px-4 py-2 text-xs font-semibold" :class="loginMode === 'admin' ? 'bg-primary text-white' : 'bg-surface-low'" @click="loginMode = 'admin'; errorMessage = ''">Administrador de pruebas</button>
+          </div>
+          <p v-if="errorMessage" role="alert" class="mb-4 rounded-xl bg-error-soft p-3 text-xs text-error">{{ errorMessage }}</p>
+          <form v-if="loginMode === 'code'" class="space-y-4" @submit.prevent="challengeId ? submitCode() : submitRequestCode()">
+            <template v-if="!challengeId">
+              <div>
+                <label for="document-type" class="label">Tipo de documento (código del catálogo)</label>
+                <input id="document-type" v-model.number="documentType" type="number" min="1" step="1" required class="input" placeholder="Código del tipo de documento" />
+              </div>
+              <div>
+                <label for="document-number" class="label">Número de documento</label>
+                <input id="document-number" v-model="documentNumber" required maxlength="30" class="input" autocomplete="username" />
+              </div>
+            </template>
+            <div v-else>
+              <p role="status" class="mb-3 rounded-xl bg-info-soft p-3 text-xs">{{ infoMessage }}</p>
+              <label for="access-code" class="label">Código de seis dígitos</label>
+              <input id="access-code" v-model="code" required maxlength="6" inputmode="numeric" autocomplete="one-time-code" class="input" />
+              <button type="button" class="mt-2 text-xs text-primary underline" @click="challengeId = ''; code = ''; errorMessage = ''">Volver al documento</button>
+            </div>
+            <button type="submit" class="flex h-11 w-full items-center justify-center rounded-full bg-primary text-sm font-semibold text-white disabled:opacity-60" :disabled="loading">
+              {{ loading ? 'Procesando...' : challengeId ? 'Verificar código' : 'Solicitar código' }}
+            </button>
+          </form>
+          <form v-else class="space-y-4" @submit.prevent="submitAdmin">
             <div>
               <label for="email" class="label">Correo institucional</label>
               <div class="relative">
@@ -161,6 +248,7 @@ function forgotPassword() {
                   class="input h-11 pl-10"
                   placeholder="nombre@colegio.edu.co"
                   autocomplete="email"
+                  required
                 />
               </div>
             </div>
@@ -168,9 +256,6 @@ function forgotPassword() {
             <div>
               <div class="mb-1.5 flex items-center justify-between">
                 <label for="password" class="label !mb-0">Contraseña</label>
-                <button type="button" class="text-[11px] font-semibold text-primary hover:underline" @click="forgotPassword">
-                  ¿La olvidaste?
-                </button>
               </div>
               <div class="relative">
                 <AppIcon name="lock" :size="18" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline" />
@@ -180,7 +265,8 @@ function forgotPassword() {
                   :type="showPassword ? 'text' : 'password'"
                   class="input h-11 px-10"
                   placeholder="Ingresa tu contraseña"
-                  autocomplete="current-password"
+                    autocomplete="current-password"
+                    required
                 />
                 <button
                   type="button"
@@ -193,11 +279,6 @@ function forgotPassword() {
               </div>
             </div>
 
-            <label class="flex cursor-pointer items-center gap-2 text-[12px] text-on-surface-variant">
-              <input v-model="remember" type="checkbox" class="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary/20" />
-              Mantener sesión iniciada
-            </label>
-
             <button
               type="submit"
               class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-sm transition hover:bg-primary-container focus-visible:ring-4 focus-visible:ring-primary/20 disabled:opacity-60"
@@ -205,7 +286,7 @@ function forgotPassword() {
             >
               <AppIcon v-if="loading" name="progress_activity" :size="18" class="animate-spin" />
               <AppIcon v-else name="login" :size="18" />
-              {{ loading ? 'Ingresando...' : 'Ingresar' }}
+              {{ loading ? 'Ingresando...' : 'Ingresar como administrador' }}
             </button>
           </form>
 

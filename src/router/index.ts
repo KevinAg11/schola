@@ -2,6 +2,7 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import type { Role } from '@/types'
 import { useDemoStore } from '@/stores/demo'
 import { roleHome } from '@/lib/format'
+import { isAdmin, restoreSession, session } from '@/stores/session'
 import AppShell from '@/layouts/AppShell.vue'
 
 const AdminDashboard = () => import('@/views/admin/AdminDashboard.vue')
@@ -23,6 +24,7 @@ const PortalTasksView = () => import('@/views/portal/PortalTasksView.vue')
 const PortalProfileView = () => import('@/views/portal/PortalProfileView.vue')
 const LoginView = () => import('@/views/auth/LoginView.vue')
 const NotFoundView = () => import('@/views/NotFoundView.vue')
+const MySessionView = () => import('@/views/auth/MySessionView.vue')
 
 declare module 'vue-router' {
   interface RouteMeta {
@@ -42,6 +44,7 @@ const router = createRouter({
       component: LoginView,
       meta: { title: 'Iniciar sesión' },
     },
+    { path: '/mi-sesion', name: 'my-session', component: MySessionView, meta: { title: 'Mi sesión' } },
     {
       path: '/',
       component: AppShell,
@@ -82,12 +85,23 @@ const router = createRouter({
   ],
 })
 
-router.beforeEach((to) => {
+router.beforeEach(async (to) => {
   document.title = to.meta.title ? `${to.meta.title} · Schola` : 'Schola · Sistema Escolar'
 
   const { state } = useDemoStore()
+  await restoreSession()
+
+  if (session.identity) {
+    if (to.name === 'login' || to.path === '/') {
+      return isAdmin() ? '/admin/estudiantes' : '/mi-sesion'
+    }
+    // Las demás pantallas siguen siendo una maqueta y no deben mostrarse como datos reales.
+    if (isAdmin()) return to.name === 'students' ? undefined : '/admin/estudiantes'
+    return to.name === 'my-session' ? undefined : '/mi-sesion'
+  }
 
   if (!state.loggedIn && to.name !== 'login') return { name: 'login' }
+  if (to.name === 'my-session') return { name: 'login' }
   if (state.loggedIn && to.name === 'login') return roleHome(state.role)
 })
 

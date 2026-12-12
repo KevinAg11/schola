@@ -14,6 +14,8 @@ import BaseModal from '@/components/ui/BaseModal.vue'
 import ProgressBar from '@/components/ui/ProgressBar.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
+import { ApiError, classifyStudent, registerPerson } from '@/lib/api'
+import { session } from '@/stores/session'
 
 const route = useRoute()
 const router = useRouter()
@@ -26,6 +28,55 @@ const page = ref(1)
 const pageSize = 8
 const selected = ref<string[]>([])
 const modalOpen = ref(false)
+const registering = ref(false)
+const registrationError = ref('')
+const pendingPersonId = ref('')
+const registeredIds = ref<string[]>([])
+const realForm = reactive({
+  nombre: '',
+  primer_apellido: '',
+  identificacion: '',
+  tipo_identificacion: null as number | null,
+  correo: '',
+})
+
+async function registerRealStudent() {
+  if (!realForm.nombre.trim() || !realForm.primer_apellido.trim() || !realForm.identificacion.trim() ||
+    !Number.isInteger(realForm.tipo_identificacion) || (realForm.tipo_identificacion ?? 0) < 1) {
+    registrationError.value = 'Completa nombre, apellido, documento y un código válido de tipo de documento.'
+    return
+  }
+  registering.value = true
+  registrationError.value = ''
+  try {
+    if (!pendingPersonId.value) {
+      const { per_codigo } = await registerPerson({
+        nombre: realForm.nombre.trim(),
+        primer_apellido: realForm.primer_apellido.trim(),
+        identificacion: realForm.identificacion.trim(),
+        tipo_identificacion: realForm.tipo_identificacion!,
+        ...(realForm.correo.trim() ? { correo: realForm.correo.trim() } : {}),
+      })
+      pendingPersonId.value = per_codigo
+    }
+    await classifyStudent(pendingPersonId.value)
+    registeredIds.value.unshift(pendingPersonId.value)
+    showToast('Estudiante registrado', `ID ${pendingPersonId.value}. No se ha inscrito ni creado una cuenta.`, 'success')
+    pendingPersonId.value = ''
+    Object.assign(realForm, { nombre: '', primer_apellido: '', identificacion: '', tipo_identificacion: null, correo: '' })
+  } catch (error) {
+    registrationError.value = error instanceof ApiError
+      ? error.status === 419 ? 'La sesión expiró. Recarga la página.'
+        : error.status === 403 ? 'Tu cuenta no tiene permiso para registrar estudiantes.'
+          : error.status === 422 ? Object.values(error.errors ?? {}).flat().join(' ') || 'Verifica los campos o el documento duplicado.'
+            : error.status === 0 && !pendingPersonId.value
+              ? 'No se confirmó el registro. Verifica si el documento ya existe antes de volver a enviarlo.'
+              : error.message
+      : 'No fue posible registrar el estudiante.'
+  } finally {
+    registering.value = false
+  }
+}
 
 const grades = computed(() => ['Todos', ...Array.from(new Set(state.students.map((student) => `${student.grade}${student.section}`)))])
 const statuses = ['Todos', 'Activo', 'En observación', 'Retirado']
@@ -151,7 +202,26 @@ onMounted(openFromQuery)
 </script>
 
 <template>
-  <div class="page-container animate-fade-in">
+  <div v-if="session.identity" class="page-container animate-fade-in">
+    <PageHeader title="Registrar estudiante" subtitle="Alta básica de persona y clasificación como estudiante. La inscripción y los familiares se gestionarán en una etapa posterior." eyebrow="Administración" />
+    <BaseCard class="mt-5 max-w-2xl" padding="lg">
+      <p class="mb-4 text-sm text-on-surface-variant">Solo administradores. El registro no crea una cuenta ni envía códigos de acceso.</p>
+      <p v-if="pendingPersonId" role="status" class="mb-4 rounded-xl bg-warning-soft p-3 text-sm">
+        Persona creada con ID {{ pendingPersonId }}, pero aún no se confirmó su clasificación. Reintenta clasificarla; no vuelvas a crearla.
+      </p>
+      <p v-if="registrationError" role="alert" class="mb-4 rounded-xl bg-error-soft p-3 text-sm text-error">{{ registrationError }}</p>
+      <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="registerRealStudent">
+        <div><label for="real-name" class="label">Primer nombre *</label><input id="real-name" v-model="realForm.nombre" class="input" maxlength="150" required :disabled="!!pendingPersonId" /></div>
+        <div><label for="real-lastname" class="label">Primer apellido *</label><input id="real-lastname" v-model="realForm.primer_apellido" class="input" maxlength="130" required :disabled="!!pendingPersonId" /></div>
+        <div><label for="real-type" class="label">Tipo de documento (código del catálogo) *</label><input id="real-type" v-model.number="realForm.tipo_identificacion" type="number" min="1" step="1" class="input" required :disabled="!!pendingPersonId" /></div>
+        <div><label for="real-document" class="label">Número de documento *</label><input id="real-document" v-model="realForm.identificacion" class="input" maxlength="30" required :disabled="!!pendingPersonId" /></div>
+        <div class="sm:col-span-2"><label for="real-email" class="label">Correo (opcional; no crea acceso)</label><input id="real-email" v-model="realForm.correo" type="email" class="input" maxlength="180" :disabled="!!pendingPersonId" /></div>
+        <div class="sm:col-span-2"><BaseButton type="submit" icon="person_add" :loading="registering">{{ pendingPersonId ? 'Reintentar clasificación' : 'Registrar estudiante' }}</BaseButton></div>
+      </form>
+    </BaseCard>
+    <p v-if="registeredIds.length" class="mt-5 text-sm">Registrados en esta sesión: {{ registeredIds.join(', ') }}. El listado institucional aún no está integrado.</p>
+  </div>
+  <div v-else class="page-container animate-fade-in">
     <PageHeader
       title="Estudiantes"
       subtitle="Consulta, organiza y acompaña la información de los estudiantes de la institución."

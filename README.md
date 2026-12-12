@@ -12,7 +12,7 @@ Maqueta interactiva de un sistema escolar para el contexto colombiano. Reúne la
 - ApexCharts para gráficas
 - Fuentes e iconos locales (`@fontsource-variable/inter`, Playfair Display, Material Symbols)
 
-No hay backend, base de datos, autenticación real, llamadas a API ni generación de PDF. Todo el estado vive en el navegador durante la sesión.
+La maqueta conserva datos de ejemplo y acciones simuladas. El inicio de sesión real y el alta básica de estudiantes se conectan al backend local de Laravel; el resto de módulos sigue siendo demostrativo. No hay generación real de PDF.
 
 ## Cómo ejecutar
 
@@ -24,9 +24,13 @@ npm run build      # build de producción en dist/
 npm run preview    # sirve el build de producción
 ```
 
+Para usar los flujos conectados, iniciar Laravel en `http://127.0.0.1:8000` y Vite en `http://127.0.0.1:5173`; usar siempre el mismo host (no alternar `localhost` y `127.0.0.1`). El proxy `/backend` es únicamente de desarrollo. En local, los códigos enviados por el backend se consultan en Mailpit. No usar datos personales reales: el backend de pruebas puede guardar altas en Supabase. No se requiere Axios ni acceso directo del navegador a Supabase.
+
+El acceso con contraseña es solo para el administrador de pruebas; el resto solicita un código con tipo/número de documento. La pestaña de demostración permite explorar pantallas simuladas sin permisos reales. El alta conectada está en `/admin/estudiantes` y requiere una sesión real de Administrador: registra persona y la clasifica como estudiante, **sin crear cuenta, familiares ni inscripción**. Si falla el segundo paso, la interfaz conserva el ID de persona para reintentar la clasificación sin duplicar el registro (solo mientras la página siga abierta). El flujo actual de `/altainscripcion` crea un estudiante nuevo: antes de inscribir a uno de estos estudiantes registrados hará falta adaptar el backend para reutilizarlo. El listado institucional y las pantallas académicas siguen pendientes de integración.
+
 ## Acceso a la demo
 
-Abre `/login` o entra directamente a cualquier panel. Desde la barra superior puedes cambiar de perfil con el selector **Demo** (Administrador, Docente, Acudiente) sin recargar la página.
+Abre `/login`. Con una sesión real, los permisos provienen del servidor y el selector **Demo** no está disponible. Sin sesión real puedes entrar en la maqueta mediante los botones de demostración.
 
 | Perfil | Ruta inicial | Enfoque |
 | --- | --- | --- |
