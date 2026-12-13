@@ -42,10 +42,15 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
 
   if (!response.ok && response.type !== 'opaqueredirect') {
     const contentType = response.headers.get('content-type') ?? ''
-    const body = contentType.includes('application/json')
-      ? await response.json() as { message?: string; errors?: Record<string, string[]> }
-      : undefined
-    throw new ApiError(response.status, body?.message ?? `Error del servidor (${response.status}).`, body?.errors)
+    if (contentType.includes('application/json')) {
+      const body = await response.json() as { message?: string; errors?: Record<string, string[]> }
+      throw new ApiError(response.status, body?.message ?? `Error del servidor (${response.status}).`, body?.errors)
+    }
+    const text = (await response.text()).trim()
+    throw new ApiError(
+      response.status,
+      text && text.length <= 200 ? text : `Error del servidor (${response.status}).`,
+    )
   }
   if (response.type === 'opaqueredirect' || response.status === 204) return undefined as T
   const text = await response.text()
@@ -65,6 +70,86 @@ export interface Identity {
 
 export function getIdentity(): Promise<Identity> {
   return api('/micuenta')
+}
+
+export interface MyPersonData {
+  per_codigo: string
+  per_nombre: string | null
+  per_segundonombre: string | null
+  per_primerapellido: string | null
+  per_segundoapellido: string | null
+  per_tipoidentificacion: number | null
+  per_identificacion: string | null
+  per_genero: string | null
+  per_fechanacimiento: string | null
+  per_municipionacimiento: number | null
+  per_nacionalidad: string | null
+  per_otranacionalidad: string | null
+  per_estado: string | null
+  per_fechacreo: string | null
+  per_fechamodifico: string | null
+  per_personamodifico: string | null
+}
+
+export interface MyBasicData {
+  dba_codigo: string | null
+  dba_persona: string | null
+  dba_estadocivil: number | null
+  dba_rh: number | null
+  dba_direccion: string | null
+  dba_municipioresidencia: number | null
+  dba_correo: string | null
+  dba_telefono: string | null
+  dba_celular: number | null
+  dba_lugarexpedicion: string | null
+  dba_eps: number | null
+  dba_sisben: number | null
+  dba_ocupacion: string | null
+  dba_estrato: string | null
+  dba_estado: number | null
+}
+
+export interface MyData {
+  persona: MyPersonData | null
+  datos_basicos: MyBasicData | null
+}
+
+export function getMyData(): Promise<MyData> {
+  return api('/misdatos')
+}
+
+export interface FamilyMember {
+  persona_id: string
+  nombre: string | null
+  primer_apellido: string | null
+  segundo_apellido: string | null
+  tipo_documento: number | null
+  documento: string | null
+  correo: string | null
+  relacion: 'acudiente' | 'estudiante'
+  principal: boolean
+  parentesco: number | null
+}
+
+export interface MyFamily {
+  persona_id: string
+  familiares: FamilyMember[]
+}
+
+export function getMyFamily(): Promise<MyFamily> {
+  return api('/mifamilia')
+}
+
+export interface MyDataPatch {
+  direccion?: string | null
+  telefono?: string | null
+  celular?: number | null
+  ocupacion?: string | null
+  fecha_nacimiento?: string | null
+}
+
+export function updateMyData(patch: MyDataPatch): Promise<{ updated: boolean }> {
+  return api('/misdatos', { method: 'PATCH', body: JSON.stringify(patch) })
 }
 
 export function loginAdmin(user: string, pswd: string): Promise<string> {
@@ -87,6 +172,35 @@ export function verifyCode(challenge_id: string, codigo: string): Promise<Identi
     method: 'POST',
     body: JSON.stringify({ challenge_id, codigo }),
   })
+}
+
+export interface EnrollmentPayload {
+  estudiante: {
+    nombre: string
+    primer_apellido: string
+    segundo_apellido?: string
+    tipo_documento: number
+    documento: string
+  }
+  padres: Array<{
+    tipo: 1 | 2
+    principal: boolean
+    nombre: string
+    primer_apellido: string
+    segundo_apellido?: string
+    tipo_documento: number
+    documento: string
+    correo: string
+  }>
+}
+
+export interface EnrollmentResult {
+  estudiante_id: string
+  padres_ids: string[]
+}
+
+export function registerEnrollment(data: EnrollmentPayload): Promise<EnrollmentResult> {
+  return api('/altainscripcion', { method: 'POST', body: JSON.stringify(data) })
 }
 
 export function logout(): Promise<void> {

@@ -2,33 +2,53 @@
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useDemoStore } from '@/stores/demo'
-import { navByRole } from '@/lib/navigation'
-import { institution } from '@/mocks/data'
-import { roleHome } from '@/lib/format'
+import { logout as logoutRequest } from '@/lib/api'
+import { homeFor, session, setIdentity } from '@/stores/session'
+import { clearAccount, displayName, role as accountRole, roleLabel } from '@/stores/account'
+import { clearEnrolledStudents } from '@/stores/students'
+import { navByRole, portalNavByAccountRole } from '@/lib/navigation'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 
 const route = useRoute()
 const router = useRouter()
-const { state, currentUser, closeSidebar, endSession, showToast } = useDemoStore()
+const { state, closeSidebar, endSession, showToast } = useDemoStore()
 
-const groups = computed(() => navByRole[state.role])
-const home = computed(() => roleHome(state.role))
+const groups = computed(() => {
+  if (session.identity && (accountRole.value === 'student' || accountRole.value === 'guardian')) {
+    return portalNavByAccountRole[accountRole.value]
+  }
+  return navByRole[state.role]
+})
+const home = computed(() => (session.identity ? homeFor() : '/login'))
+const realSession = computed(() => Boolean(session.identity))
+const userName = computed(() => (realSession.value ? displayName.value : 'Invitado'))
+const userRole = computed(() => (realSession.value ? roleLabel.value : 'Sin sesión'))
+const effectiveRole = computed(() => (realSession.value ? accountRole.value : state.role))
 
 function isActive(to: string) {
   if (to === '/admin' || to === '/docente' || to === '/portal') return route.path === to
   return route.path === to || route.path.startsWith(`${to}/`)
 }
 
-function logout() {
+async function logout() {
   closeSidebar()
+  try {
+    await logoutRequest()
+  } catch {
+    // La sesión pudo haber expirado; igualmente se limpia el estado local.
+  }
+  setIdentity(null)
+  clearAccount()
+  clearEnrolledStudents()
   endSession()
   router.push('/login')
 }
 
 function goToSettings() {
   closeSidebar()
-  if (state.role === 'admin') router.push('/admin/configuracion')
+  if (effectiveRole.value === 'admin') router.push('/admin/configuracion')
+  else if (effectiveRole.value === 'student' || effectiveRole.value === 'guardian') router.push('/portal/perfil')
   else showToast('Preferencias', 'Esta opción estará disponible próximamente.', 'info')
 }
 </script>
@@ -66,16 +86,27 @@ function goToSettings() {
       </button>
     </div>
 
-    <div class="mx-3 mb-4 rounded-xl border border-outline-variant/50 bg-surface-low/70 p-3">
+    <div v-if="realSession" class="mx-3 mb-4 rounded-xl border border-primary/20 bg-primary-soft/50 p-3">
+      <div class="flex items-center gap-2.5">
+        <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-primary shadow-sm">
+          <AppIcon name="verified_user" :size="18" />
+        </div>
+        <div class="min-w-0">
+          <p class="truncate text-[12px] font-semibold text-on-surface">Sesión verificada</p>
+          <p class="text-[10px] text-on-surface-variant">{{ userRole }} · acceso con código</p>
+        </div>
+      </div>
+    </div>
+
+    <div v-else class="mx-3 mb-4 rounded-xl border border-outline-variant/50 bg-surface-low/70 p-3">
       <div class="flex items-center gap-2.5">
         <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-white text-primary shadow-sm">
           <AppIcon name="account_balance" :size="18" />
         </div>
         <div class="min-w-0">
-          <p class="truncate text-[12px] font-semibold text-on-surface">{{ institution.name }}</p>
-          <p class="text-[10px] text-on-surface-variant">Año escolar {{ institution.year }} · {{ institution.period }}</p>
+          <p class="truncate text-[12px] font-semibold text-on-surface">Schola</p>
+          <p class="text-[10px] text-on-surface-variant">Plataforma escolar</p>
         </div>
-        <AppIcon name="unfold_more" :size="16" class="ml-auto text-outline" />
       </div>
     </div>
 
@@ -104,15 +135,15 @@ function goToSettings() {
         </ul>
       </div>
 
-      <div class="mx-1 mt-1 overflow-hidden rounded-2xl bg-gradient-to-br from-primary-soft to-secondary-soft p-4">
+      <div v-if="!realSession" class="mx-1 mt-1 overflow-hidden rounded-2xl bg-gradient-to-br from-primary-soft to-secondary-soft p-4">
         <div class="flex items-start gap-3">
           <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white/80 text-primary">
-            <AppIcon name="auto_awesome" :size="17" />
+            <AppIcon name="lock" :size="17" />
           </div>
           <div>
-            <p class="text-[12px] font-semibold text-on-surface">Demo interactiva</p>
+            <p class="text-[12px] font-semibold text-on-surface">Sesión no iniciada</p>
             <p class="mt-1 text-[10.5px] leading-4 text-on-surface-variant">
-              Explora los tres perfiles desde el selector superior.
+              Ingresa con tu documento para ver la información registrada.
             </p>
           </div>
         </div>
@@ -122,10 +153,10 @@ function goToSettings() {
     <div class="border-t border-outline-variant/50 p-3">
       <div class="rounded-2xl bg-surface-low/80 p-2.5">
         <div class="flex items-center gap-2.5">
-          <Avatar :name="currentUser.name" :size="36" status="online" />
+          <Avatar :name="userName" :size="36" status="online" />
           <div class="min-w-0 flex-1">
-            <p class="truncate text-[12px] font-semibold text-on-surface">{{ currentUser.name }}</p>
-            <p class="truncate text-[10px] text-on-surface-variant">{{ currentUser.roleLabel }}</p>
+            <p class="truncate text-[12px] font-semibold text-on-surface">{{ userName }}</p>
+            <p class="truncate text-[10px] text-on-surface-variant">{{ userRole }}</p>
           </div>
           <button
             type="button"

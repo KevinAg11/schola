@@ -7,7 +7,7 @@ export const navByRole: Record<Role, NavGroup[]> = {
       items: [
         { label: 'Panel general', to: '/admin', icon: 'space_dashboard' },
         { label: 'Calendario', to: '/admin/calendario', icon: 'calendar_month' },
-        { label: 'Mensajes', to: '/admin/mensajes', icon: 'mail', badge: '3' },
+        { label: 'Mensajes', to: '/admin/mensajes', icon: 'mail' },
       ],
     },
     {
@@ -39,7 +39,7 @@ export const navByRole: Record<Role, NavGroup[]> = {
       items: [
         { label: 'Panel general', to: '/docente', icon: 'space_dashboard' },
         { label: 'Calendario', to: '/docente/calendario', icon: 'calendar_month' },
-        { label: 'Mensajes', to: '/docente/mensajes', icon: 'mail', badge: '2' },
+        { label: 'Mensajes', to: '/docente/mensajes', icon: 'mail' },
       ],
     },
     {
@@ -48,7 +48,7 @@ export const navByRole: Record<Role, NavGroup[]> = {
         { label: 'Mis cursos', to: '/docente/cursos', icon: 'school' },
         { label: 'Asistencia', to: '/docente/asistencia', icon: 'fact_check' },
         { label: 'Calificaciones', to: '/docente/calificaciones', icon: 'grade' },
-        { label: 'Tareas', to: '/docente/tareas', icon: 'assignment', badge: '3' },
+        { label: 'Tareas', to: '/docente/tareas', icon: 'assignment' },
       ],
     },
   ],
@@ -58,7 +58,7 @@ export const navByRole: Record<Role, NavGroup[]> = {
       items: [
         { label: 'Inicio', to: '/portal', icon: 'space_dashboard' },
         { label: 'Calendario', to: '/portal/calendario', icon: 'calendar_month' },
-        { label: 'Mensajes', to: '/portal/mensajes', icon: 'mail', badge: '1' },
+        { label: 'Mensajes', to: '/portal/mensajes', icon: 'mail' },
       ],
     },
     {
@@ -67,7 +67,7 @@ export const navByRole: Record<Role, NavGroup[]> = {
         { label: 'Calificaciones', to: '/portal/calificaciones', icon: 'grade' },
         { label: 'Boletines', to: '/portal/boletines', icon: 'description' },
         { label: 'Asistencia', to: '/portal/asistencia', icon: 'fact_check' },
-        { label: 'Tareas', to: '/portal/tareas', icon: 'assignment', badge: '3' },
+        { label: 'Tareas', to: '/portal/tareas', icon: 'assignment' },
       ],
     },
     {
@@ -85,18 +85,89 @@ export const mobileNavByRole: Record<Role, NavItem[]> = {
     { label: 'Inicio', to: '/admin', icon: 'space_dashboard' },
     { label: 'Estudiantes', to: '/admin/estudiantes', icon: 'groups' },
     { label: 'Asistencia', to: '/admin/asistencia', icon: 'fact_check' },
-    { label: 'Mensajes', to: '/admin/mensajes', icon: 'mail', badge: '3' },
+    { label: 'Mensajes', to: '/admin/mensajes', icon: 'mail' },
   ],
   teacher: [
     { label: 'Inicio', to: '/docente', icon: 'space_dashboard' },
     { label: 'Cursos', to: '/docente/cursos', icon: 'school' },
     { label: 'Asistencia', to: '/docente/asistencia', icon: 'fact_check' },
-    { label: 'Mensajes', to: '/docente/mensajes', icon: 'mail', badge: '2' },
+    { label: 'Mensajes', to: '/docente/mensajes', icon: 'mail' },
   ],
   portal: [
     { label: 'Inicio', to: '/portal', icon: 'space_dashboard' },
     { label: 'Notas', to: '/portal/calificaciones', icon: 'grade' },
-    { label: 'Tareas', to: '/portal/tareas', icon: 'assignment', badge: '3' },
-    { label: 'Mensajes', to: '/portal/mensajes', icon: 'mail', badge: '1' },
+    { label: 'Tareas', to: '/portal/tareas', icon: 'assignment' },
+    { label: 'Mensajes', to: '/portal/mensajes', icon: 'mail' },
+  ],
+}
+
+/**
+ * Navegación para sesiones reales de estudiante y acudiente. Comparten las
+ * mismas rutas del portal, pero cambian las etiquetas de su cuenta.
+ */
+export const portalNavByAccountRole: Record<'student' | 'guardian', NavGroup[]> = {
+  student: [
+    {
+      label: 'Principal',
+      items: [
+        { label: 'Inicio', to: '/portal', icon: 'space_dashboard' },
+        { label: 'Calendario', to: '/portal/calendario', icon: 'calendar_month' },
+        { label: 'Mensajes', to: '/portal/mensajes', icon: 'mail' },
+      ],
+    },
+    {
+      label: 'Mi academia',
+      items: [
+        { label: 'Mis notas', to: '/portal/calificaciones', icon: 'grade' },
+        { label: 'Mis boletines', to: '/portal/boletines', icon: 'description' },
+        { label: 'Mi asistencia', to: '/portal/asistencia', icon: 'fact_check' },
+        { label: 'Mis tareas', to: '/portal/tareas', icon: 'assignment' },
+      ],
+    },
+    {
+      label: 'Cuenta',
+      items: [{ label: 'Mi perfil', to: '/portal/perfil', icon: 'person' }],
+    },
+  ],
+  guardian: [
+    {
+      label: 'Principal',
+      items: [
+        { label: 'Inicio', to: '/portal', icon: 'space_dashboard' },
+        { label: 'Calendario', to: '/portal/calendario', icon: 'calendar_month' },
+        { label: 'Mensajes', to: '/portal/mensajes', icon: 'mail' },
+      ],
+    },
+    {
+      label: 'Mi academia',
+      items: [
+        { label: 'Notas del estudiante', to: '/portal/calificaciones', icon: 'grade' },
+        { label: 'Boletines', to: '/portal/boletines', icon: 'description' },
+        { label: 'Asistencia', to: '/portal/asistencia', icon: 'fact_check' },
+        { label: 'Tareas', to: '/portal/tareas', icon: 'assignment' },
+      ],
+    },
+    {
+      label: 'Cuenta',
+      items: [
+        { label: 'Estado de cuenta', to: '/portal/finanzas', icon: 'payments' },
+        { label: 'Mi perfil', to: '/portal/perfil', icon: 'person' },
+      ],
+    },
+  ],
+}
+
+export const portalMobileNavByAccountRole: Record<'student' | 'guardian', NavItem[]> = {
+  student: [
+    { label: 'Inicio', to: '/portal', icon: 'space_dashboard' },
+    { label: 'Notas', to: '/portal/calificaciones', icon: 'grade' },
+    { label: 'Tareas', to: '/portal/tareas', icon: 'assignment' },
+    { label: 'Perfil', to: '/portal/perfil', icon: 'person' },
+  ],
+  guardian: [
+    { label: 'Inicio', to: '/portal', icon: 'space_dashboard' },
+    { label: 'Notas', to: '/portal/calificaciones', icon: 'grade' },
+    { label: 'Tareas', to: '/portal/tareas', icon: 'assignment' },
+    { label: 'Perfil', to: '/portal/perfil', icon: 'person' },
   ],
 }

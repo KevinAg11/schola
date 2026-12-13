@@ -1,14 +1,10 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
 import { useDemoStore } from '@/stores/demo'
-import { institution } from '@/mocks/data'
-import { formatDateNumeric } from '@/lib/format'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
-import BaseBadge from '@/components/ui/BaseBadge.vue'
-import Avatar from '@/components/ui/Avatar.vue'
-import BaseModal from '@/components/ui/BaseModal.vue'
+import EmptyState from '@/components/ui/EmptyState.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
 const { showToast } = useDemoStore()
@@ -24,52 +20,54 @@ const tabs = [
 const tab = ref<(typeof tabs)[number]['id']>('institucion')
 const saving = ref(false)
 
+const currentYear = new Date().getFullYear()
+
 const settings = reactive({
   institution: {
-    name: institution.name,
-    shortName: institution.shortName,
-    nit: '901.245.880-3',
-    address: institution.address,
-    city: institution.city,
-    phone: institution.phone,
-    email: institution.email,
-    motto: institution.motto,
-    website: 'www.gimnasioabc.edu.co',
+    name: '',
+    shortName: '',
+    nit: '',
+    address: '',
+    city: '',
+    phone: '',
+    email: '',
+    motto: '',
+    website: '',
   },
   academic: {
-    year: 2026,
+    year: currentYear,
     scaleMin: 1.0,
     scaleMax: 5.0,
     passingGrade: 3.5,
     periods: 4,
-    maxStudents: 32,
-    schedule: 'Jornada mañana · 7:00 a. m. – 3:00 p. m.',
-    attendanceGoal: 95,
+    maxStudents: 0,
+    schedule: '',
+    attendanceGoal: 0,
   },
   flags: {
-    autoAttendance: true,
-    gradeApproval: true,
-    familyPortal: true,
-    onlinePayments: true,
-    reportCards: true,
+    autoAttendance: false,
+    gradeApproval: false,
+    familyPortal: false,
+    onlinePayments: false,
+    reportCards: false,
     publicCalendar: false,
   },
   notifications: {
-    email: true,
-    push: true,
-    attendance: true,
-    finance: true,
-    grades: true,
+    email: false,
+    push: false,
+    attendance: false,
+    finance: false,
+    grades: false,
     weekly: false,
-    messages: true,
-    events: true,
+    messages: false,
+    events: false,
   },
   security: {
-    twoFactor: true,
-    sessionTimeout: '30 minutos',
-    passwordPolicy: 'Fuerte',
-    auditLog: true,
-    loginAlerts: true,
+    twoFactor: false,
+    sessionTimeout: '',
+    passwordPolicy: '',
+    auditLog: false,
+    loginAlerts: false,
   },
 })
 
@@ -93,38 +91,12 @@ const roleFlags = [
   { key: 'publicCalendar', title: 'Calendario público', detail: 'Mostrar el calendario institucional en el sitio web.', icon: 'public' },
 ] as const
 
-const users = [
-  { name: 'Mariana Restrepo', email: 'm.restrepo@gimnasioabc.edu.co', role: 'Rectora', status: 'Activo', lastAccess: '2026-03-18' },
-  { name: 'Carlos Mendoza', email: 'c.mendoza@gimnasioabc.edu.co', role: 'Docente', status: 'Activo', lastAccess: '2026-03-18' },
-  { name: 'Laura Cifuentes', email: 'l.cifuentes@gimnasioabc.edu.co', role: 'Docente', status: 'Activo', lastAccess: '2026-03-17' },
-  { name: 'Paula Andrea Rojas', email: 'paula.rojas@correo.com', role: 'Acudiente', status: 'Activo', lastAccess: '2026-03-17' },
-  { name: 'Andrés Salgado', email: 'a.salgado@gimnasioabc.edu.co', role: 'Coordinador', status: 'Invitado', lastAccess: '—' },
-]
-
-const inviteOpen = ref(false)
-const inviteForm = reactive({ name: '', email: '', role: 'Docente' })
-
 function saveSettings(section: string) {
-  saving.value = true
-  window.setTimeout(() => {
-    saving.value = false
-    showToast('Configuración guardada', `Los cambios de ${section} se guardaron en la maqueta.`, 'success')
-  }, 500)
+  showToast('Módulo sin conexión', `La configuración de ${section} aún no está conectada con la institución.`, 'info')
 }
 
-function sendInvite() {
-  if (!inviteForm.name.trim() || !inviteForm.email.trim()) {
-    showToast('Datos incompletos', 'Escribe el nombre y el correo para enviar la invitación.', 'warning')
-    return
-  }
-  inviteOpen.value = false
-  showToast('Invitación enviada', `Se envió una invitación simulada a ${inviteForm.email}.`, 'success')
-  inviteForm.name = ''
-  inviteForm.email = ''
-}
-
-function dangerAction(label: string) {
-  showToast(label, 'Esta acción es solo visual y no afecta datos reales.', 'warning')
+function notConnected(message: string) {
+  showToast('Módulo sin conexión', message, 'info')
 }
 </script>
 
@@ -136,8 +108,8 @@ function dangerAction(label: string) {
       eyebrow="Administración"
     >
       <template #actions>
-        <BaseButton variant="outline" icon="help" @click="showToast('Centro de ayuda', 'Documentación simulada de Schola.', 'info')">Ayuda</BaseButton>
-        <BaseButton icon="save" :loading="saving" @click="saveSettings('la configuración')">Guardar cambios</BaseButton>
+        <BaseButton variant="outline" icon="help" @click="notConnected('El centro de ayuda aún no está conectado.')">Ayuda</BaseButton>
+        <BaseButton icon="save" :loading="saving" @click="saveSettings('la configuración general')">Guardar cambios</BaseButton>
       </template>
     </PageHeader>
 
@@ -160,9 +132,7 @@ function dangerAction(label: string) {
         <div class="mt-3 hidden rounded-xl bg-gradient-to-br from-primary to-primary-container p-3.5 text-white lg:block">
           <AppIcon name="workspace_premium" :size="20" />
           <p class="mt-2 text-[11px] font-semibold">Plan Institucional</p>
-          <p class="mt-1 text-[9.5px] leading-4 text-white/65">842 estudiantes · 48 docentes · 24 cursos</p>
-          <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-white/15"><div class="h-full w-3/4 rounded-full bg-[#6ffbbe]" /></div>
-          <p class="mt-1 text-[8.5px] text-white/55">75% de la capacidad</p>
+          <p class="mt-1 text-[9.5px] leading-4 text-white/65">La información institucional aparecerá cuando esté registrada.</p>
         </div>
       </BaseCard>
 
@@ -174,7 +144,7 @@ function dangerAction(label: string) {
               <p class="text-[16px] font-semibold text-on-surface">Información de la institución</p>
               <p class="mt-1 text-xs text-on-surface-variant">Datos generales que aparecen en boletines, facturas y comunicaciones.</p>
             </div>
-            <BaseBadge tone="success" dot>Activa</BaseBadge>
+            <span class="text-[10.5px] text-outline">Sin configurar</span>
           </div>
 
           <div class="mt-5 flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-low/40 p-4 sm:flex-row sm:items-center">
@@ -186,52 +156,52 @@ function dangerAction(label: string) {
               <p class="mt-0.5 text-[10.5px] text-on-surface-variant">PNG o SVG · mínimo 512 × 512 px</p>
             </div>
             <div class="flex gap-2">
-              <BaseButton variant="outline" size="sm" icon="upload" @click="showToast('Cambiar escudo', 'La carga de archivos es simulada.', 'info')">Cambiar</BaseButton>
-              <BaseButton variant="ghost" size="sm" icon="delete" square aria-label="Eliminar escudo" @click="dangerAction('Eliminar escudo')" />
+              <BaseButton variant="outline" size="sm" icon="upload" @click="notConnected('La carga de archivos aún no está conectada.')">Cambiar</BaseButton>
+              <BaseButton variant="ghost" size="sm" icon="delete" square aria-label="Eliminar escudo" @click="notConnected('La eliminación del escudo aún no está conectada.')" />
             </div>
           </div>
 
           <form class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="saveSettings('la institución')">
             <div class="sm:col-span-2">
               <label class="label">Nombre de la institución</label>
-              <input v-model="settings.institution.name" class="input" />
+              <input v-model="settings.institution.name" class="input" placeholder="Sin registrar" />
             </div>
             <div>
               <label class="label">Sigla</label>
-              <input v-model="settings.institution.shortName" class="input" />
+              <input v-model="settings.institution.shortName" class="input" placeholder="Sin registrar" />
             </div>
             <div>
               <label class="label">NIT</label>
-              <input v-model="settings.institution.nit" class="input" />
+              <input v-model="settings.institution.nit" class="input" placeholder="Sin registrar" />
             </div>
             <div class="sm:col-span-2">
               <label class="label">Dirección</label>
-              <input v-model="settings.institution.address" class="input" />
+              <input v-model="settings.institution.address" class="input" placeholder="Sin registrar" />
             </div>
             <div>
               <label class="label">Ciudad</label>
-              <input v-model="settings.institution.city" class="input" />
+              <input v-model="settings.institution.city" class="input" placeholder="Sin registrar" />
             </div>
             <div>
               <label class="label">Teléfono</label>
-              <input v-model="settings.institution.phone" class="input" />
+              <input v-model="settings.institution.phone" class="input" placeholder="Sin registrar" />
             </div>
             <div>
               <label class="label">Correo institucional</label>
-              <input v-model="settings.institution.email" type="email" class="input" />
+              <input v-model="settings.institution.email" type="email" class="input" placeholder="Sin registrar" />
             </div>
             <div>
               <label class="label">Sitio web</label>
-              <input v-model="settings.institution.website" class="input" />
+              <input v-model="settings.institution.website" class="input" placeholder="Sin registrar" />
             </div>
             <div class="sm:col-span-2">
               <label class="label">Lema institucional</label>
-              <textarea v-model="settings.institution.motto" class="textarea" rows="2" />
+              <textarea v-model="settings.institution.motto" class="textarea" rows="2" placeholder="Sin registrar" />
             </div>
           </form>
 
           <div class="mt-5 flex justify-end gap-2 border-t border-outline-variant/40 pt-4">
-            <BaseButton variant="ghost">Descartar</BaseButton>
+            <BaseButton variant="ghost" @click="saveSettings('la institución')">Descartar</BaseButton>
             <BaseButton icon="save" :loading="saving" @click="saveSettings('la institución')">Guardar información</BaseButton>
           </div>
         </BaseCard>
@@ -266,15 +236,15 @@ function dangerAction(label: string) {
             </div>
             <div>
               <label class="label">Máximo de estudiantes por curso</label>
-              <input v-model.number="settings.academic.maxStudents" type="number" class="input" />
+              <input v-model.number="settings.academic.maxStudents" type="number" class="input" placeholder="Sin registrar" />
             </div>
             <div class="sm:col-span-2">
               <label class="label">Jornada y horario</label>
-              <input v-model="settings.academic.schedule" class="input" />
+              <input v-model="settings.academic.schedule" class="input" placeholder="Sin registrar" />
             </div>
             <div class="sm:col-span-2">
               <label class="label">Meta de asistencia institucional (%)</label>
-              <input v-model.number="settings.academic.attendanceGoal" type="number" min="0" max="100" class="input" />
+              <input v-model.number="settings.academic.attendanceGoal" type="number" min="0" max="100" class="input" placeholder="Sin registrar" />
             </div>
           </div>
 
@@ -312,7 +282,7 @@ function dangerAction(label: string) {
           </div>
 
           <div class="mt-5 flex justify-end gap-2 border-t border-outline-variant/40 pt-4">
-            <BaseButton variant="ghost">Restablecer</BaseButton>
+            <BaseButton variant="ghost" @click="saveSettings('los parámetros académicos')">Restablecer</BaseButton>
             <BaseButton icon="save" :loading="saving" @click="saveSettings('los parámetros académicos')">Guardar parámetros</BaseButton>
           </div>
         </BaseCard>
@@ -324,46 +294,25 @@ function dangerAction(label: string) {
               <p class="text-[16px] font-semibold text-on-surface">Usuarios y roles</p>
               <p class="mt-1 text-xs text-on-surface-variant">Administra el acceso del personal y las familias a la plataforma.</p>
             </div>
-            <BaseButton icon="person_add" size="sm" @click="inviteOpen = true">Invitar usuario</BaseButton>
+            <BaseButton icon="person_add" size="sm" @click="notConnected('La invitación de usuarios aún no está conectada.')">Invitar usuario</BaseButton>
           </div>
 
           <div class="grid grid-cols-1 gap-3 px-5 pb-5 sm:grid-cols-3 sm:px-6">
             <div v-for="role in [
-              { label: 'Administradores', value: 4, icon: 'admin_panel_settings', tone: 'bg-primary-soft text-primary' },
-              { label: 'Docentes', value: 48, icon: 'co_present', tone: 'bg-success-soft text-success' },
-              { label: 'Acudientes', value: 612, icon: 'family_restroom', tone: 'bg-secondary-soft text-secondary' },
+              { label: 'Administradores', icon: 'admin_panel_settings', tone: 'bg-primary-soft text-primary' },
+              { label: 'Docentes', icon: 'co_present', tone: 'bg-success-soft text-success' },
+              { label: 'Acudientes', icon: 'family_restroom', tone: 'bg-secondary-soft text-secondary' },
             ]" :key="role.label" class="flex items-center gap-3 rounded-xl border border-outline-variant/50 p-3">
               <span class="flex h-10 w-10 items-center justify-center rounded-xl" :class="role.tone"><AppIcon :name="role.icon" :size="19" /></span>
-              <div><p class="text-[15px] font-bold text-on-surface">{{ role.value }}</p><p class="text-[9.5px] text-on-surface-variant">{{ role.label }}</p></div>
+              <div><p class="text-[15px] font-bold text-on-surface">—</p><p class="text-[9.5px] text-on-surface-variant">{{ role.label }}</p></div>
             </div>
           </div>
 
-          <div class="overflow-x-auto border-t border-outline-variant/40">
-            <table class="data-table">
-              <thead>
-                <tr><th>Usuario</th><th>Rol</th><th>Estado</th><th>Último acceso</th><th class="text-right">Acciones</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="user in users" :key="user.email">
-                  <td>
-                    <div class="flex items-center gap-2.5">
-                      <Avatar :name="user.name" :size="34" />
-                      <div class="min-w-0"><p class="truncate text-[11.5px] font-semibold text-on-surface">{{ user.name }}</p><p class="truncate text-[9.5px] text-on-surface-variant">{{ user.email }}</p></div>
-                    </div>
-                  </td>
-                  <td><BaseBadge :tone="user.role === 'Rectora' ? 'primary' : user.role === 'Docente' ? 'success' : user.role === 'Acudiente' ? 'secondary' : 'warning'">{{ user.role }}</BaseBadge></td>
-                  <td><BaseBadge :tone="user.status === 'Activo' ? 'success' : 'warning'" dot>{{ user.status }}</BaseBadge></td>
-                  <td class="text-[11px] text-on-surface-variant">{{ user.lastAccess === '—' ? '—' : formatDateNumeric(user.lastAccess) }}</td>
-                  <td>
-                    <div class="flex items-center justify-end gap-1">
-                      <BaseButton variant="ghost" size="sm" icon="edit" square aria-label="Editar usuario" @click="showToast('Editar usuario', `Formulario simulado para ${user.name}.`, 'info')" />
-                      <BaseButton variant="ghost" size="sm" icon="more_vert" square aria-label="Más opciones" @click="dangerAction('Opciones de usuario')" />
-                    </div>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <EmptyState
+            icon="manage_accounts"
+            title="Sin usuarios registrados"
+            description="Cuando existan cuentas asociadas a la institución, aparecerán aquí."
+          />
         </BaseCard>
 
         <!-- Notificaciones -->
@@ -392,7 +341,7 @@ function dangerAction(label: string) {
             </div>
           </div>
           <div class="mt-5 flex justify-end gap-2 border-t border-outline-variant/40 pt-4">
-            <BaseButton variant="ghost">Restablecer</BaseButton>
+            <BaseButton variant="ghost" @click="saveSettings('las notificaciones')">Restablecer</BaseButton>
             <BaseButton icon="save" :loading="saving" @click="saveSettings('las notificaciones')">Guardar preferencias</BaseButton>
           </div>
         </BaseCard>
@@ -408,12 +357,14 @@ function dangerAction(label: string) {
               <div>
                 <label class="label">Tiempo de sesión</label>
                 <select v-model="settings.security.sessionTimeout" class="select">
+                  <option value="">Sin configurar</option>
                   <option>15 minutos</option><option>30 minutos</option><option>1 hora</option><option>4 horas</option>
                 </select>
               </div>
               <div>
                 <label class="label">Política de contraseñas</label>
                 <select v-model="settings.security.passwordPolicy" class="select">
+                  <option value="">Sin configurar</option>
                   <option>Básica</option><option>Media</option><option>Fuerte</option>
                 </select>
               </div>
@@ -441,7 +392,7 @@ function dangerAction(label: string) {
             </div>
 
             <div class="mt-5 flex flex-wrap justify-end gap-2 border-t border-outline-variant/40 pt-4">
-              <BaseButton variant="outline" icon="lock_reset" @click="showToast('Cambio de contraseña', 'Se enviaría un enlace seguro al correo institucional.', 'info')">Cambiar contraseña</BaseButton>
+              <BaseButton variant="outline" icon="lock_reset" @click="notConnected('El cambio de contraseña aún no está conectado.')">Cambiar contraseña</BaseButton>
               <BaseButton icon="save" :loading="saving" @click="saveSettings('la seguridad')">Guardar seguridad</BaseButton>
             </div>
           </BaseCard>
@@ -451,10 +402,10 @@ function dangerAction(label: string) {
               <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-error-soft text-error"><AppIcon name="warning" :size="20" /></span>
               <div class="min-w-0 flex-1">
                 <p class="text-[14px] font-semibold text-on-surface">Zona de riesgo</p>
-                <p class="mt-1 text-[10.5px] leading-4 text-on-surface-variant">Estas acciones afectan la configuración institucional. En esta maqueta solo muestran un aviso.</p>
+                <p class="mt-1 text-[10.5px] leading-4 text-on-surface-variant">Estas acciones afectan la configuración institucional y aún no están conectadas.</p>
                 <div class="mt-3 flex flex-wrap gap-2">
-                  <BaseButton variant="outline" size="sm" icon="restart_alt" @click="dangerAction('Restablecer configuración')">Restablecer configuración</BaseButton>
-                  <BaseButton variant="danger" size="sm" icon="delete_forever" @click="dangerAction('Archivar año escolar')">Archivar año escolar</BaseButton>
+                  <BaseButton variant="outline" size="sm" icon="restart_alt" @click="notConnected('El restablecimiento de configuración aún no está conectado.')">Restablecer configuración</BaseButton>
+                  <BaseButton variant="danger" size="sm" icon="delete_forever" @click="notConnected('El archivado del año escolar aún no está conectado.')">Archivar año escolar</BaseButton>
                 </div>
               </div>
             </div>
@@ -462,31 +413,5 @@ function dangerAction(label: string) {
         </template>
       </div>
     </div>
-
-    <BaseModal v-model="inviteOpen" title="Invitar usuario" description="Envía una invitación simulada para acceder a Schola." size="md">
-      <div class="space-y-4">
-        <div>
-          <label class="label">Nombre completo</label>
-          <input v-model="inviteForm.name" class="input" placeholder="Ej. Laura Cifuentes" />
-        </div>
-        <div>
-          <label class="label">Correo electrónico</label>
-          <input v-model="inviteForm.email" type="email" class="input" placeholder="nombre@colegio.edu.co" />
-        </div>
-        <div>
-          <label class="label">Rol</label>
-          <select v-model="inviteForm.role" class="select">
-            <option>Docente</option>
-            <option>Coordinador</option>
-            <option>Administrador</option>
-            <option>Acudiente</option>
-          </select>
-        </div>
-      </div>
-      <template #footer>
-        <BaseButton variant="ghost" @click="inviteOpen = false">Cancelar</BaseButton>
-        <BaseButton icon="send" @click="sendInvite">Enviar invitación</BaseButton>
-      </template>
-    </BaseModal>
   </div>
 </template>

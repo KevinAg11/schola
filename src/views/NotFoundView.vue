@@ -1,23 +1,20 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
-import { useDemoStore } from '@/stores/demo'
-import { institution, sessionUsers } from '@/mocks/data'
-import { roleHome, roleLabel } from '@/lib/format'
+import { homeFor, session } from '@/stores/session'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
 const router = useRouter()
-const { state } = useDemoStore()
 
 const quickLinks = [
-  { label: 'Administración', to: '/admin', icon: 'admin_panel_settings', user: sessionUsers.admin.name },
-  { label: 'Docencia', to: '/docente', icon: 'co_present', user: sessionUsers.teacher.name },
-  { label: 'Portal de familias', to: '/portal', icon: 'family_restroom', user: sessionUsers.portal.name },
+  { label: 'Administración', to: '/admin', icon: 'admin_panel_settings', detail: 'Gestión institucional' },
+  { label: 'Docencia', to: '/docente', icon: 'co_present', detail: 'Cursos y asistencia' },
+  { label: 'Portal de familias', to: '/portal', icon: 'family_restroom', detail: 'Estudiantes y acudientes' },
 ]
 
 function goBack() {
   if (window.history.state?.back) router.back()
-  else router.push(roleHome(state.role))
+  else router.push(session.identity ? homeFor() : '/login')
 }
 </script>
 
@@ -33,7 +30,7 @@ function goBack() {
         </div>
         <div>
           <p class="font-display text-[26px] font-semibold leading-none text-on-surface">Schola</p>
-          <p class="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-on-surface-variant">{{ institution.name }}</p>
+          <p class="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-on-surface-variant">Sistema escolar</p>
         </div>
       </div>
 
@@ -49,12 +46,14 @@ function goBack() {
               No encontramos esta página
             </h1>
             <p class="mt-2 max-w-md text-sm leading-6 text-on-surface-variant">
-              Puede que el enlace haya cambiado o que la sección no exista en esta maqueta. Vuelve al inicio y continúa explorando el sistema escolar.
+              Puede que el enlace haya cambiado o que la sección no exista. Vuelve al inicio y continúa desde tu sesión.
             </p>
 
             <div class="mt-6 flex flex-wrap items-center gap-2">
               <BaseButton icon="arrow_back" @click="goBack">Volver</BaseButton>
-              <BaseButton variant="outline" icon="home" :to="roleHome(state.role)">Ir a {{ roleLabel(state.role) }}</BaseButton>
+              <BaseButton variant="outline" icon="home" :to="session.identity ? homeFor() : '/login'">
+                Ir al inicio
+              </BaseButton>
               <BaseButton variant="ghost" icon="login" to="/login">Iniciar sesión</BaseButton>
             </div>
 
@@ -75,7 +74,7 @@ function goBack() {
                   </span>
                   <span class="min-w-0">
                     <span class="block truncate text-[10.5px] font-semibold text-on-surface">{{ link.label }}</span>
-                    <span class="block truncate text-[8.5px] text-on-surface-variant">{{ link.user }}</span>
+                    <span class="block truncate text-[8.5px] text-on-surface-variant">{{ link.detail }}</span>
                   </span>
                 </RouterLink>
               </div>
@@ -84,7 +83,7 @@ function goBack() {
 
           <div class="gradient-primary hero-pattern relative hidden flex-col justify-between p-8 text-white md:flex">
             <div class="flex items-center justify-between">
-              <span class="rounded-full bg-white/15 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-white/85">Maqueta visual</span>
+              <span class="rounded-full bg-white/15 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-white/85">Schola</span>
               <AppIcon name="auto_awesome" :size="20" class="text-white/60" />
             </div>
             <div class="relative py-10">
@@ -106,7 +105,7 @@ function goBack() {
       </div>
 
       <p class="mt-6 text-center text-[10px] text-on-surface-variant">
-        © {{ institution.year }} {{ institution.name }} · Hecho con datos simulados para demostración.
+        © {{ new Date().getFullYear() }} Schola · Sistema escolar
       </p>
     </div>
   </div>

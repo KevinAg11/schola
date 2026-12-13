@@ -1,8 +1,6 @@
-# Schola · Maqueta visual del sistema escolar
+# Schola · Sistema escolar
 
-Maqueta interactiva de un sistema escolar para el contexto colombiano. Reúne la operación docente, el portal de las familias y la administración institucional en una sola experiencia, con datos de ejemplo y acciones simuladas.
-
-> **Institución demo:** Gimnasio Americano ABC · **Año escolar:** 2026 · **Fecha de la demo:** 18 de marzo de 2026
+Sistema escolar para el contexto colombiano. Reúne la operación docente, el portal de las familias y la administración institucional en una sola experiencia. Solo se muestra la información registrada en el backend; las pantallas sin integración conservan su estructura con estados vacíos.
 
 ## Tecnologías
 
@@ -12,7 +10,8 @@ Maqueta interactiva de un sistema escolar para el contexto colombiano. Reúne la
 - ApexCharts para gráficas
 - Fuentes e iconos locales (`@fontsource-variable/inter`, Playfair Display, Material Symbols)
 
-La maqueta conserva datos de ejemplo y acciones simuladas. El inicio de sesión real y el alta básica de estudiantes se conectan al backend local de Laravel; el resto de módulos sigue siendo demostrativo. No hay generación real de PDF.
+El inicio de sesión real, los datos personales y familiares (`/misdatos`, `/mifamilia`) y la inscripción de estudiantes con su acudiente se conectan al backend local de Laravel, que también expone el módulo de psicología. Los módulos académicos, financieros y de mensajería aún no están conectados: muestran estados vacíos en lugar de datos de ejemplo. No hay generación real de PDF.
+
 
 ## Cómo ejecutar
 
@@ -26,34 +25,36 @@ npm run preview    # sirve el build de producción
 
 Para usar los flujos conectados, iniciar Laravel en `http://127.0.0.1:8000` y Vite en `http://127.0.0.1:5173`; usar siempre el mismo host (no alternar `localhost` y `127.0.0.1`). El proxy `/backend` es únicamente de desarrollo. En local, los códigos enviados por el backend se consultan en Mailpit. No usar datos personales reales: el backend de pruebas puede guardar altas en Supabase. No se requiere Axios ni acceso directo del navegador a Supabase.
 
-El acceso con contraseña es solo para el administrador de pruebas; el resto solicita un código con tipo/número de documento. La pestaña de demostración permite explorar pantallas simuladas sin permisos reales. El alta conectada está en `/admin/estudiantes` y requiere una sesión real de Administrador: registra persona y la clasifica como estudiante, **sin crear cuenta, familiares ni inscripción**. Si falla el segundo paso, la interfaz conserva el ID de persona para reintentar la clasificación sin duplicar el registro (solo mientras la página siga abierta). El flujo actual de `/altainscripcion` crea un estudiante nuevo: antes de inscribir a uno de estos estudiantes registrados hará falta adaptar el backend para reutilizarlo. El listado institucional y las pantallas académicas siguen pendientes de integración.
+El acceso con contraseña es solo para la administración. Estudiantes y acudientes ingresan con su tipo y número de documento y reciben un código de un solo uso por correo. La inscripción conectada está en `/admin/estudiantes` y requiere una sesión real de Administrador: en una sola operación crea el estudiante, su acudiente principal, las cuentas sin contraseña y el vínculo familiar. Ambos pueden iniciar sesión con su documento; el código del estudiante llega al correo del acudiente. Las inscripciones se listan durante la sesión actual del navegador; el listado institucional persistente y las pantallas académicas siguen pendientes de integración.
 
-## Acceso a la demo
+## Acceso
 
-Abre `/login`. Con una sesión real, los permisos provienen del servidor y el selector **Demo** no está disponible. Sin sesión real puedes entrar en la maqueta mediante los botones de demostración.
+Abre `/login`. La administración entra con correo y contraseña. Estudiantes y acudientes entran con su tipo y número de documento y reciben un código de un solo uso en el correo del acudiente. Los permisos provienen del servidor.
 
-| Perfil | Ruta inicial | Enfoque |
+Con una sesión real de Administrador, la aplicación muestra la inscripción de estudiantes. Las demás pantallas se conservan como referencia visual, pero no son accesibles con sesiones reales hasta integrar sus datos:
+
+| Perfil | Ruta de referencia | Enfoque |
 | --- | --- | --- |
 | Administrador | `/admin` | Rectoría, gestión académica, finanzas y configuración |
 | Docente | `/docente` | Cursos, asistencia, calificaciones y tareas |
 | Acudiente | `/portal` | Portal de la familia: notas, boletines, tareas, pagos y perfil |
 
-Rutas destacadas:
+Las pantallas sin integración muestran estados vacíos y sus acciones informan que el módulo no está conectado; no simulan guardados ni datos.
 
-- Administración: `/admin/estudiantes`, `/admin/estudiantes/STU-1001`, `/admin/cursos`, `/admin/asistencia`, `/admin/calificaciones`, `/admin/boletines`, `/admin/finanzas`, `/admin/configuracion`
+Rutas de referencia:
+
+- Administración: `/admin/estudiantes`, `/admin/cursos`, `/admin/asistencia`, `/admin/calificaciones`, `/admin/boletines`, `/admin/finanzas`, `/admin/configuracion`
 - Docencia: `/docente/cursos`, `/docente/asistencia`, `/docente/calificaciones`, `/docente/tareas`
 - Familias: `/portal/calificaciones`, `/portal/boletines`, `/portal/asistencia`, `/portal/tareas`, `/portal/finanzas`, `/portal/perfil`
 - Compartidas: `/admin/calendario`, `/admin/mensajes` (y sus equivalentes por perfil)
 
-## Interacciones simuladas
+## Funcionalidad conectada
 
-- Cambio de perfil y navegación por rol
-- Búsqueda global, notificaciones y menú de usuario
-- Registro y edición de estudiantes
-- Toma de asistencia y guardado de planillas
-- Creación de tareas, calificación y entrega de actividades
-- Pago de facturas y descarga de boletines
-- Modales, toasts, filtros y estados vacíos
+- Inicio de sesión con OTP para estudiantes y acudientes; contraseña para administración
+- Consulta y edición de datos personales (`/misdatos`) y familiares (`/mifamilia`)
+- Inscripción de estudiante y acudiente principal en una sola operación
+- Navegación por rol y redirección según los permisos del servidor
+- Estados vacíos y avisos de módulo sin conexión en las pantallas pendientes de integración
 
 ## Estructura
 
@@ -61,10 +62,9 @@ Rutas destacadas:
 src/
 ├── components/        # UI base, layout y tarjetas de dominio
 ├── layouts/           # AppShell con sidebar, topbar y navegación móvil
-├── lib/               # formato, navegación y utilidades
-├── mocks/             # datos de ejemplo (estudiantes, cursos, tareas, etc.)
+├── lib/               # API, formato, navegación y utilidades
 ├── router/            # rutas por rol y metadatos
-├── stores/            # estado reactivo de la demo
+├── stores/            # sesión, cuenta y estado visual
 ├── styles/            # tokens Material 3 y clases compartidas
 ├── types/             # tipos del dominio
 └── views/             # pantallas por rol y compartidas

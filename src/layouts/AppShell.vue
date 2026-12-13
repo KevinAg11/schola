@@ -3,6 +3,8 @@ import { watch } from 'vue'
 import { useRoute } from 'vue-router'
 import type { Role } from '@/types'
 import { useDemoStore } from '@/stores/demo'
+import { session } from '@/stores/session'
+import { loadAccount } from '@/stores/account'
 import Sidebar from '@/components/layout/Sidebar.vue'
 import Topbar from '@/components/layout/Topbar.vue'
 import MobileBottomNav from '@/components/layout/MobileBottomNav.vue'
@@ -18,6 +20,15 @@ watch(
   },
   { immediate: true },
 )
+
+watch(
+  () => session.identity?.persona_id,
+  (id) => {
+    if (id) void loadAccount()
+  },
+  { immediate: true },
+)
+
 </script>
 
 <template>

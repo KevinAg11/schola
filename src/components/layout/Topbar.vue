@@ -4,57 +4,58 @@ import { useRoute, useRouter } from 'vue-router'
 import { useDemoStore } from '@/stores/demo'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import Avatar from '@/components/ui/Avatar.vue'
-import RoleSwitcher from './RoleSwitcher.vue'
 import { logout as logoutApi } from '@/lib/api'
-import { session, setIdentity } from '@/stores/session'
+import { homeFor, isPortalRole, session, setIdentity } from '@/stores/session'
+import {
+  clearAccount,
+  displayName,
+  email as accountEmail,
+  roleLabel as accountRoleLabel,
+} from '@/stores/account'
+import { clearEnrolledStudents } from '@/stores/students'
 
 const route = useRoute()
 const router = useRouter()
-const {
-  state,
-  currentUser,
-  unreadNotifications,
-  openSidebar,
-  closePanels,
-  endSession,
-  toggleNotifications,
-  toggleUserMenu,
-  markNotificationsRead,
-  showToast,
-} = useDemoStore()
+const { state, openSidebar, closePanels, endSession, toggleNotifications, toggleUserMenu, showToast } =
+  useDemoStore()
 
 const search = ref('')
 
-const anyPanelOpen = computed(() => state.notificationsOpen || state.userMenuOpen || state.roleMenuOpen)
+const anyPanelOpen = computed(() => state.notificationsOpen || state.userMenuOpen)
 const pageTitle = computed(() => (route.meta.title as string) || 'Schola')
 const section = computed(() => (route.meta.section as string) || '')
-const isPortal = computed(() => state.role === 'portal')
-const home = computed(() => (state.role === 'admin' ? '/admin' : state.role === 'teacher' ? '/docente' : '/portal'))
-
-const toneClasses = {
-  primary: 'bg-primary-soft text-primary',
-  success: 'bg-success-soft text-success',
-  warning: 'bg-warning-soft text-warning',
-  error: 'bg-error-soft text-error',
-}
+const realSession = computed(() => Boolean(session.identity))
+const isPortal = computed(() => realSession.value && isPortalRole())
+const home = computed(() => (realSession.value ? homeFor() : '/login'))
+const userName = computed(() => (realSession.value ? displayName.value : 'Invitado'))
+const userRole = computed(() => (realSession.value ? accountRoleLabel.value : 'Sin sesión'))
+const userEmail = computed(() => (realSession.value ? accountEmail.value : ''))
 
 function submitSearch() {
   if (!search.value.trim()) return
-  showToast('Búsqueda simulada', `No hay backend conectado. Buscando “${search.value}”.`, 'info')
+  showToast('Búsqueda no disponible', 'El buscador global aún no está conectado.', 'info')
   search.value = ''
 }
 
 function openProfile() {
   closePanels()
-  if (state.role === 'portal') router.push('/portal/perfil')
-  else if (state.role === 'admin') router.push('/admin/estudiantes')
-  else showToast('Perfil del docente', 'Esta vista hará parte de la siguiente iteración de la maqueta.', 'info')
+  if (!realSession.value) {
+    router.push('/login')
+    return
+  }
+  if (isPortal.value) router.push('/portal/perfil')
+  else if (accountRoleLabel.value === 'Administrador') router.push('/admin/estudiantes')
+  else showToast('Perfil del docente', 'Esta vista estará disponible próximamente.', 'info')
 }
 
 function openPreferences() {
   closePanels()
-  if (state.role === 'admin') router.push('/admin/configuracion')
-  else if (state.role === 'portal') router.push('/portal/perfil')
+  if (!realSession.value) {
+    router.push('/login')
+    return
+  }
+  if (accountRoleLabel.value === 'Administrador') router.push('/admin/configuracion')
+  else if (isPortal.value) router.push('/portal/perfil')
   else showToast('Preferencias', 'Configuración visual disponible próximamente.', 'info')
 }
 
@@ -68,14 +69,11 @@ async function logout() {
       return
     }
     setIdentity(null)
+    clearAccount()
   }
+  clearEnrolledStudents()
   endSession()
   router.push('/login')
-}
-
-function viewAllNotifications() {
-  closePanels()
-  showToast('Centro de notificaciones', 'Vista completa disponible en la siguiente iteración.', 'info')
 }
 </script>
 
@@ -122,12 +120,10 @@ function viewAllNotifications() {
           type="button"
           class="flex h-9 w-9 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-low hover:text-on-surface xl:hidden"
           aria-label="Buscar"
-          @click="showToast('Búsqueda simulada', 'La búsqueda global estará disponible pronto.', 'info')"
+          @click="showToast('Búsqueda no disponible', 'El buscador global aún no está conectado.', 'info')"
         >
           <AppIcon name="search" :size="20" />
         </button>
-
-        <RoleSwitcher v-if="!session.identity" />
 
         <div class="relative">
           <button
@@ -138,12 +134,6 @@ function viewAllNotifications() {
             @click.stop="toggleNotifications"
           >
             <AppIcon name="notifications" :size="20" />
-            <span
-              v-if="unreadNotifications"
-              class="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full border-2 border-background bg-error px-0.5 text-[8px] font-bold text-white"
-            >
-              {{ unreadNotifications }}
-            </span>
           </button>
 
           <Transition name="page">
@@ -152,42 +142,17 @@ function viewAllNotifications() {
               class="absolute right-0 top-11 z-50 w-[min(360px,calc(100vw-2rem))] overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-float"
             >
               <div class="flex items-center justify-between gap-3 border-b border-outline-variant/50 px-4 py-3.5">
-                <div>
-                  <p class="text-sm font-semibold text-on-surface">Notificaciones</p>
-                  <p class="text-[10.5px] text-on-surface-variant">{{ unreadNotifications }} sin leer</p>
+                <p class="text-sm font-semibold text-on-surface">Notificaciones</p>
+              </div>
+              <div class="px-4 py-8 text-center">
+                <div class="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl bg-surface-low text-outline">
+                  <AppIcon name="notifications_off" :size="22" />
                 </div>
-                <button class="text-[10.5px] font-semibold text-primary hover:underline" @click="markNotificationsRead">
-                  Marcar leídas
-                </button>
+                <p class="text-[12px] font-semibold text-on-surface">Sin notificaciones</p>
+                <p class="mt-1 text-[10.5px] leading-4 text-on-surface-variant">
+                  Cuando la institución registre avisos aparecerán aquí.
+                </p>
               </div>
-              <div class="max-h-[340px] overflow-y-auto">
-                <button
-                  v-for="item in state.notifications"
-                  :key="item.id"
-                  class="flex w-full items-start gap-3 border-b border-outline-variant/30 px-4 py-3 text-left transition last:border-0 hover:bg-surface-low/60"
-                  :class="!item.read ? 'bg-primary-soft/20' : ''"
-                  @click="item.read = true"
-                >
-                  <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" :class="toneClasses[item.tone]">
-                    <AppIcon :name="item.icon" :size="18" />
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="flex items-start gap-2">
-                      <span class="flex-1 text-[12px] font-semibold leading-4 text-on-surface">{{ item.title }}</span>
-                      <span v-if="!item.read" class="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-primary" />
-                    </span>
-                    <span class="mt-0.5 block text-[10.5px] leading-4 text-on-surface-variant">{{ item.detail }}</span>
-                    <span class="mt-1 block text-[9.5px] font-medium text-outline">{{ item.time }}</span>
-                  </span>
-                </button>
-              </div>
-              <button
-                class="flex w-full items-center justify-center gap-1.5 border-t border-outline-variant/50 py-2.5 text-[11px] font-semibold text-primary transition hover:bg-surface-low"
-                @click="viewAllNotifications"
-              >
-                Ver todas las notificaciones
-                <AppIcon name="arrow_forward" :size="14" />
-              </button>
             </div>
           </Transition>
         </div>
@@ -200,7 +165,7 @@ function viewAllNotifications() {
             aria-label="Menú de usuario"
             @click.stop="toggleUserMenu"
           >
-            <Avatar :name="currentUser.name" :size="32" />
+            <Avatar :name="userName" :size="32" />
           </button>
 
           <Transition name="page">
@@ -209,23 +174,23 @@ function viewAllNotifications() {
               class="absolute right-0 top-11 z-50 w-[264px] overflow-hidden rounded-2xl border border-outline-variant/60 bg-white shadow-float"
             >
               <div class="flex items-center gap-3 border-b border-outline-variant/50 bg-surface-low/50 px-4 py-4">
-                <Avatar :name="currentUser.name" :size="42" />
+                <Avatar :name="userName" :size="42" />
                 <div class="min-w-0">
-                  <p class="truncate text-[13px] font-semibold text-on-surface">{{ currentUser.name }}</p>
-                  <p class="truncate text-[10.5px] text-on-surface-variant">{{ currentUser.roleLabel }}</p>
-                  <p v-if="isPortal && currentUser.detail" class="mt-0.5 truncate text-[9.5px] font-medium text-primary">{{ currentUser.detail }}</p>
+                  <p class="truncate text-[13px] font-semibold text-on-surface">{{ userName }}</p>
+                  <p class="truncate text-[10.5px] text-on-surface-variant">{{ userRole }}</p>
+                  <p v-if="userEmail" class="mt-0.5 truncate text-[9.5px] text-outline">{{ userEmail }}</p>
                 </div>
               </div>
               <div class="p-1.5">
                 <button class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12px] text-on-surface-variant transition hover:bg-surface-low hover:text-on-surface" @click="openProfile">
                   <AppIcon name="person" :size="18" />
-                  {{ isPortal ? 'Perfil del estudiante' : 'Mi perfil' }}
+                  Mi perfil
                 </button>
                 <button class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12px] text-on-surface-variant transition hover:bg-surface-low hover:text-on-surface" @click="openPreferences">
                   <AppIcon name="settings" :size="18" />
                   Preferencias
                 </button>
-                <button class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12px] text-on-surface-variant transition hover:bg-surface-low hover:text-on-surface" @click="showToast('Centro de ayuda', 'Documentación y soporte de la maqueta.', 'info')">
+                <button class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12px] text-on-surface-variant transition hover:bg-surface-low hover:text-on-surface" @click="showToast('Centro de ayuda', 'Documentación y soporte de Schola.', 'info')">
                   <AppIcon name="help" :size="18" />
                   Centro de ayuda
                 </button>

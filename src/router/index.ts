@@ -2,12 +2,11 @@ import { createRouter, createWebHashHistory } from 'vue-router'
 import type { Role } from '@/types'
 import { useDemoStore } from '@/stores/demo'
 import { roleHome } from '@/lib/format'
-import { isAdmin, restoreSession, session } from '@/stores/session'
+import { homeFor, restoreSession, roleFor, session } from '@/stores/session'
 import AppShell from '@/layouts/AppShell.vue'
 
 const AdminDashboard = () => import('@/views/admin/AdminDashboard.vue')
 const StudentsView = () => import('@/views/admin/StudentsView.vue')
-const StudentProfileView = () => import('@/views/admin/StudentProfileView.vue')
 const CoursesView = () => import('@/views/admin/CoursesView.vue')
 const AttendanceView = () => import('@/views/shared/AttendanceView.vue')
 const GradesView = () => import('@/views/shared/GradesView.vue')
@@ -52,7 +51,6 @@ const router = createRouter({
       children: [
         { path: 'admin', name: 'admin-dashboard', component: AdminDashboard, meta: { role: 'admin', title: 'Panel general', section: 'Principal' } },
         { path: 'admin/estudiantes', name: 'students', component: StudentsView, meta: { role: 'admin', title: 'Estudiantes', section: 'Gestión académica' } },
-        { path: 'admin/estudiantes/:id', name: 'student-profile', component: StudentProfileView, meta: { role: 'admin', title: 'Perfil del estudiante', section: 'Estudiantes' } },
         { path: 'admin/cursos', name: 'courses', component: CoursesView, meta: { role: 'admin', title: 'Cursos y secciones', section: 'Gestión académica' } },
         { path: 'admin/asistencia', name: 'admin-attendance', component: AttendanceView, meta: { role: 'admin', title: 'Asistencia', section: 'Gestión académica' } },
         { path: 'admin/calificaciones', name: 'admin-grades', component: GradesView, meta: { role: 'admin', title: 'Calificaciones', section: 'Académico' } },
@@ -78,7 +76,7 @@ const router = createRouter({
         { path: 'portal/calendario', name: 'portal-calendar', component: CalendarView, meta: { role: 'portal', title: 'Calendario', section: 'Principal' } },
         { path: 'portal/mensajes', name: 'portal-messages', component: MessagesView, meta: { role: 'portal', title: 'Mensajes', section: 'Principal' } },
         { path: 'portal/finanzas', name: 'portal-finance', component: FinanceView, meta: { role: 'portal', title: 'Estado de cuenta', section: 'Cuenta' } },
-        { path: 'portal/perfil', name: 'portal-profile', component: PortalProfileView, meta: { role: 'portal', title: 'Perfil del estudiante', section: 'Cuenta' } },
+        { path: 'portal/perfil', name: 'portal-profile', component: PortalProfileView, meta: { role: 'portal', title: 'Mi perfil', section: 'Cuenta' } },
       ],
     },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView, meta: { title: 'Página no encontrada' } },
@@ -92,11 +90,17 @@ router.beforeEach(async (to) => {
   await restoreSession()
 
   if (session.identity) {
-    if (to.name === 'login' || to.path === '/') {
-      return isAdmin() ? '/admin/estudiantes' : '/mi-sesion'
+    const role = roleFor()
+    if (to.name === 'login' || to.path === '/') return homeFor()
+
+    if (role === 'admin') return to.name === 'students' ? undefined : '/admin/estudiantes'
+
+    if (role === 'student' || role === 'guardian') {
+      if (to.path === '/portal' || to.path.startsWith('/portal/')) return undefined
+      return '/portal'
     }
-    // Las demás pantallas siguen siendo una maqueta y no deben mostrarse como datos reales.
-    if (isAdmin()) return to.name === 'students' ? undefined : '/admin/estudiantes'
+
+    // Docentes y cuentas sin clasificación siguen en el resumen de sesión.
     return to.name === 'my-session' ? undefined : '/mi-sesion'
   }
 

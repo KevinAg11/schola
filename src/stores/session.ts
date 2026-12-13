@@ -35,3 +35,26 @@ export function setIdentity(identity: Identity | null): void {
 export function isAdmin(): boolean {
   return session.identity?.perfiles.includes('Administrador') ?? false
 }
+
+export type SessionRole = 'admin' | 'student' | 'guardian' | 'teacher' | 'unknown'
+
+export function roleFor(identity: Identity | null = session.identity): SessionRole {
+  if (!identity) return 'unknown'
+  if (identity.perfiles.includes('Administrador')) return 'admin'
+  if (identity.tipos.includes(5)) return 'student'
+  if (identity.tipos.includes(4) || identity.tipos.includes(6)) return 'guardian'
+  if (identity.tipos.includes(3)) return 'teacher'
+  return 'unknown'
+}
+
+export function homeFor(identity: Identity | null = session.identity): string {
+  const role = roleFor(identity)
+  if (role === 'admin') return '/admin/estudiantes'
+  if (role === 'student' || role === 'guardian') return '/portal'
+  return '/mi-sesion'
+}
+
+export function isPortalRole(identity: Identity | null = session.identity): boolean {
+  const role = roleFor(identity)
+  return role === 'student' || role === 'guardian'
+}

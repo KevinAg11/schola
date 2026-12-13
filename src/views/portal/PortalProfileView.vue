@@ -1,457 +1,414 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
-import type { Student } from '@/types'
+import { computed, onMounted, reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { ApiError, logout, updateMyData, type FamilyMember, type MyDataPatch } from '@/lib/api'
+import { documentLabel, documentShort } from '@/lib/documents'
+import { formatDateNumeric } from '@/lib/format'
+import {
+  account,
+  clearAccount,
+  displayName,
+  documentNumber,
+  documentType,
+  email,
+  linkedStudent,
+  loadAccount,
+  memberName,
+  ownEmail,
+  role,
+  roleLabel,
+} from '@/stores/account'
+import { setIdentity } from '@/stores/session'
+import { clearEnrolledStudents } from '@/stores/students'
 import { useDemoStore } from '@/stores/demo'
-import {
-  attendanceHistory,
-  currentStudent,
-  DEMO_DATE,
-  institution,
-  invoices,
-  subjectGrades,
-} from '@/mocks/data'
-import {
-  attendanceLabel,
-  attendanceTone,
-  formatCOP,
-  formatDateLong,
-  formatDateNumeric,
-  gradeTone,
-  riskLabel,
-} from '@/lib/format'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import Avatar from '@/components/ui/Avatar.vue'
-import ProgressBar from '@/components/ui/ProgressBar.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
+const router = useRouter()
 const { showToast } = useDemoStore()
 
-const profile = reactive<Student>({ ...currentStudent })
-const fullName = computed(() => `${profile.firstName} ${profile.lastName}`)
+const loading = computed(() => account.loading || (!account.data && !account.error))
+const error = computed(() => account.error)
+const person = computed(() => account.data?.persona ?? null)
+const details = computed(() => account.data?.datos_basicos ?? null)
 
-const average = computed(
-  () => subjectGrades.reduce((sum, subject) => sum + subject.average, 0) / subjectGrades.length,
-)
-const bestSubjects = computed(() => [...subjectGrades].sort((a, b) => b.average - a.average).slice(0, 4))
-const attendanceRate = computed(() => {
-  const present = attendanceHistory.filter((record) => record.status === 'present').length
-  const late = attendanceHistory.filter((record) => record.status === 'late').length
-  const excused = attendanceHistory.filter((record) => record.status === 'excused').length
-  return Math.round(((present + late + excused) / attendanceHistory.length) * 100)
-})
-const lastRecords = computed(() => [...attendanceHistory].slice(-5).reverse())
-
-const billing = computed(() => {
-  const own = invoices.filter((invoice) => invoice.student.includes('Camila'))
-  const pending = own.filter((invoice) => invoice.status !== 'Pagada')
-  const paid = own.filter((invoice) => invoice.status === 'Pagada')
-  return {
-    pendingTotal: pending.reduce((sum, invoice) => sum + invoice.amount, 0),
-    paidTotal: paid.reduce((sum, invoice) => sum + invoice.amount, 0),
-  }
+const fullDocument = computed(() => {
+  if (!documentNumber.value) return 'Documento no registrado'
+  return `${documentLabel(documentType.value)} · ${documentNumber.value}`
 })
 
-const personalRows = computed(() => [
-  { icon: 'badge', label: 'Documento de identidad', value: profile.document },
-  { icon: 'cake', label: 'Fecha de nacimiento', value: formatDateNumeric(profile.birthDate) },
-  { icon: 'home', label: 'Dirección', value: profile.address },
-  { icon: 'mail', label: 'Correo institucional', value: profile.email },
-  { icon: 'call', label: 'Teléfono', value: profile.phone },
-  { icon: 'local_hospital', label: 'EPS', value: profile.eps },
+const hasDirectEmail = computed(() => Boolean(ownEmail.value))
+const studentEmailNotice = computed(() => role.value === 'student' && !hasDirectEmail.value)
+
+const personRows = computed(() => [
+  { icon: 'badge', label: 'Documento de identidad', value: fullDocument.value },
+  { icon: 'cake', label: 'Fecha de nacimiento', value: formatDate(person.value?.per_fechanacimiento) || 'No registrada' },
+  { icon: 'home', label: 'Dirección', value: details.value?.dba_direccion || 'No registrada' },
+  { icon: 'call', label: 'Teléfono', value: details.value?.dba_telefono || 'No registrado' },
+  {
+    icon: 'smartphone',
+    label: 'Celular',
+    value: details.value?.dba_celular != null ? String(details.value.dba_celular) : 'No registrado',
+  },
+  { icon: 'mail', label: 'Correo', value: email.value || 'No registrado' },
+  { icon: 'work', label: 'Ocupación', value: details.value?.dba_ocupacion || 'No registrada' },
+  { icon: 'layers', label: 'Estrato', value: details.value?.dba_estrato || 'No registrado' },
 ])
 
-const guardianRows = [
-  { icon: 'person', label: 'Acudiente principal', value: currentStudent.guardian },
-  { icon: 'call', label: 'Teléfono de contacto', value: currentStudent.guardianPhone },
-  { icon: 'mail', label: 'Correo del acudiente', value: 'paula.rojas@correo.com' },
-  { icon: 'work', label: 'Ocupación', value: 'Ingeniera de sistemas' },
-]
+const familyTitle = computed(() => (role.value === 'guardian' ? 'Mis estudiantes' : 'Mi acudiente'))
+const familySubtitle = computed(() =>
+  role.value === 'guardian'
+    ? 'Estudiantes vinculados a tu cuenta.'
+    : 'Persona que recibe el código de acceso y responde por ti.',
+)
 
-const documents = [
-  { name: 'Registro civil de nacimiento', meta: 'PDF · 1.2 MB', icon: 'description', tone: 'bg-primary-soft text-primary', date: '2020-01-27' },
-  { name: 'Certificado de EPS', meta: 'PDF · 680 KB', icon: 'health_and_safety', tone: 'bg-success-soft text-success', date: '2026-01-15' },
-  { name: 'Boletín Periodo 1 · 2026', meta: 'PDF · 940 KB', icon: 'summarize', tone: 'bg-warning-soft text-warning', date: '2026-03-20' },
-  { name: 'Autorización de salida', meta: 'PDF · 320 KB', icon: 'verified_user', tone: 'bg-secondary-soft text-secondary', date: '2026-02-03' },
-]
-
-const health = [
-  { icon: 'bloodtype', label: 'Tipo de sangre', value: 'O+' },
-  { icon: 'local_hospital', label: 'EPS', value: profile.eps },
-  { icon: 'warning', label: 'Alergias', value: 'Ninguna registrada' },
-  { icon: 'medication', label: 'Medicamentos', value: 'No aplica' },
-]
-
-/* ---------------- Edición simulada ---------------- */
-const editOpen = ref(false)
-const saving = ref(false)
-const form = reactive({
-  phone: profile.phone,
-  email: profile.email,
-  address: profile.address,
-  eps: profile.eps,
-  guardian: profile.guardian,
-  guardianPhone: profile.guardianPhone,
-  observations: profile.observations,
+const studentName = computed(() => (linkedStudent.value ? memberName(linkedStudent.value) : ''))
+const heroSubtitle = computed(() => {
+  if (role.value === 'guardian') return studentName.value ? `Acudiente de ${studentName.value}` : 'Acudiente'
+  return 'Estudiante'
 })
 
+const editOpen = ref(false)
+const saving = ref(false)
+const formError = ref('')
+
+const form = reactive({
+  direccion: '',
+  telefono: '',
+  celular: '',
+  ocupacion: '',
+})
+
+function formatDate(value?: string | null): string {
+  if (!value) return ''
+  const date = value.slice(0, 10)
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) ? formatDateNumeric(date) : value
+}
+
+function familyDocument(member: FamilyMember): string {
+  if (!member.documento) return 'Documento no registrado'
+  return `${documentShort(member.tipo_documento)} ${member.documento}`
+}
+
+function familyBadge(member: FamilyMember): string {
+  if (member.relacion === 'estudiante') return 'Estudiante'
+  if (member.parentesco === 1) return member.principal ? 'Padre · principal' : 'Padre'
+  if (member.parentesco === 2) return member.principal ? 'Madre · principal' : 'Madre'
+  if (member.principal) return 'Acudiente principal'
+  return 'Acudiente'
+}
+
 function openEdit() {
-  form.phone = profile.phone
-  form.email = profile.email
-  form.address = profile.address
-  form.eps = profile.eps
-  form.guardian = profile.guardian
-  form.guardianPhone = profile.guardianPhone
-  form.observations = profile.observations
+  form.direccion = details.value?.dba_direccion ?? ''
+  form.telefono = details.value?.dba_telefono ?? ''
+  form.celular = details.value?.dba_celular != null ? String(details.value.dba_celular) : ''
+  form.ocupacion = details.value?.dba_ocupacion ?? ''
+  formError.value = ''
   editOpen.value = true
 }
 
-function saveProfile() {
-  if (!form.guardianPhone.trim() || !form.address.trim()) {
-    showToast('Datos incompletos', 'El teléfono del acudiente y la dirección son obligatorios.', 'warning')
+async function saveContact() {
+  formError.value = ''
+  const celular = form.celular.replace(/\D/g, '')
+  const patch: MyDataPatch = {
+    direccion: form.direccion.trim() || null,
+    telefono: form.telefono.trim() || null,
+    celular: celular ? Number(celular) : null,
+    ocupacion: form.ocupacion.trim() || null,
+  }
+
+  if (patch.celular != null && !Number.isSafeInteger(patch.celular)) {
+    formError.value = 'El celular debe ser un número válido.'
     return
   }
+
   saving.value = true
-  window.setTimeout(() => {
-    Object.assign(profile, {
-      phone: form.phone,
-      email: form.email,
-      address: form.address,
-      eps: form.eps,
-      guardian: form.guardian,
-      guardianPhone: form.guardianPhone,
-      observations: form.observations,
-    })
-    saving.value = false
+  try {
+    await updateMyData(patch)
+    await loadAccount(true)
     editOpen.value = false
-    showToast('Datos actualizados', 'La información del estudiante se guardó en la maqueta.', 'success')
-  }, 500)
+    showToast('Datos actualizados', 'Tu información de contacto se guardó correctamente.', 'success')
+  } catch (cause) {
+    formError.value =
+      cause instanceof ApiError ? cause.message : 'No se pudieron guardar los cambios.'
+  } finally {
+    saving.value = false
+  }
 }
 
-function downloadFicha() {
-  showToast('Ficha descargada', 'La ficha del estudiante se descargaría en PDF en la versión final.', 'info')
+function retry() {
+  void loadAccount(true)
 }
 
-function downloadDocument(name: string) {
-  showToast('Descarga simulada', `${name} se descargaría en la versión final.`, 'info')
+async function leave() {
+  try {
+    await logout()
+  } catch {
+    // La sesión pudo haber expirado; igualmente se limpia el estado local.
+  }
+  setIdentity(null)
+  clearAccount()
+  clearEnrolledStudents()
+  router.push('/login')
 }
+
+onMounted(() => {
+  void loadAccount()
+})
 </script>
 
 <template>
   <div class="page-container animate-fade-in">
     <PageHeader
-      title="Perfil de la estudiante"
-      subtitle="Información personal, académica y de contacto de Camila Andrea Álvarez Rojas."
-      :eyebrow="`${institution.period} · ${institution.year}`"
+      :title="role === 'guardian' ? 'Mi perfil de acudiente' : 'Mi perfil'"
+      :subtitle="`Información personal registrada para ${displayName}.`"
+      :eyebrow="roleLabel"
       back-to="/portal"
       back-label="Volver al inicio"
     >
       <template #actions>
-        <BaseButton variant="outline" icon="download" @click="downloadFicha">Descargar ficha</BaseButton>
-        <BaseButton icon="edit" @click="openEdit">Actualizar datos</BaseButton>
+        <BaseButton variant="outline" icon="edit" @click="openEdit">Actualizar contacto</BaseButton>
+        <BaseButton variant="ghost" icon="logout" @click="leave">Cerrar sesión</BaseButton>
       </template>
     </PageHeader>
 
-    <BaseCard class="gradient-primary relative overflow-hidden text-white" padding="lg">
-      <div class="hero-pattern absolute inset-0 opacity-50" />
-      <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-        <div class="flex items-center gap-4">
-          <Avatar :name="fullName" :size="72" ring />
-          <div>
-            <p class="text-[10px] uppercase tracking-[0.12em] text-white/60">Estudiante · {{ profile.id }}</p>
-            <p class="mt-1 text-[22px] font-semibold leading-tight">{{ fullName }}</p>
-            <p class="mt-1 text-[11.5px] text-white/70">{{ profile.grade }}{{ profile.section }} · Jornada mañana · {{ institution.name }}</p>
-            <div class="mt-2 flex flex-wrap items-center gap-2">
-              <span class="rounded-full bg-[#6ffbbe]/20 px-2.5 py-1 text-[9.5px] font-semibold text-[#6ffbbe]">{{ profile.status }}</span>
-              <span class="rounded-full bg-white/15 px-2.5 py-1 text-[9.5px] font-medium text-white/85">Riesgo {{ riskLabel(profile.risk).toLowerCase() }}</span>
-              <span class="rounded-full bg-white/15 px-2.5 py-1 text-[9.5px] font-medium text-white/85">Matrícula {{ formatDateNumeric(profile.joinDate) }}</span>
-            </div>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:gap-2">
-          <div class="rounded-2xl bg-white/10 px-4 py-3 text-center backdrop-blur">
-            <p class="text-[9px] uppercase tracking-[0.08em] text-white/55">Promedio</p>
-            <p class="mt-1 text-[24px] font-bold leading-none">{{ average.toFixed(1) }}</p>
-            <p class="text-[8.5px] text-white/55">de 5.0</p>
-          </div>
-          <div class="rounded-2xl bg-white/10 px-4 py-3 text-center backdrop-blur">
-            <p class="text-[9px] uppercase tracking-[0.08em] text-white/55">Asistencia</p>
-            <p class="mt-1 text-[24px] font-bold leading-none">{{ attendanceRate }}%</p>
-            <p class="text-[8.5px] text-white/55">del periodo</p>
-          </div>
-          <div class="rounded-2xl bg-white/10 px-4 py-3 text-center backdrop-blur">
-            <p class="text-[9px] uppercase tracking-[0.08em] text-white/55">Puesto</p>
-            <p class="mt-1 text-[24px] font-bold leading-none">4°</p>
-            <p class="text-[8.5px] text-white/55">de 32</p>
-          </div>
-          <div class="rounded-2xl bg-white/10 px-4 py-3 text-center backdrop-blur">
-            <p class="text-[9px] uppercase tracking-[0.08em] text-white/55">Asignaturas</p>
-            <p class="mt-1 text-[24px] font-bold leading-none">8</p>
-            <p class="text-[8.5px] text-white/55">aprobadas</p>
-          </div>
-        </div>
-      </div>
-    </BaseCard>
-
-    <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-12">
-      <div class="space-y-5 xl:col-span-8">
-        <BaseCard padding="lg">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-[15px] font-semibold text-on-surface">Datos personales</p>
-              <p class="mt-1 text-xs text-on-surface-variant">Información registrada en la matrícula {{ institution.year }}.</p>
-            </div>
-            <BaseBadge tone="success" dot>Verificado</BaseBadge>
-          </div>
-          <div class="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
-            <div v-for="row in personalRows" :key="row.label" class="flex items-start gap-2.5 border-b border-outline-variant/30 py-2.5 last:border-0">
-              <AppIcon :name="row.icon" :size="17" class="mt-0.5 shrink-0 text-outline" />
-              <div class="min-w-0">
-                <p class="text-[9.5px] uppercase tracking-[0.04em] text-outline">{{ row.label }}</p>
-                <p class="mt-0.5 truncate text-[11.5px] font-medium text-on-surface">{{ row.value }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="mt-4 flex items-start gap-2 rounded-xl bg-surface-low/70 p-3">
-            <AppIcon name="sticky_note_2" :size="16" class="mt-0.5 text-primary" />
-            <div>
-              <p class="text-[10px] font-semibold text-on-surface">Observaciones de coordinación</p>
-              <p class="mt-0.5 text-[10.5px] leading-4 text-on-surface-variant">{{ profile.observations }}</p>
-            </div>
-          </div>
-        </BaseCard>
-
-        <BaseCard padding="lg">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-[15px] font-semibold text-on-surface">Rendimiento académico</p>
-              <p class="mt-1 text-xs text-on-surface-variant">Promedio por asignatura en el Periodo 1.</p>
-            </div>
-            <BaseButton variant="ghost" size="sm" to="/portal/calificaciones" trailing-icon="arrow_forward">Ver notas</BaseButton>
-          </div>
-          <div class="mt-4 space-y-3">
-            <div v-for="subject in bestSubjects" :key="subject.id" class="flex items-center gap-3">
-              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl" :style="{ background: subject.softColor, color: subject.color }">
-                <AppIcon :name="subject.icon" :size="17" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <p class="truncate text-[11.5px] font-semibold text-on-surface">{{ subject.subject }}</p>
-                  <span class="text-[11.5px] font-bold" :class="gradeTone(subject.average) === 'success' ? 'text-success' : 'text-primary'">{{ subject.average.toFixed(1) }}</span>
-                </div>
-                <div class="mt-1.5 flex items-center gap-2">
-                  <ProgressBar :value="(subject.average / 5) * 100" :tone="subject.average >= 4.5 ? 'success' : 'primary'" height="h-1.5" />
-                  <span class="w-9 text-right text-[8.5px] text-outline">{{ subject.teacher.split(' ')[0] }}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4">
-            <div class="rounded-xl bg-surface-low p-3 text-center">
-              <p class="text-[9px] text-on-surface-variant">Mejor área</p>
-              <p class="mt-1 text-[11.5px] font-semibold text-on-surface">{{ bestSubjects[0]?.subject }}</p>
-            </div>
-            <div class="rounded-xl bg-success-soft p-3 text-center">
-              <p class="text-[9px] text-on-surface-variant">Aprobadas</p>
-              <p class="mt-1 text-[13px] font-bold text-success">8 / 8</p>
-            </div>
-            <div class="rounded-xl bg-primary-soft p-3 text-center">
-              <p class="text-[9px] text-on-surface-variant">Asistencia</p>
-              <p class="mt-1 text-[13px] font-bold text-primary">{{ attendanceRate }}%</p>
-            </div>
-            <div class="rounded-xl bg-warning-soft p-3 text-center">
-              <p class="text-[9px] text-on-surface-variant">Nivel</p>
-              <p class="mt-1 text-[13px] font-bold text-warning">Superior</p>
-            </div>
-          </div>
-        </BaseCard>
-
-        <BaseCard padding="none">
-          <div class="flex items-start justify-between gap-3 p-5 sm:px-6">
-            <div>
-              <p class="text-[15px] font-semibold text-on-surface">Asistencia reciente</p>
-              <p class="mt-1 text-xs text-on-surface-variant">Últimos cinco registros del periodo.</p>
-            </div>
-            <BaseButton variant="ghost" size="sm" to="/portal/asistencia" trailing-icon="arrow_forward">Ver todo</BaseButton>
-          </div>
-          <div class="divide-y divide-outline-variant/40 border-t border-outline-variant/40">
-            <div v-for="record in lastRecords" :key="record.date" class="flex items-center gap-3 px-5 py-3 sm:px-6">
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface-low text-on-surface-variant">
-                <AppIcon name="event" :size="16" />
-              </span>
-              <div class="min-w-0 flex-1">
-                <p class="text-[11px] font-semibold text-on-surface">{{ formatDateNumeric(record.date) }}</p>
-                <p class="truncate text-[9px] text-on-surface-variant">{{ record.note || 'Sin novedades' }}</p>
-              </div>
-              <BaseBadge :tone="attendanceTone(record.status) as 'success' | 'warning' | 'error' | 'info'" dot>{{ attendanceLabel(record.status) }}</BaseBadge>
-            </div>
-          </div>
-        </BaseCard>
-      </div>
-
-      <div class="space-y-5 xl:col-span-4">
-        <BaseCard padding="lg">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-[15px] font-semibold text-on-surface">Acudiente</p>
-              <p class="mt-1 text-xs text-on-surface-variant">Contacto principal</p>
-            </div>
-            <BaseBadge tone="secondary">Madre</BaseBadge>
-          </div>
-          <div class="mt-4 flex items-center gap-3 rounded-2xl bg-surface-low/70 p-3">
-            <Avatar name="Paula Andrea Rojas" :size="42" />
-            <div class="min-w-0">
-              <p class="truncate text-[12px] font-semibold text-on-surface">Paula Andrea Rojas</p>
-              <p class="text-[9.5px] text-on-surface-variant">Acudiente de Camila</p>
-            </div>
-          </div>
-          <div class="mt-3 space-y-1">
-            <div v-for="row in guardianRows.slice(1)" :key="row.label" class="flex items-start gap-2.5 border-b border-outline-variant/30 py-2 last:border-0">
-              <AppIcon :name="row.icon" :size="15" class="mt-0.5 shrink-0 text-outline" />
-              <div class="min-w-0">
-                <p class="text-[9px] uppercase tracking-[0.04em] text-outline">{{ row.label }}</p>
-                <p class="truncate text-[10.5px] font-medium text-on-surface">{{ row.value }}</p>
-              </div>
-            </div>
-          </div>
-          <div class="mt-3 flex items-center gap-2">
-            <BaseButton variant="outline" size="sm" icon="call" block @click="showToast('Llamada simulada', 'En la versión final se iniciaría una llamada al acudiente.', 'info')">Llamar</BaseButton>
-            <BaseButton variant="soft" size="sm" icon="mail" block to="/portal/mensajes">Escribir</BaseButton>
-          </div>
-        </BaseCard>
-
-        <BaseCard padding="lg">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-[15px] font-semibold text-on-surface">Salud y bienestar</p>
-              <p class="mt-1 text-xs text-on-surface-variant">Datos de emergencia</p>
-            </div>
-            <AppIcon name="health_and_safety" :size="18" class="text-success" />
-          </div>
-          <div class="mt-3 space-y-1">
-            <div v-for="row in health" :key="row.label" class="flex items-center justify-between gap-2 border-b border-outline-variant/30 py-2 last:border-0">
-              <span class="flex items-center gap-2 text-[10px] text-on-surface-variant">
-                <AppIcon :name="row.icon" :size="15" class="text-outline" />
-                {{ row.label }}
-              </span>
-              <span class="text-[10.5px] font-semibold text-on-surface">{{ row.value }}</span>
-            </div>
-          </div>
-          <div class="mt-3 flex items-start gap-2 rounded-xl bg-success-soft/50 p-3">
-            <AppIcon name="verified_user" :size="15" class="mt-0.5 text-success" />
-            <p class="text-[9.5px] leading-4 text-on-surface-variant">Autorización de atención médica vigente para el año escolar.</p>
-          </div>
-        </BaseCard>
-
-        <BaseCard padding="lg">
-          <div class="flex items-start justify-between gap-3">
-            <div>
-              <p class="text-[15px] font-semibold text-on-surface">Estado de cuenta</p>
-              <p class="mt-1 text-xs text-on-surface-variant">Resumen de pagos</p>
-            </div>
-            <BaseButton variant="ghost" size="sm" icon="arrow_forward" square aria-label="Ver finanzas" to="/portal/finanzas" />
-          </div>
-          <div class="mt-4 flex items-end justify-between">
-            <div>
-              <p class="text-[9px] uppercase tracking-[0.06em] text-outline">Saldo pendiente</p>
-              <p class="mt-1 text-[24px] font-bold leading-none tracking-[-0.02em] text-on-surface">{{ formatCOP(billing.pendingTotal) }}</p>
-            </div>
-            <BaseBadge :tone="billing.pendingTotal > 0 ? 'warning' : 'success'" dot>{{ billing.pendingTotal > 0 ? 'Por pagar' : 'Al día' }}</BaseBadge>
-          </div>
-          <div class="mt-3 rounded-xl bg-surface-low/70 px-3 py-2">
-            <div class="flex items-center justify-between text-[10px]">
-              <span class="text-on-surface-variant">Pagado en el periodo</span>
-              <span class="font-semibold text-on-surface">{{ formatCOP(billing.paidTotal) }}</span>
-            </div>
-          </div>
-          <BaseButton variant="outline" size="sm" block class="mt-3" icon="receipt_long" to="/portal/finanzas">Ver estado de cuenta</BaseButton>
-        </BaseCard>
-
-        <BaseCard padding="none">
-          <div class="flex items-start justify-between gap-3 p-5 pb-3 sm:px-6">
-            <div>
-              <p class="text-[15px] font-semibold text-on-surface">Documentos</p>
-              <p class="mt-1 text-xs text-on-surface-variant">Archivos de la estudiante</p>
-            </div>
-            <BaseBadge tone="neutral">{{ documents.length }}</BaseBadge>
-          </div>
-          <div class="space-y-1 px-3 pb-3">
-            <button
-              v-for="document in documents"
-              :key="document.name"
-              type="button"
-              class="flex w-full items-center gap-2.5 rounded-xl p-2 text-left transition hover:bg-surface-low/70"
-              @click="downloadDocument(document.name)"
-            >
-              <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg" :class="document.tone">
-                <AppIcon :name="document.icon" :size="16" />
-              </span>
-              <span class="min-w-0 flex-1">
-                <span class="block truncate text-[10.5px] font-semibold text-on-surface">{{ document.name }}</span>
-                <span class="block text-[8.5px] text-on-surface-variant">{{ document.meta }}</span>
-              </span>
-              <AppIcon name="download" :size="16" class="shrink-0 text-outline" />
-            </button>
-          </div>
-        </BaseCard>
-      </div>
+    <div v-if="loading" class="flex items-center justify-center gap-2 py-24 text-sm text-on-surface-variant">
+      <AppIcon name="progress_activity" :size="20" class="animate-spin text-primary" />
+      Cargando tu perfil...
     </div>
 
-    <BaseModal v-model="editOpen" title="Actualizar datos de la estudiante" description="Los cambios se reflejan solo en esta maqueta visual." size="lg">
-      <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+    <div
+      v-else-if="error"
+      class="mx-auto max-w-lg rounded-2xl border border-error/20 bg-error-soft/40 p-6 text-center"
+    >
+      <AppIcon name="error" :size="30" class="mx-auto text-error" />
+      <p class="mt-2 text-sm font-semibold text-on-surface">No se pudo cargar el perfil</p>
+      <p class="mt-1 text-xs leading-5 text-on-surface-variant">{{ error }}</p>
+      <BaseButton class="mt-4" icon="refresh" @click="retry">Reintentar</BaseButton>
+    </div>
+
+    <template v-else>
+      <BaseCard class="gradient-primary relative overflow-hidden text-white" padding="lg">
+        <div class="hero-pattern absolute inset-0 opacity-50" />
+        <div class="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+          <div class="flex items-center gap-4">
+            <Avatar :name="displayName" :size="72" ring />
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-[0.12em] text-white/60">
+                {{ roleLabel }} · {{ documentShort(documentType) }}
+              </p>
+              <p class="mt-1 text-[22px] font-semibold leading-tight">{{ displayName }}</p>
+              <p class="mt-1 text-[11.5px] text-white/70">{{ fullDocument }}</p>
+              <p class="mt-1 text-[11px] text-white/60">{{ heroSubtitle }}</p>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <span class="rounded-full bg-[#6ffbbe]/20 px-2.5 py-1 text-[9.5px] font-semibold text-[#6ffbbe]">
+                  Sesión verificada
+                </span>
+                <span
+                  v-if="role === 'student'"
+                  class="rounded-full bg-white/15 px-2.5 py-1 text-[9.5px] font-medium text-white/85"
+                >
+                  Código al correo del acudiente
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-white/10 px-4 py-3">
+              <p class="text-[9px] uppercase tracking-[0.08em] text-white/55">Cuenta</p>
+              <p class="mt-1 text-[13px] font-semibold">{{ roleLabel }}</p>
+            </div>
+            <div class="rounded-2xl bg-white/10 px-4 py-3">
+              <p class="text-[9px] uppercase tracking-[0.08em] text-white/55">Vínculos</p>
+              <p class="mt-1 text-[13px] font-semibold">{{ account.family.length }}</p>
+            </div>
+          </div>
+        </div>
+      </BaseCard>
+
+      <div class="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-12">
+        <div class="space-y-5 xl:col-span-8">
+          <BaseCard padding="lg">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-[15px] font-semibold text-on-surface">Datos personales</p>
+                <p class="mt-1 text-xs text-on-surface-variant">
+                  Información registrada en tu cuenta de Schola.
+                </p>
+              </div>
+              <BaseBadge tone="success" dot>Verificado</BaseBadge>
+            </div>
+            <div class="mt-4 grid grid-cols-1 gap-x-6 gap-y-1 sm:grid-cols-2">
+              <div
+                v-for="row in personRows"
+                :key="row.label"
+                class="flex items-start gap-2.5 border-b border-outline-variant/30 py-2.5 last:border-0"
+              >
+                <AppIcon :name="row.icon" :size="17" class="mt-0.5 shrink-0 text-outline" />
+                <div class="min-w-0">
+                  <p class="text-[9.5px] uppercase tracking-[0.04em] text-outline">{{ row.label }}</p>
+                  <p class="mt-0.5 truncate text-[11.5px] font-medium text-on-surface">{{ row.value }}</p>
+                </div>
+              </div>
+            </div>
+          </BaseCard>
+
+          <BaseCard v-if="studentEmailNotice" padding="lg">
+            <div class="flex items-start gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-info-soft text-info">
+                <AppIcon name="mark_email_read" :size="18" />
+              </span>
+              <div>
+                <p class="text-[12px] font-semibold text-on-surface">¿Dónde llega tu código?</p>
+                <p class="mt-1 text-[11px] leading-5 text-on-surface-variant">
+                  Como estudiante no registras correo propio: el código de acceso se envía al correo del
+                  acudiente principal
+                  <span v-if="email" class="font-semibold text-on-surface">({{ email }})</span>.
+                </p>
+              </div>
+            </div>
+          </BaseCard>
+
+          <BaseCard padding="none">
+            <div class="flex items-start justify-between gap-3 p-5 sm:px-6">
+              <div>
+                <p class="text-[15px] font-semibold text-on-surface">{{ familyTitle }}</p>
+                <p class="mt-1 text-xs text-on-surface-variant">{{ familySubtitle }}</p>
+              </div>
+              <BaseBadge tone="neutral">{{ account.family.length }}</BaseBadge>
+            </div>
+            <div
+              v-if="account.family.length"
+              class="divide-y divide-outline-variant/40 border-t border-outline-variant/40"
+            >
+              <div
+                v-for="member in account.family"
+                :key="`${member.relacion}-${member.persona_id}`"
+                class="flex items-center gap-3 px-5 py-3 sm:px-6"
+              >
+                <Avatar :name="memberName(member)" :size="40" />
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-[12px] font-semibold text-on-surface">{{ memberName(member) }}</p>
+                  <p class="mt-0.5 truncate text-[10px] text-on-surface-variant">
+                    {{ familyDocument(member) }}
+                    <span v-if="member.correo"> · {{ member.correo }}</span>
+                  </p>
+                </div>
+                <BaseBadge :tone="member.principal ? 'primary' : 'secondary'">
+                  {{ familyBadge(member) }}
+                </BaseBadge>
+              </div>
+            </div>
+            <div
+              v-else
+              class="border-t border-outline-variant/40 px-5 py-6 text-center text-[11px] text-on-surface-variant sm:px-6"
+            >
+              No hay vínculos familiares registrados para esta cuenta.
+            </div>
+          </BaseCard>
+        </div>
+
+        <div class="space-y-5 xl:col-span-4">
+          <BaseCard padding="lg">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <p class="text-[15px] font-semibold text-on-surface">Acceso a la plataforma</p>
+                <p class="mt-1 text-xs text-on-surface-variant">Sin contraseña: código de un solo uso.</p>
+              </div>
+              <AppIcon name="lock" :size="18" class="text-primary" />
+            </div>
+            <div class="mt-4 space-y-1">
+              <div class="flex items-center justify-between gap-3 border-b border-outline-variant/30 py-2">
+                <span class="text-[10px] text-on-surface-variant">Documento</span>
+                <span class="text-[10.5px] font-semibold text-on-surface">{{ documentShort(documentType) }} {{ documentNumber || '—' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 border-b border-outline-variant/30 py-2">
+                <span class="text-[10px] text-on-surface-variant">Correo de acceso</span>
+                <span class="max-w-[60%] truncate text-right text-[10.5px] font-semibold text-on-surface">{{ email || 'No registrado' }}</span>
+              </div>
+              <div class="flex items-center justify-between gap-3 py-2">
+                <span class="text-[10px] text-on-surface-variant">Rol</span>
+                <span class="text-[10.5px] font-semibold text-on-surface">{{ roleLabel }}</span>
+              </div>
+            </div>
+            <div class="mt-3 flex items-start gap-2 rounded-xl bg-surface-low/70 p-3">
+              <AppIcon name="shield" :size="15" class="mt-0.5 text-primary" />
+              <p class="text-[10px] leading-4 text-on-surface-variant">
+                Solo tú puedes consultar estos datos. El código de acceso caduca a los 10 minutos y se
+                consume al ingresar.
+              </p>
+            </div>
+          </BaseCard>
+
+          <BaseCard padding="lg">
+            <div class="flex items-start gap-3">
+              <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary-soft text-primary">
+                <AppIcon name="family_restroom" :size="18" />
+              </span>
+              <div>
+                <p class="text-[12px] font-semibold text-on-surface">Datos vinculados</p>
+                <p class="mt-1 text-[11px] leading-5 text-on-surface-variant">
+                  {{ role === 'guardian'
+                    ? 'Tu cuenta muestra los estudiantes que tienes vinculados.'
+                    : 'Tu cuenta muestra el acudiente principal que responde por ti.' }}
+                </p>
+              </div>
+            </div>
+          </BaseCard>
+        </div>
+      </div>
+    </template>
+
+    <BaseModal
+      v-model="editOpen"
+      title="Actualizar datos de contacto"
+      description="Solo se modifican los campos de contacto de tu propia cuenta."
+      size="md"
+    >
+      <div class="space-y-4">
         <div>
-          <label class="label">Nombre</label>
-          <input :value="profile.firstName" class="input bg-surface-low/50" disabled />
+          <label class="label" for="profile-address">Dirección</label>
+          <input id="profile-address" v-model="form.direccion" class="input" maxlength="200" />
+        </div>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label class="label" for="profile-phone">Teléfono</label>
+            <input id="profile-phone" v-model="form.telefono" class="input" maxlength="80" />
+          </div>
+          <div>
+            <label class="label" for="profile-mobile">Celular</label>
+            <input
+              id="profile-mobile"
+              v-model="form.celular"
+              class="input"
+              inputmode="numeric"
+              maxlength="15"
+            />
+          </div>
         </div>
         <div>
-          <label class="label">Apellidos</label>
-          <input :value="profile.lastName" class="input bg-surface-low/50" disabled />
+          <label class="label" for="profile-occupation">Ocupación</label>
+          <input id="profile-occupation" v-model="form.ocupacion" class="input" maxlength="150" />
         </div>
-        <div>
-          <label class="label">Teléfono de la estudiante</label>
-          <input v-model="form.phone" class="input" placeholder="+57 300 000 0000" />
-        </div>
-        <div>
-          <label class="label">Correo institucional</label>
-          <input v-model="form.email" type="email" class="input" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="label">Dirección de residencia</label>
-          <input v-model="form.address" class="input" />
-        </div>
-        <div>
-          <label class="label">EPS</label>
-          <select v-model="form.eps" class="select">
-            <option>Sanitas</option>
-            <option>Compensar</option>
-            <option>Sura</option>
-            <option>Nueva EPS</option>
-          </select>
-        </div>
-        <div>
-          <label class="label">Acudiente principal</label>
-          <input v-model="form.guardian" class="input" />
-        </div>
-        <div>
-          <label class="label">Teléfono del acudiente</label>
-          <input v-model="form.guardianPhone" class="input" />
-        </div>
-        <div class="sm:col-span-2">
-          <label class="label">Observaciones</label>
-          <textarea v-model="form.observations" class="textarea" rows="2" />
-        </div>
-        <div class="sm:col-span-2 flex items-start gap-2 rounded-xl bg-info-soft/60 p-3">
+        <p v-if="formError" role="alert" class="rounded-xl bg-error-soft p-3 text-xs text-error">
+          {{ formError }}
+        </p>
+        <div class="flex items-start gap-2 rounded-xl bg-info-soft/60 p-3">
           <AppIcon name="info" :size="16" class="mt-0.5 text-info" />
-          <p class="text-[10.5px] leading-4 text-on-surface-variant">Los cambios se guardan de forma simulada en esta sesión. No se envían datos a ningún servidor.</p>
+          <p class="text-[10.5px] leading-4 text-on-surface-variant">
+            El correo, el nombre y el documento no se pueden cambiar desde aquí.
+          </p>
         </div>
       </div>
       <template #footer>
         <BaseButton variant="ghost" @click="editOpen = false">Cancelar</BaseButton>
-        <BaseButton icon="save" :loading="saving" @click="saveProfile">Guardar cambios</BaseButton>
+        <BaseButton icon="save" :loading="saving" @click="saveContact">Guardar cambios</BaseButton>
       </template>
     </BaseModal>
   </div>

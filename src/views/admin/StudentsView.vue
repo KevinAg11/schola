@@ -1,9 +1,15 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import type { Student } from '@/types'
+import { ApiError, registerEnrollment } from '@/lib/api'
+import { documentLabel, documentShort, documentTypes } from '@/lib/documents'
 import { useDemoStore } from '@/stores/demo'
-import { gradeTone } from '@/lib/format'
+import {
+  addEnrolledStudent,
+  enrolledStudents,
+  fullName,
+  type EnrolledStudent,
+} from '@/stores/students'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -11,363 +17,328 @@ import StatCard from '@/components/ui/StatCard.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
-import ProgressBar from '@/components/ui/ProgressBar.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
-import { ApiError, classifyStudent, registerPerson } from '@/lib/api'
-import { session } from '@/stores/session'
 
 const route = useRoute()
 const router = useRouter()
-const { state, addStudent, showToast } = useDemoStore()
+const { showToast } = useDemoStore()
 
 const search = ref('')
-const gradeFilter = ref('Todos')
-const statusFilter = ref('Todos')
 const page = ref(1)
 const pageSize = 8
-const selected = ref<string[]>([])
+
 const modalOpen = ref(false)
 const registering = ref(false)
 const registrationError = ref('')
-const pendingPersonId = ref('')
-const registeredIds = ref<string[]>([])
-const realForm = reactive({
-  nombre: '',
-  primer_apellido: '',
-  identificacion: '',
-  tipo_identificacion: null as number | null,
-  correo: '',
+
+const detailOpen = ref(false)
+const selectedStudent = ref<EnrolledStudent | null>(null)
+
+const form = reactive({
+  studentName: '',
+  studentLastName: '',
+  studentSecondLastName: '',
+  studentDocumentType: null as number | null,
+  studentDocument: '',
+  guardianRelation: 1 as 1 | 2,
+  guardianName: '',
+  guardianLastName: '',
+  guardianSecondLastName: '',
+  guardianDocumentType: null as number | null,
+  guardianDocument: '',
+  guardianEmail: '',
 })
 
-async function registerRealStudent() {
-  if (!realForm.nombre.trim() || !realForm.primer_apellido.trim() || !realForm.identificacion.trim() ||
-    !Number.isInteger(realForm.tipo_identificacion) || (realForm.tipo_identificacion ?? 0) < 1) {
-    registrationError.value = 'Completa nombre, apellido, documento y un código válido de tipo de documento.'
-    return
-  }
-  registering.value = true
-  registrationError.value = ''
-  try {
-    if (!pendingPersonId.value) {
-      const { per_codigo } = await registerPerson({
-        nombre: realForm.nombre.trim(),
-        primer_apellido: realForm.primer_apellido.trim(),
-        identificacion: realForm.identificacion.trim(),
-        tipo_identificacion: realForm.tipo_identificacion!,
-        ...(realForm.correo.trim() ? { correo: realForm.correo.trim() } : {}),
-      })
-      pendingPersonId.value = per_codigo
-    }
-    await classifyStudent(pendingPersonId.value)
-    registeredIds.value.unshift(pendingPersonId.value)
-    showToast('Estudiante registrado', `ID ${pendingPersonId.value}. No se ha inscrito ni creado una cuenta.`, 'success')
-    pendingPersonId.value = ''
-    Object.assign(realForm, { nombre: '', primer_apellido: '', identificacion: '', tipo_identificacion: null, correo: '' })
-  } catch (error) {
-    registrationError.value = error instanceof ApiError
-      ? error.status === 419 ? 'La sesión expiró. Recarga la página.'
-        : error.status === 403 ? 'Tu cuenta no tiene permiso para registrar estudiantes.'
-          : error.status === 422 ? Object.values(error.errors ?? {}).flat().join(' ') || 'Verifica los campos o el documento duplicado.'
-            : error.status === 0 && !pendingPersonId.value
-              ? 'No se confirmó el registro. Verifica si el documento ya existe antes de volver a enviarlo.'
-              : error.message
-      : 'No fue posible registrar el estudiante.'
-  } finally {
-    registering.value = false
-  }
-}
-
-const grades = computed(() => ['Todos', ...Array.from(new Set(state.students.map((student) => `${student.grade}${student.section}`)))])
-const statuses = ['Todos', 'Activo', 'En observación', 'Retirado']
+const latest = computed(() => enrolledStudents[0] ?? null)
 
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase()
-  return state.students.filter((student) => {
-    const matchesQuery =
-      !query ||
-      `${student.firstName} ${student.lastName}`.toLowerCase().includes(query) ||
-      student.id.toLowerCase().includes(query) ||
-      student.email.toLowerCase().includes(query) ||
-      student.guardian.toLowerCase().includes(query)
-    const matchesGrade = gradeFilter.value === 'Todos' || `${student.grade}${student.section}` === gradeFilter.value
-    const matchesStatus = statusFilter.value === 'Todos' || student.status === statusFilter.value
-    return matchesQuery && matchesGrade && matchesStatus
+  if (!query) return enrolledStudents
+  return enrolledStudents.filter((student) => {
+    const haystack = [
+      fullName(student),
+      student.documento,
+      documentLabel(student.tipoDocumento),
+      documentShort(student.tipoDocumento),
+      student.guardianNombre,
+      student.guardianCorreo,
+    ]
+      .join(' ')
+      .toLowerCase()
+    return haystack.includes(query)
   })
 })
 
 const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize)))
-const paginated = computed(() => filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize))
-const allSelected = computed(() => paginated.value.length > 0 && paginated.value.every((student) => selected.value.includes(student.id)))
+const paginated = computed(() =>
+  filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize),
+)
 
-watch([search, gradeFilter, statusFilter], () => {
+watch(search, () => {
   page.value = 1
-  selected.value = []
 })
 
 watch(totalPages, () => {
   if (page.value > totalPages.value) page.value = totalPages.value
 })
 
-function toggleSelected(id: string) {
-  selected.value = selected.value.includes(id)
-    ? selected.value.filter((item) => item !== id)
-    : [...selected.value, id]
+function formatEnrolledAt(value: number, withTime = true): string {
+  return new Intl.DateTimeFormat('es-CO', {
+    day: '2-digit',
+    month: 'short',
+    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
+  }).format(new Date(value))
 }
-
-function toggleAll() {
-  if (allSelected.value) {
-    const ids = paginated.value.map((student) => student.id)
-    selected.value = selected.value.filter((id) => !ids.includes(id))
-  } else {
-    selected.value = Array.from(new Set([...selected.value, ...paginated.value.map((student) => student.id)]))
-  }
-}
-
-const form = reactive({
-  firstName: '',
-  lastName: '',
-  document: '',
-  grade: '10°',
-  section: 'A',
-  guardian: '',
-  guardianPhone: '',
-  email: '',
-})
 
 function openCreate() {
+  registrationError.value = ''
   modalOpen.value = true
 }
 
 function resetForm() {
   Object.assign(form, {
-    firstName: '',
-    lastName: '',
-    document: '',
-    grade: '10°',
-    section: 'A',
-    guardian: '',
-    guardianPhone: '',
-    email: '',
+    studentName: '',
+    studentLastName: '',
+    studentSecondLastName: '',
+    studentDocumentType: null,
+    studentDocument: '',
+    guardianRelation: 1,
+    guardianName: '',
+    guardianLastName: '',
+    guardianSecondLastName: '',
+    guardianDocumentType: null,
+    guardianDocument: '',
+    guardianEmail: '',
   })
 }
 
-function createStudent() {
-  if (!form.firstName.trim() || !form.lastName.trim() || !form.guardian.trim()) {
-    showToast('Datos incompletos', 'Completa nombres, apellidos y acudiente para continuar.', 'warning')
+function errorText(error: unknown): string {
+  if (error instanceof ApiError) {
+    if (error.status === 419) return 'La sesión expiró. Recarga la página e inténtalo de nuevo.'
+    if (error.status === 401) return 'Inicia sesión como administrador para inscribir estudiantes.'
+    if (error.status === 403) return 'Tu cuenta no tiene permiso para inscribir estudiantes.'
+    if (error.status === 429) return 'Demasiados intentos. Espera un momento antes de reintentar.'
+    if (error.status === 0) return 'No se pudo conectar con el servidor.'
+    if (error.status === 422) {
+      const details = Object.values(error.errors ?? {}).flat()
+      return details.length
+        ? details.join(' ')
+        : 'Revisa los datos: puede que el documento ya exista o el acudiente no sea válido.'
+    }
+    return error.message
+  }
+  return 'No fue posible completar la inscripción.'
+}
+
+async function submitEnrollment() {
+  if (registering.value) return
+  registrationError.value = ''
+
+  const studentName = form.studentName.trim()
+  const studentLastName = form.studentLastName.trim()
+  const studentDocument = form.studentDocument.trim()
+  const guardianName = form.guardianName.trim()
+  const guardianLastName = form.guardianLastName.trim()
+  const guardianDocument = form.guardianDocument.trim()
+  const guardianEmail = form.guardianEmail.trim()
+
+  if (!studentName || !studentLastName || !studentDocument || form.studentDocumentType === null) {
+    registrationError.value = 'Completa los datos del estudiante, incluido el tipo y número de documento.'
+    return
+  }
+  if (!guardianName || !guardianLastName || !guardianDocument || form.guardianDocumentType === null) {
+    registrationError.value = 'Completa los datos del acudiente, incluido el tipo y número de documento.'
+    return
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(guardianEmail)) {
+    registrationError.value = 'Ingresa un correo válido para el acudiente; allí llegará el código de acceso.'
     return
   }
 
-  const student: Student = {
-    id: `STU-${1000 + state.students.length + 1}`,
-    firstName: form.firstName.trim(),
-    lastName: form.lastName.trim(),
-    grade: form.grade,
-    section: form.section,
-    guardian: form.guardian.trim(),
-    guardianPhone: form.guardianPhone || '+57 300 000 0000',
-    email: form.email || `${form.firstName.toLowerCase()}.${form.lastName.toLowerCase()}@gimnasioabc.edu.co`,
-    phone: '+57 300 000 0000',
-    document: form.document || 'Por registrar',
-    birthDate: '2010-01-01',
-    address: 'Por registrar',
-    eps: 'Por registrar',
-    average: 4.0,
-    attendance: 100,
-    status: 'Activo',
-    risk: 'low',
-    joinDate: '2026-03-18',
-    observations: 'Estudiante creado en la maqueta visual.',
-  }
+  registering.value = true
+  try {
+    const studentSecondLastName = form.studentSecondLastName.trim()
+    const guardianSecondLastName = form.guardianSecondLastName.trim()
 
-  addStudent(student)
-  modalOpen.value = false
-  resetForm()
-  showToast('Estudiante registrado', `${student.firstName} ${student.lastName} se agregó a la lista de demostración.`, 'success')
-  router.replace({ query: {} })
+    const result = await registerEnrollment({
+      estudiante: {
+        nombre: studentName,
+        primer_apellido: studentLastName,
+        ...(studentSecondLastName ? { segundo_apellido: studentSecondLastName } : {}),
+        tipo_documento: form.studentDocumentType,
+        documento: studentDocument,
+      },
+      padres: [
+        {
+          tipo: form.guardianRelation,
+          principal: true,
+          nombre: guardianName,
+          primer_apellido: guardianLastName,
+          ...(guardianSecondLastName ? { segundo_apellido: guardianSecondLastName } : {}),
+          tipo_documento: form.guardianDocumentType,
+          documento: guardianDocument,
+          correo: guardianEmail,
+        },
+      ],
+    })
+
+    addEnrolledStudent({
+      estudianteId: result.estudiante_id,
+      nombre: studentName,
+      primerApellido: studentLastName,
+      segundoApellido: studentSecondLastName,
+      tipoDocumento: form.studentDocumentType,
+      documento: studentDocument,
+      guardianNombre: [guardianName, guardianLastName, guardianSecondLastName]
+        .filter(Boolean)
+        .join(' '),
+      guardianParentesco: form.guardianRelation === 1 ? 'Padre' : 'Madre',
+      guardianCorreo: guardianEmail,
+    })
+
+    modalOpen.value = false
+    search.value = ''
+    page.value = 1
+    resetForm()
+    showToast(
+      'Estudiante inscrito',
+      `${studentName} ${studentLastName} quedó registrado con el ID ${result.estudiante_id}.`,
+      'success',
+    )
+  } catch (error) {
+    registrationError.value = errorText(error)
+  } finally {
+    registering.value = false
+  }
+}
+
+function openDetail(student: EnrolledStudent) {
+  selectedStudent.value = student
+  detailOpen.value = true
 }
 
 function openFromQuery() {
   if (route.query.nuevo === '1') {
-    modalOpen.value = true
+    openCreate()
     router.replace({ query: {} })
   }
-}
-
-function bulkAction(label: string) {
-  showToast(label, `Acción simulada para ${selected.value.length} estudiante(s).`, 'info')
 }
 
 onMounted(openFromQuery)
 </script>
 
 <template>
-  <div v-if="session.identity" class="page-container animate-fade-in">
-    <PageHeader title="Registrar estudiante" subtitle="Alta básica de persona y clasificación como estudiante. La inscripción y los familiares se gestionarán en una etapa posterior." eyebrow="Administración" />
-    <BaseCard class="mt-5 max-w-2xl" padding="lg">
-      <p class="mb-4 text-sm text-on-surface-variant">Solo administradores. El registro no crea una cuenta ni envía códigos de acceso.</p>
-      <p v-if="pendingPersonId" role="status" class="mb-4 rounded-xl bg-warning-soft p-3 text-sm">
-        Persona creada con ID {{ pendingPersonId }}, pero aún no se confirmó su clasificación. Reintenta clasificarla; no vuelvas a crearla.
-      </p>
-      <p v-if="registrationError" role="alert" class="mb-4 rounded-xl bg-error-soft p-3 text-sm text-error">{{ registrationError }}</p>
-      <form class="grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="registerRealStudent">
-        <div><label for="real-name" class="label">Primer nombre *</label><input id="real-name" v-model="realForm.nombre" class="input" maxlength="150" required :disabled="!!pendingPersonId" /></div>
-        <div><label for="real-lastname" class="label">Primer apellido *</label><input id="real-lastname" v-model="realForm.primer_apellido" class="input" maxlength="130" required :disabled="!!pendingPersonId" /></div>
-        <div><label for="real-type" class="label">Tipo de documento (código del catálogo) *</label><input id="real-type" v-model.number="realForm.tipo_identificacion" type="number" min="1" step="1" class="input" required :disabled="!!pendingPersonId" /></div>
-        <div><label for="real-document" class="label">Número de documento *</label><input id="real-document" v-model="realForm.identificacion" class="input" maxlength="30" required :disabled="!!pendingPersonId" /></div>
-        <div class="sm:col-span-2"><label for="real-email" class="label">Correo (opcional; no crea acceso)</label><input id="real-email" v-model="realForm.correo" type="email" class="input" maxlength="180" :disabled="!!pendingPersonId" /></div>
-        <div class="sm:col-span-2"><BaseButton type="submit" icon="person_add" :loading="registering">{{ pendingPersonId ? 'Reintentar clasificación' : 'Registrar estudiante' }}</BaseButton></div>
-      </form>
-    </BaseCard>
-    <p v-if="registeredIds.length" class="mt-5 text-sm">Registrados en esta sesión: {{ registeredIds.join(', ') }}. El listado institucional aún no está integrado.</p>
-  </div>
-  <div v-else class="page-container animate-fade-in">
+  <div class="page-container animate-fade-in">
     <PageHeader
       title="Estudiantes"
-      subtitle="Consulta, organiza y acompaña la información de los estudiantes de la institución."
+      subtitle="Inscribe estudiantes con su acudiente principal y consulta las altas creadas en esta sesión."
       eyebrow="Gestión académica"
     >
       <template #actions>
-        <BaseButton variant="outline" icon="upload_file" @click="showToast('Importar estudiantes', 'La carga masiva estará disponible en la versión final.', 'info')">
-          Importar
-        </BaseButton>
-        <BaseButton icon="person_add" @click="openCreate">Nuevo estudiante</BaseButton>
+        <BaseButton icon="person_add" @click="openCreate">Inscribir estudiante</BaseButton>
       </template>
     </PageHeader>
 
-    <div class="stagger grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard label="Total estudiantes" value="842" icon="groups" tone="primary" trend="+24" trend-label="este mes" />
-      <StatCard label="Nuevos ingresos" value="24" icon="person_add" tone="success" trend="+8.3%" trend-label="vs. febrero" />
-      <StatCard label="Promedio institucional" value="4.2" icon="grade" tone="warning" trend="+0.2" trend-label="último periodo" />
-      <StatCard label="Requieren seguimiento" value="18" icon="warning" tone="error" trend="6 críticos" trend-label="" trend-direction="neutral" />
+    <div class="stagger grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+      <StatCard
+        label="Inscritos en esta sesión"
+        :value="String(enrolledStudents.length)"
+        icon="groups"
+        tone="primary"
+        :hint="enrolledStudents.length ? 'Altas confirmadas por el servidor' : 'Aún sin inscripciones'"
+      />
+      <StatCard
+        label="Última inscripción"
+        :value="latest ? formatEnrolledAt(latest.createdAt, false) : '—'"
+        icon="person_add"
+        tone="success"
+        :hint="latest ? fullName(latest) : 'Sin registros todavía'"
+      />
+      <StatCard
+        label="Listado institucional"
+        value="Pendiente"
+        icon="cloud_sync"
+        tone="warning"
+        hint="Se habilitará con el endpoint de consulta"
+      />
+    </div>
+
+    <div class="mt-5 flex items-start gap-2 rounded-xl bg-info-soft/60 p-3 text-[11px] leading-5 text-on-surface-variant">
+      <AppIcon name="info" :size="16" class="mt-0.5 shrink-0 text-info" />
+      <p>
+        El listado muestra únicamente las inscripciones creadas en esta sesión del navegador. Los
+        registros ya quedaron guardados y pueden iniciar sesión con su documento, pero el listado
+        institucional completo requiere el endpoint de consulta (pendiente).
+      </p>
     </div>
 
     <BaseCard class="mt-5" padding="none">
       <div class="border-b border-outline-variant/50 p-4 sm:p-5">
-        <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
           <div class="relative min-w-0 flex-1">
             <AppIcon name="search" :size="18" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline" />
             <input
               v-model="search"
               type="search"
               class="input h-10 pl-10"
-              placeholder="Buscar por nombre, documento, correo o acudiente..."
+              placeholder="Buscar por estudiante, documento o acudiente..."
               aria-label="Buscar estudiantes"
             />
           </div>
-          <div class="flex flex-wrap items-center gap-2">
-            <div class="relative min-w-[132px] flex-1 sm:flex-none">
-              <AppIcon name="school" :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
-              <select v-model="gradeFilter" class="select h-10 pl-9 text-xs" aria-label="Filtrar por curso">
-                <option v-for="grade in grades" :key="grade" :value="grade">{{ grade === 'Todos' ? 'Todos los cursos' : grade }}</option>
-              </select>
-            </div>
-            <div class="relative min-w-[150px] flex-1 sm:flex-none">
-              <AppIcon name="filter_alt" :size="16" class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-outline" />
-              <select v-model="statusFilter" class="select h-10 pl-9 text-xs" aria-label="Filtrar por estado">
-                <option v-for="status in statuses" :key="status" :value="status">{{ status === 'Todos' ? 'Todos los estados' : status }}</option>
-              </select>
-            </div>
-            <BaseButton variant="outline" icon="filter_list" square aria-label="Más filtros" @click="showToast('Filtros avanzados', 'Filtros por acudiente, riesgo y jornada estarán disponibles pronto.', 'info')" />
-          </div>
+          <BaseButton variant="outline" icon="person_add" @click="openCreate">Nueva inscripción</BaseButton>
         </div>
-
-        <Transition name="page">
-          <div v-if="selected.length" class="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-primary-soft/50 px-3 py-2">
-            <span class="text-[11px] font-semibold text-primary">{{ selected.length }} seleccionado(s)</span>
-            <div class="ml-auto flex flex-wrap gap-1.5">
-              <BaseButton variant="ghost" size="sm" icon="mail" @click="bulkAction('Mensaje masivo')">Enviar mensaje</BaseButton>
-              <BaseButton variant="ghost" size="sm" icon="download" @click="bulkAction('Exportar selección')">Exportar</BaseButton>
-              <BaseButton variant="ghost" size="sm" @click="selected = []">Limpiar</BaseButton>
-            </div>
-          </div>
-        </Transition>
       </div>
 
       <div v-if="paginated.length" class="overflow-x-auto">
         <table class="data-table">
           <thead>
             <tr>
-              <th class="w-10">
-                <input
-                  type="checkbox"
-                  class="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary/20"
-                  :checked="allSelected"
-                  aria-label="Seleccionar todos"
-                  @change="toggleAll"
-                />
-              </th>
               <th>Estudiante</th>
-              <th>Curso</th>
+              <th>Documento</th>
               <th class="hidden md:table-cell">Acudiente</th>
-              <th>Promedio</th>
-              <th class="hidden sm:table-cell">Asistencia</th>
-              <th>Estado</th>
+              <th class="hidden lg:table-cell">Correo del acudiente</th>
+              <th class="hidden sm:table-cell">Inscripción</th>
               <th class="text-right">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="student in paginated" :key="student.id">
+            <tr v-for="student in paginated" :key="student.estudianteId">
               <td>
-                <input
-                  type="checkbox"
-                  class="h-4 w-4 rounded border-outline-variant text-primary focus:ring-primary/20"
-                  :checked="selected.includes(student.id)"
-                  :aria-label="`Seleccionar ${student.firstName} ${student.lastName}`"
-                  @change="toggleSelected(student.id)"
-                />
-              </td>
-              <td>
-                <RouterLink :to="`/admin/estudiantes/${student.id}`" class="group flex items-center gap-2.5">
-                  <Avatar :name="`${student.firstName} ${student.lastName}`" :size="36" />
+                <button type="button" class="group flex items-center gap-2.5 text-left" @click="openDetail(student)">
+                  <Avatar :name="fullName(student)" :size="36" />
                   <div class="min-w-0">
                     <p class="truncate text-[12.5px] font-semibold text-on-surface transition group-hover:text-primary">
-                      {{ student.firstName }} {{ student.lastName }}
+                      {{ fullName(student) }}
                     </p>
-                    <p class="mt-0.5 text-[10px] text-on-surface-variant">{{ student.id }} · {{ student.email }}</p>
+                    <p class="mt-0.5 text-[10px] text-on-surface-variant">ID {{ student.estudianteId }}</p>
                   </div>
-                </RouterLink>
+                </button>
               </td>
               <td>
                 <span class="inline-flex rounded-lg bg-surface-low px-2 py-1 text-[11px] font-semibold text-on-surface">
-                  {{ student.grade }}{{ student.section }}
+                  {{ documentShort(student.tipoDocumento) }} {{ student.documento }}
                 </span>
               </td>
               <td class="hidden md:table-cell">
-                <p class="text-[11.5px] font-medium text-on-surface">{{ student.guardian }}</p>
-                <p class="mt-0.5 text-[9.5px] text-on-surface-variant">{{ student.guardianPhone }}</p>
+                <p class="text-[11.5px] font-medium text-on-surface">{{ student.guardianNombre }}</p>
+                <p class="mt-0.5 text-[9.5px] text-on-surface-variant">{{ student.guardianParentesco }}</p>
               </td>
-              <td>
-                <span class="text-[12.5px] font-bold" :class="gradeTone(student.average) === 'error' ? 'text-error' : gradeTone(student.average) === 'warning' ? 'text-warning' : 'text-on-surface'">
-                  {{ student.average.toFixed(1) }}
-                </span>
-                <span class="text-[9.5px] text-outline"> / 5.0</span>
+              <td class="hidden lg:table-cell">
+                <p class="text-[11px] text-on-surface-variant">{{ student.guardianCorreo }}</p>
               </td>
               <td class="hidden sm:table-cell">
-                <div class="flex items-center gap-2">
-                  <ProgressBar :value="student.attendance" :tone="student.attendance < 85 ? 'error' : student.attendance < 92 ? 'warning' : 'success'" class="w-14" />
-                  <span class="text-[11px] text-on-surface-variant">{{ student.attendance }}%</span>
-                </div>
+                <p class="text-[11px] text-on-surface-variant">{{ formatEnrolledAt(student.createdAt) }}</p>
               </td>
               <td>
-                <BaseBadge :tone="student.status === 'Activo' ? 'success' : 'warning'" dot>{{ student.status }}</BaseBadge>
-              </td>
-              <td>
-                <div class="flex items-center justify-end gap-1">
-                  <RouterLink
-                    :to="`/admin/estudiantes/${student.id}`"
-                    class="flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-low hover:text-primary"
-                    aria-label="Ver perfil"
-                  >
-                    <AppIcon name="visibility" :size="17" />
-                  </RouterLink>
+                <div class="flex items-center justify-end">
                   <button
                     type="button"
                     class="flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition hover:bg-surface-low hover:text-primary"
-                    aria-label="Más opciones"
-                    @click="showToast('Acciones del estudiante', `Opciones para ${student.firstName} ${student.lastName}.`, 'info')"
+                    aria-label="Ver detalle de la inscripción"
+                    @click="openDetail(student)"
                   >
-                    <AppIcon name="more_horiz" :size="18" />
+                    <AppIcon name="visibility" :size="17" />
                   </button>
                 </div>
               </td>
@@ -378,16 +349,22 @@ onMounted(openFromQuery)
 
       <EmptyState
         v-else
-        icon="search_off"
-        title="No encontramos estudiantes"
-        description="Prueba con otro nombre, curso o estado. También puedes registrar un nuevo estudiante."
+        icon="group_add"
+        title="Aún no hay estudiantes en esta sesión"
+        :description="search
+          ? 'No encontramos coincidencias. Prueba con otro nombre, documento o acudiente.'
+          : 'Inscribe el primer estudiante con su acudiente principal para verlo aquí.'"
       >
-        <BaseButton icon="person_add" @click="openCreate">Nuevo estudiante</BaseButton>
+        <BaseButton icon="person_add" @click="openCreate">Inscribir estudiante</BaseButton>
       </EmptyState>
 
-      <div v-if="filtered.length" class="flex flex-col gap-3 border-t border-outline-variant/50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+      <div
+        v-if="filtered.length"
+        class="flex flex-col gap-3 border-t border-outline-variant/50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
+      >
         <p class="text-[10.5px] text-on-surface-variant">
-          Mostrando <span class="font-semibold text-on-surface">{{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, filtered.length) }}</span>
+          Mostrando
+          <span class="font-semibold text-on-surface">{{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, filtered.length) }}</span>
           de <span class="font-semibold text-on-surface">{{ filtered.length }}</span> estudiantes
         </p>
         <div class="flex items-center gap-1">
@@ -420,56 +397,167 @@ onMounted(openFromQuery)
       </div>
     </BaseCard>
 
-    <BaseModal v-model="modalOpen" title="Registrar nuevo estudiante" description="Completa la información básica. Los datos solo se guardan durante esta sesión de demostración." size="lg">
-      <form id="student-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="createStudent">
-        <div>
-          <label class="label" for="first-name">Nombres *</label>
-          <input id="first-name" v-model="form.firstName" class="input" placeholder="Ej. Camila Andrea" />
-        </div>
-        <div>
-          <label class="label" for="last-name">Apellidos *</label>
-          <input id="last-name" v-model="form.lastName" class="input" placeholder="Ej. Álvarez Rojas" />
-        </div>
-        <div>
-          <label class="label" for="document">Documento</label>
-          <input id="document" v-model="form.document" class="input" placeholder="T.I. 1.032.458.761" />
-        </div>
-        <div>
-          <label class="label" for="email">Correo institucional</label>
-          <input id="email" v-model="form.email" type="email" class="input" placeholder="estudiante@colegio.edu.co" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="label" for="grade">Grado</label>
-            <select id="grade" v-model="form.grade" class="select">
-              <option>6°</option><option>7°</option><option>8°</option><option>9°</option><option>10°</option><option>11°</option>
-            </select>
+    <BaseModal
+      v-model="modalOpen"
+      title="Inscribir estudiante"
+      description="Crea en una sola operación el perfil del estudiante y el de su acudiente principal."
+      size="xl"
+      :close-on-backdrop="!registering"
+    >
+      <p v-if="registrationError" role="alert" class="mb-4 rounded-xl bg-error-soft p-3 text-xs text-error">
+        {{ registrationError }}
+      </p>
+
+      <form id="enrollment-form" class="space-y-6" @submit.prevent="submitEnrollment">
+        <section>
+          <div class="mb-3 flex items-center gap-2">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-primary-soft text-primary">
+              <AppIcon name="school" :size="18" />
+            </span>
+            <div>
+              <h3 class="text-sm font-semibold text-on-surface">Datos del estudiante</h3>
+              <p class="text-[10.5px] text-on-surface-variant">Su código de acceso llegará al correo del acudiente.</p>
+            </div>
           </div>
-          <div>
-            <label class="label" for="section">Curso</label>
-            <select id="section" v-model="form.section" class="select">
-              <option>A</option><option>B</option><option>C</option>
-            </select>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="student-name">Nombres *</label>
+              <input id="student-name" v-model="form.studentName" class="input" maxlength="150" required autocomplete="off" />
+            </div>
+            <div>
+              <label class="label" for="student-lastname">Primer apellido *</label>
+              <input id="student-lastname" v-model="form.studentLastName" class="input" maxlength="130" required autocomplete="off" />
+            </div>
+            <div>
+              <label class="label" for="student-second-lastname">Segundo apellido</label>
+              <input id="student-second-lastname" v-model="form.studentSecondLastName" class="input" maxlength="130" autocomplete="off" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="label" for="student-doc-type">Tipo de documento *</label>
+                <select id="student-doc-type" v-model.number="form.studentDocumentType" class="select" required>
+                  <option :value="null" disabled>Selecciona</option>
+                  <option v-for="type in documentTypes" :key="type.code" :value="type.code">
+                    {{ type.short }} · {{ type.label }}
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="student-document">Número *</label>
+                <input id="student-document" v-model="form.studentDocument" class="input" maxlength="30" required autocomplete="off" />
+              </div>
+            </div>
           </div>
-        </div>
-        <div>
-          <label class="label" for="guardian">Acudiente *</label>
-          <input id="guardian" v-model="form.guardian" class="input" placeholder="Nombre completo del acudiente" />
-        </div>
-        <div>
-          <label class="label" for="guardian-phone">Teléfono del acudiente</label>
-          <input id="guardian-phone" v-model="form.guardianPhone" class="input" placeholder="+57 310 000 0000" />
-        </div>
-        <div class="sm:col-span-2 flex items-start gap-2 rounded-xl bg-surface-low/70 p-3">
-          <AppIcon name="info" :size="16" class="mt-0.5 text-primary" />
-          <p class="text-[10.5px] leading-4 text-on-surface-variant">
-            En la versión final, este formulario validaría el documento, crearía el usuario y enviaría las credenciales al acudiente.
-          </p>
-        </div>
+        </section>
+
+        <section class="border-t border-outline-variant/50 pt-5">
+          <div class="mb-3 flex items-center gap-2">
+            <span class="flex h-8 w-8 items-center justify-center rounded-xl bg-secondary-soft text-secondary">
+              <AppIcon name="family_restroom" :size="18" />
+            </span>
+            <div>
+              <h3 class="text-sm font-semibold text-on-surface">Acudiente principal</h3>
+              <p class="text-[10.5px] text-on-surface-variant">Recibirá los códigos de acceso del estudiante y los propios.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+              <label class="label" for="guardian-relation">Parentesco *</label>
+              <select id="guardian-relation" v-model.number="form.guardianRelation" class="select" required>
+                <option :value="1">Padre</option>
+                <option :value="2">Madre</option>
+              </select>
+            </div>
+            <div>
+              <label class="label" for="guardian-name">Nombres *</label>
+              <input id="guardian-name" v-model="form.guardianName" class="input" maxlength="150" required autocomplete="off" />
+            </div>
+            <div>
+              <label class="label" for="guardian-lastname">Primer apellido *</label>
+              <input id="guardian-lastname" v-model="form.guardianLastName" class="input" maxlength="130" required autocomplete="off" />
+            </div>
+            <div>
+              <label class="label" for="guardian-second-lastname">Segundo apellido</label>
+              <input id="guardian-second-lastname" v-model="form.guardianSecondLastName" class="input" maxlength="130" autocomplete="off" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="label" for="guardian-doc-type">Tipo de documento *</label>
+                <select id="guardian-doc-type" v-model.number="form.guardianDocumentType" class="select" required>
+                  <option :value="null" disabled>Selecciona</option>
+                  <option v-for="type in documentTypes" :key="type.code" :value="type.code">
+                    {{ type.short }} · {{ type.label }}
+                  </option>
+                </select>
+              </div>
+              <div>
+                <label class="label" for="guardian-document">Número *</label>
+                <input id="guardian-document" v-model="form.guardianDocument" class="input" maxlength="30" required autocomplete="off" />
+              </div>
+            </div>
+            <div>
+              <label class="label" for="guardian-email">Correo electrónico *</label>
+              <input id="guardian-email" v-model="form.guardianEmail" type="email" class="input" maxlength="180" required autocomplete="email" />
+            </div>
+          </div>
+        </section>
       </form>
+
       <template #footer>
-        <BaseButton variant="ghost" @click="modalOpen = false">Cancelar</BaseButton>
-        <BaseButton type="submit" form="student-form" icon="person_add">Registrar estudiante</BaseButton>
+        <BaseButton variant="ghost" :disabled="registering" @click="modalOpen = false">Cancelar</BaseButton>
+        <BaseButton type="submit" form="enrollment-form" icon="check" :loading="registering">
+          {{ registering ? 'Inscribiendo...' : 'Inscribir estudiante' }}
+        </BaseButton>
+      </template>
+    </BaseModal>
+
+    <BaseModal
+      v-model="detailOpen"
+      title="Detalle de la inscripción"
+      description="Datos creados en el backend durante esta sesión."
+      size="lg"
+    >
+      <div v-if="selectedStudent" class="space-y-5">
+        <div class="flex items-center gap-3">
+          <Avatar :name="fullName(selectedStudent)" :size="52" />
+          <div class="min-w-0">
+            <p class="text-base font-semibold text-on-surface">{{ fullName(selectedStudent) }}</p>
+            <p class="text-[11px] text-on-surface-variant">
+              {{ documentLabel(selectedStudent.tipoDocumento) }} {{ selectedStudent.documento }}
+            </p>
+          </div>
+          <BaseBadge tone="success" dot class="ml-auto">Inscrito</BaseBadge>
+        </div>
+
+        <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div class="rounded-xl bg-surface-low/60 p-3">
+            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">ID de persona</dt>
+            <dd class="mt-1 break-all text-[12px] font-medium text-on-surface">{{ selectedStudent.estudianteId }}</dd>
+          </div>
+          <div class="rounded-xl bg-surface-low/60 p-3">
+            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Inscripción</dt>
+            <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ formatEnrolledAt(selectedStudent.createdAt) }}</dd>
+          </div>
+          <div class="rounded-xl bg-surface-low/60 p-3">
+            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Acudiente principal</dt>
+            <dd class="mt-1 text-[12px] font-medium text-on-surface">
+              {{ selectedStudent.guardianNombre }} · {{ selectedStudent.guardianParentesco }}
+            </dd>
+          </div>
+          <div class="rounded-xl bg-surface-low/60 p-3">
+            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Correo del acudiente</dt>
+            <dd class="mt-1 break-all text-[12px] font-medium text-on-surface">{{ selectedStudent.guardianCorreo }}</dd>
+          </div>
+        </dl>
+
+        <p class="flex items-start gap-2 rounded-xl bg-info-soft/60 p-3 text-[10.5px] leading-4 text-on-surface-variant">
+          <AppIcon name="mail" :size="15" class="mt-0.5 shrink-0 text-info" />
+          El estudiante y el acudiente pueden iniciar sesión con su número de documento. El código de
+          seis dígitos llega al correo del acudiente.
+        </p>
+      </div>
+      <template #footer>
+        <BaseButton variant="ghost" @click="detailOpen = false">Cerrar</BaseButton>
       </template>
     </BaseModal>
   </div>

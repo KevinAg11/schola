@@ -1,7 +1,11 @@
-import { computed, reactive } from 'vue'
-import type { Role, Student, Toast, ToastType } from '@/types'
-import { notifications as seedNotifications, sessionUsers, students as seedStudents } from '@/mocks/data'
+import { reactive } from 'vue'
+import type { Role, Toast, ToastType } from '@/types'
 
+/**
+ * Estado exclusivamente visual de la aplicación (menús, sidebar y toasts).
+ * Los datos de personas, estudiantes y notificaciones ya no viven aquí:
+ * provienen de la sesión real o de los módulos conectados al backend.
+ */
 const state = reactive({
   role: 'admin' as Role,
   loggedIn: false,
@@ -10,16 +14,11 @@ const state = reactive({
   userMenuOpen: false,
   roleMenuOpen: false,
   toasts: [] as Toast[],
-  students: seedStudents.map((student) => ({ ...student })) as Student[],
-  notifications: seedNotifications.map((notification) => ({ ...notification })),
 })
 
 let toastCounter = 0
 
 export function useDemoStore() {
-  const currentUser = computed(() => sessionUsers[state.role])
-  const unreadNotifications = computed(() => state.notifications.filter((item) => !item.read).length)
-
   function setRole(role: Role) {
     state.role = role
     closePanels()
@@ -69,21 +68,6 @@ export function useDemoStore() {
     state.userMenuOpen = false
   }
 
-  function markNotificationsRead() {
-    state.notifications.forEach((notification) => {
-      notification.read = true
-    })
-  }
-
-  function addStudent(student: Student) {
-    state.students.unshift(student)
-  }
-
-  function updateStudent(id: string, patch: Partial<Student>) {
-    const student = state.students.find((item) => item.id === id)
-    if (student) Object.assign(student, patch)
-  }
-
   function showToast(title: string, message?: string, type: ToastType = 'success') {
     const id = ++toastCounter
     state.toasts.push({ id, title, message, type })
@@ -97,8 +81,6 @@ export function useDemoStore() {
 
   return {
     state,
-    currentUser,
-    unreadNotifications,
     setRole,
     startSession,
     endSession,
@@ -108,9 +90,6 @@ export function useDemoStore() {
     toggleNotifications,
     toggleUserMenu,
     toggleRoleMenu,
-    markNotificationsRead,
-    addStudent,
-    updateStudent,
     showToast,
     dismissToast,
   }

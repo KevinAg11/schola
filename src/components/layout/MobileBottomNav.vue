@@ -2,12 +2,19 @@
 import { computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useDemoStore } from '@/stores/demo'
-import { mobileNavByRole } from '@/lib/navigation'
+import { session } from '@/stores/session'
+import { role as accountRole } from '@/stores/account'
+import { mobileNavByRole, portalMobileNavByAccountRole } from '@/lib/navigation'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
 const route = useRoute()
 const { state, openSidebar } = useDemoStore()
-const items = computed(() => mobileNavByRole[state.role])
+const items = computed(() => {
+  if (session.identity && (accountRole.value === 'student' || accountRole.value === 'guardian')) {
+    return portalMobileNavByAccountRole[accountRole.value]
+  }
+  return mobileNavByRole[state.role]
+})
 
 function isActive(to: string) {
   if (to === '/admin' || to === '/docente' || to === '/portal') return route.path === to
