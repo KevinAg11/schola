@@ -21,6 +21,7 @@ const TeacherTasksView = () => import('@/views/teacher/TeacherTasksView.vue')
 const PortalDashboard = () => import('@/views/portal/PortalDashboard.vue')
 const PortalTasksView = () => import('@/views/portal/PortalTasksView.vue')
 const PortalProfileView = () => import('@/views/portal/PortalProfileView.vue')
+const EnrollmentView = () => import('@/views/portal/EnrollmentView.vue')
 const LoginView = () => import('@/views/auth/LoginView.vue')
 const NotFoundView = () => import('@/views/NotFoundView.vue')
 const MySessionView = () => import('@/views/auth/MySessionView.vue')
@@ -77,6 +78,7 @@ const router = createRouter({
         { path: 'portal/mensajes', name: 'portal-messages', component: MessagesView, meta: { role: 'portal', title: 'Mensajes', section: 'Principal' } },
         { path: 'portal/finanzas', name: 'portal-finance', component: FinanceView, meta: { role: 'portal', title: 'Estado de cuenta', section: 'Cuenta' } },
         { path: 'portal/perfil', name: 'portal-profile', component: PortalProfileView, meta: { role: 'portal', title: 'Mi perfil', section: 'Cuenta' } },
+        { path: 'portal/inscripcion', name: 'portal-enrollment', component: EnrollmentView, meta: { role: 'portal', title: 'Proceso de inscripción', section: 'Cuenta' } },
       ],
     },
     { path: '/:pathMatch(.*)*', name: 'not-found', component: NotFoundView, meta: { title: 'Página no encontrada' } },

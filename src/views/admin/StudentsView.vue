@@ -1,21 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
-import { ApiError, registerEnrollment } from '@/lib/api'
+import { ApiError, changeEnrollmentCalendar, getEnrollmentReview, listEnrollmentCalendars, listEnrollments, registerEnrollment, reviewEnrollment, type EnrollmentCalendar, type EnrollmentListItem, type EnrollmentReview, type EnrollmentReviewAction, type EnrollmentStage } from '@/lib/api'
 import { documentLabel, documentShort, documentTypes } from '@/lib/documents'
 import { useDemoStore } from '@/stores/demo'
-import {
-  addEnrolledStudent,
-  enrolledStudents,
-  fullName,
-  type EnrolledStudent,
-} from '@/stores/students'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
-import StatCard from '@/components/ui/StatCard.vue'
 import Avatar from '@/components/ui/Avatar.vue'
-import BaseBadge from '@/components/ui/BaseBadge.vue'
 import BaseModal from '@/components/ui/BaseModal.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import EmptyState from '@/components/ui/EmptyState.vue'
@@ -25,15 +17,33 @@ const router = useRouter()
 const { showToast } = useDemoStore()
 
 const search = ref('')
+const stage = ref<EnrollmentStage | ''>('')
 const page = ref(1)
-const pageSize = 8
+const items = ref<EnrollmentListItem[]>([])
+const total = ref(0)
+const totalPages = ref(1)
+const year = ref<number | null>(null)
+const loading = ref(false)
+const listError = ref('')
+const calendars = ref<EnrollmentCalendar[]>([])
+const newYear = ref('')
+const calendarBusy = ref(false)
+const calendarError = ref('')
+let sequence = 0
+let debounce: ReturnType<typeof setTimeout> | undefined
 
 const modalOpen = ref(false)
 const registering = ref(false)
 const registrationError = ref('')
 
 const detailOpen = ref(false)
-const selectedStudent = ref<EnrolledStudent | null>(null)
+const selectedStudent = ref<EnrollmentListItem | null>(null)
+const review = ref<EnrollmentReview | null>(null)
+const reviewError = ref('')
+const reviewBusy = ref(false)
+const reviewAction = ref<EnrollmentReviewAction>('validar_inscripcion')
+const reviewReason = ref('')
+const reviewGroup = ref('')
 
 const form = reactive({
   studentName: '',
@@ -48,48 +58,98 @@ const form = reactive({
   guardianDocumentType: null as number | null,
   guardianDocument: '',
   guardianEmail: '',
+  secondParent: false,
+  secondParentName: '',
+  secondParentLastName: '',
+  secondParentDocumentType: null as number | null,
+  secondParentDocument: '',
+  secondParentEmail: '',
 })
 
-const latest = computed(() => enrolledStudents[0] ?? null)
-
-const filtered = computed(() => {
-  const query = search.value.trim().toLowerCase()
-  if (!query) return enrolledStudents
-  return enrolledStudents.filter((student) => {
-    const haystack = [
-      fullName(student),
-      student.documento,
-      documentLabel(student.tipoDocumento),
-      documentShort(student.tipoDocumento),
-      student.guardianNombre,
-      student.guardianCorreo,
-    ]
-      .join(' ')
-      .toLowerCase()
-    return haystack.includes(query)
-  })
-})
-
-const totalPages = computed(() => Math.max(1, Math.ceil(filtered.value.length / pageSize)))
-const paginated = computed(() =>
-  filtered.value.slice((page.value - 1) * pageSize, page.value * pageSize),
-)
-
-watch(search, () => {
-  page.value = 1
-})
-
-watch(totalPages, () => {
-  if (page.value > totalPages.value) page.value = totalPages.value
-})
-
-function formatEnrolledAt(value: number, withTime = true): string {
-  return new Intl.DateTimeFormat('es-CO', {
-    day: '2-digit',
-    month: 'short',
-    ...(withTime ? { hour: '2-digit', minute: '2-digit' } : {}),
-  }).format(new Date(value))
+function fullName(student: EnrollmentListItem): string {
+  return [student.per_nombre, student.per_segundonombre, student.per_primerapellido, student.per_segundoapellido].filter(Boolean).join(' ')
 }
+
+const stageLabels: Record<EnrollmentStage, string> = {
+  registro_inicial: 'Registro inicial',
+  inscrito: 'Inscrito',
+  prematriculado: 'Prematriculado',
+  matriculado: 'Matriculado',
+  por_verificar: 'Estado por verificar',
+}
+
+async function loadList() {
+  const current = ++sequence
+  loading.value = true
+  listError.value = ''
+  if (search.value.trim().length === 1) {
+    loading.value = false
+    items.value = []
+    total.value = 0
+    listError.value = 'Escribe al menos dos caracteres para buscar.'
+    return
+  }
+  try {
+    const result = await listEnrollments({ page: page.value, estado: stage.value || undefined, q: search.value.trim() || undefined })
+    if (current !== sequence) return
+    items.value = result.data
+    total.value = result.total
+    totalPages.value = result.last_page
+    year.value = result.vigencia
+  } catch (error) {
+    if (current !== sequence) return
+    items.value = []
+    total.value = 0
+    listError.value = errorText(error)
+  } finally {
+    if (current === sequence) loading.value = false
+  }
+}
+
+async function loadCalendars() {
+  try {
+    calendars.value = (await listEnrollmentCalendars()).vigencias
+  } catch (error) {
+    calendarError.value = errorText(error)
+  }
+}
+
+async function changeCalendar(accion: 'abrir' | 'cerrar', vigencia: number) {
+  if (calendarBusy.value) return
+  const message = accion === 'abrir'
+    ? `¿Autorizar la apertura de la vigencia ${vigencia}?`
+    : `¿Cerrar la vigencia ${vigencia}? Se bloquearán los guardados anuales.`
+  if (!window.confirm(message)) return
+  calendarBusy.value = true
+  calendarError.value = ''
+  try {
+    await changeEnrollmentCalendar(vigencia, accion)
+    newYear.value = ''
+    await Promise.all([loadCalendars(), loadList()])
+    showToast('Vigencia actualizada', `Vigencia ${vigencia} ${accion === 'abrir' ? 'abierta' : 'cerrada'}.`, 'success')
+  } catch (error) {
+    calendarError.value = errorText(error)
+  } finally {
+    calendarBusy.value = false
+  }
+}
+
+function openCalendar() {
+  const value = Number(newYear.value)
+  if (!Number.isInteger(value) || value < 2000 || value > 9999) {
+    calendarError.value = 'Indica una vigencia de cuatro dígitos.'
+    return
+  }
+  void changeCalendar('abrir', value)
+}
+
+watch([search, stage], () => {
+  page.value = 1
+  clearTimeout(debounce)
+  debounce = setTimeout(() => void loadList(), 300)
+})
+watch(page, () => void loadList())
+onUnmounted(() => { clearTimeout(debounce); sequence++ })
 
 function openCreate() {
   registrationError.value = ''
@@ -110,6 +170,12 @@ function resetForm() {
     guardianDocumentType: null,
     guardianDocument: '',
     guardianEmail: '',
+    secondParent: false,
+    secondParentName: '',
+    secondParentLastName: '',
+    secondParentDocumentType: null,
+    secondParentDocument: '',
+    secondParentEmail: '',
   })
 }
 
@@ -155,6 +221,12 @@ async function submitEnrollment() {
     registrationError.value = 'Ingresa un correo válido para el acudiente; allí llegará el código de acceso.'
     return
   }
+  if (form.secondParent && (!form.secondParentName.trim() || !form.secondParentLastName.trim()
+    || !form.secondParentDocument.trim() || form.secondParentDocumentType === null
+    || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.secondParentEmail.trim()))) {
+    registrationError.value = 'Completa nombre, apellido, documento y correo válido del segundo padre o madre.'
+    return
+  }
 
   registering.value = true
   try {
@@ -169,8 +241,8 @@ async function submitEnrollment() {
         tipo_documento: form.studentDocumentType,
         documento: studentDocument,
       },
-      padres: [
-        {
+       padres: [
+         {
           tipo: form.guardianRelation,
           principal: true,
           nombre: guardianName,
@@ -179,31 +251,27 @@ async function submitEnrollment() {
           tipo_documento: form.guardianDocumentType,
           documento: guardianDocument,
           correo: guardianEmail,
-        },
+         },
+         ...(form.secondParent ? [{
+           tipo: (form.guardianRelation === 1 ? 2 : 1) as 1 | 2,
+           principal: false,
+           nombre: form.secondParentName.trim(),
+           primer_apellido: form.secondParentLastName.trim(),
+           tipo_documento: form.secondParentDocumentType as number,
+           documento: form.secondParentDocument.trim(),
+           correo: form.secondParentEmail.trim(),
+         }] : []),
       ],
-    })
-
-    addEnrolledStudent({
-      estudianteId: result.estudiante_id,
-      nombre: studentName,
-      primerApellido: studentLastName,
-      segundoApellido: studentSecondLastName,
-      tipoDocumento: form.studentDocumentType,
-      documento: studentDocument,
-      guardianNombre: [guardianName, guardianLastName, guardianSecondLastName]
-        .filter(Boolean)
-        .join(' '),
-      guardianParentesco: form.guardianRelation === 1 ? 'Padre' : 'Madre',
-      guardianCorreo: guardianEmail,
     })
 
     modalOpen.value = false
     search.value = ''
     page.value = 1
     resetForm()
+    await loadList()
     showToast(
-      'Estudiante inscrito',
-      `${studentName} ${studentLastName} quedó registrado con el ID ${result.estudiante_id}.`,
+      'Registro inicial creado',
+      `${studentName} ${studentLastName} tiene el ID ${result.estudiante_id}; aún no está inscrito.`,
       'success',
     )
   } catch (error) {
@@ -213,9 +281,58 @@ async function submitEnrollment() {
   }
 }
 
-function openDetail(student: EnrolledStudent) {
+function openDetail(student: EnrollmentListItem) {
   selectedStudent.value = student
+  review.value = null
+  reviewError.value = ''
+  reviewReason.value = ''
+  reviewGroup.value = ''
+  reviewAction.value = student.etapa === 'prematriculado' ? 'validar_prematricula' : 'validar_inscripcion'
   detailOpen.value = true
+  void loadReview(student.per_codigo)
+}
+
+async function loadReview(id: string) {
+  try {
+    const result = await getEnrollmentReview(id)
+    if (selectedStudent.value?.per_codigo === id) review.value = result
+  } catch (error) {
+    if (selectedStudent.value?.per_codigo === id) reviewError.value = errorText(error)
+  }
+}
+
+async function submitReview() {
+  if (!selectedStudent.value || !review.value || reviewBusy.value) return
+  const student = selectedStudent.value
+  const action = reviewAction.value
+  const group = review.value.grupos.find(item => item.gru_codigo === reviewGroup.value)
+  if (action.startsWith('rechazar_') && !reviewReason.value.trim()) {
+    reviewError.value = 'Indica un motivo para el rechazo.'
+    return
+  }
+  if (action === 'asignar_grupo' && !group) {
+    reviewError.value = 'Selecciona un grupo activo.'
+    return
+  }
+  if (!window.confirm(`¿Confirmas ${action.replaceAll('_', ' ')} para ${fullName(student)}?`)) return
+  reviewBusy.value = true
+  reviewError.value = ''
+  try {
+    await reviewEnrollment({
+      estudiante_id: student.per_codigo,
+      accion: action,
+      ...(action.startsWith('rechazar_') ? { motivo: reviewReason.value.trim() } : {}),
+      ...(group && action === 'asignar_grupo' ? { grupo_id: group.gru_codigo, grado_id: group.gru_grado } : {}),
+    })
+    reviewReason.value = ''
+    await Promise.all([loadReview(student.per_codigo), loadList()])
+    if (action === 'asignar_grupo' && group && selectedStudent.value?.per_codigo === student.per_codigo) {
+      selectedStudent.value = { ...student, etapa: 'matriculado', grupo_id: group.gru_codigo }
+    }
+    showToast('Decisión registrada', 'La operación quedó registrada en la trazabilidad.', 'success')
+  } catch (error) {
+    reviewError.value = errorText(error)
+  } finally { reviewBusy.value = false }
 }
 
 function openFromQuery() {
@@ -225,53 +342,45 @@ function openFromQuery() {
   }
 }
 
-onMounted(openFromQuery)
+onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
 </script>
 
 <template>
   <div class="page-container animate-fade-in">
     <PageHeader
       title="Estudiantes"
-      subtitle="Inscribe estudiantes con su acudiente principal y consulta las altas creadas en esta sesión."
+      subtitle="Consulta registros y etapas reales de la vigencia institucional."
       eyebrow="Gestión académica"
     >
       <template #actions>
-        <BaseButton icon="person_add" @click="openCreate">Inscribir estudiante</BaseButton>
+        <BaseButton icon="person_add" @click="openCreate">Crear registro inicial</BaseButton>
       </template>
     </PageHeader>
-
-    <div class="stagger grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
-      <StatCard
-        label="Inscritos en esta sesión"
-        :value="String(enrolledStudents.length)"
-        icon="groups"
-        tone="primary"
-        :hint="enrolledStudents.length ? 'Altas confirmadas por el servidor' : 'Aún sin inscripciones'"
-      />
-      <StatCard
-        label="Última inscripción"
-        :value="latest ? formatEnrolledAt(latest.createdAt, false) : '—'"
-        icon="person_add"
-        tone="success"
-        :hint="latest ? fullName(latest) : 'Sin registros todavía'"
-      />
-      <StatCard
-        label="Listado institucional"
-        value="Pendiente"
-        icon="cloud_sync"
-        tone="warning"
-        hint="Se habilitará con el endpoint de consulta"
-      />
-    </div>
 
     <div class="mt-5 flex items-start gap-2 rounded-xl bg-info-soft/60 p-3 text-[11px] leading-5 text-on-surface-variant">
       <AppIcon name="info" :size="16" class="mt-0.5 shrink-0 text-info" />
       <p>
-        El listado muestra únicamente las inscripciones creadas en esta sesión del navegador. Los
-        registros ya quedaron guardados y pueden iniciar sesión con su documento, pero el listado
-        institucional completo requiere el endpoint de consulta (pendiente).
+        Vigencia {{ year ?? 'no disponible' }}. El alta crea un registro inicial, no una inscripción confirmada.
+        «Matriculado» requiere estado final y grupo activo; las otras etiquetas son estados legacy, no decisiones de validación. Consulta la revisión para ver rechazos.
       </p>
     </div>
+
+    <BaseCard class="mt-5">
+      <h2 class="text-sm font-semibold">Apertura de vigencia · solo Administrador</h2>
+      <p class="mt-1 text-xs text-on-surface-variant">La apertura es una decisión explícita; no se realiza automáticamente.</p>
+      <p v-if="calendarError" role="alert" class="mt-2 text-sm text-error">{{ calendarError }}</p>
+      <div class="mt-3 flex flex-wrap items-center gap-3">
+        <label for="new-calendar" class="text-xs">Nueva vigencia</label>
+        <input id="new-calendar" v-model="newYear" type="number" min="2000" max="9999" class="input w-32" placeholder="Año" />
+        <BaseButton :disabled="calendarBusy || calendars.some(item => item.ama_estado === 1)" @click="openCalendar">Abrir vigencia</BaseButton>
+        <template v-for="calendar in calendars" :key="calendar.ama_vigencia">
+          <span v-if="calendar.ama_estado === 1" class="text-xs">
+            Abierta: {{ calendar.ama_vigencia }}
+            <button type="button" class="ml-2 underline" :disabled="calendarBusy" @click="changeCalendar('cerrar', calendar.ama_vigencia)">Cerrar</button>
+          </span>
+        </template>
+      </div>
+    </BaseCard>
 
     <BaseCard class="mt-5" padding="none">
       <div class="border-b border-outline-variant/50 p-4 sm:p-5">
@@ -279,31 +388,37 @@ onMounted(openFromQuery)
           <div class="relative min-w-0 flex-1">
             <AppIcon name="search" :size="18" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline" />
             <input
-              v-model="search"
-              type="search"
-              class="input h-10 pl-10"
-              placeholder="Buscar por estudiante, documento o acudiente..."
+               v-model="search"
+               type="search"
+               class="input h-10 pl-10"
+               maxlength="80"
+              placeholder="Buscar por estudiante o documento..."
               aria-label="Buscar estudiantes"
             />
           </div>
-          <BaseButton variant="outline" icon="person_add" @click="openCreate">Nueva inscripción</BaseButton>
+           <select v-model="stage" class="select sm:w-52" aria-label="Filtrar por etapa">
+             <option value="">Todas las etapas</option>
+             <option v-for="(label, key) in stageLabels" :key="key" :value="key">{{ label }}</option>
+           </select>
+           <BaseButton variant="outline" icon="refresh" @click="loadList">Actualizar</BaseButton>
         </div>
       </div>
 
-      <div v-if="paginated.length" class="overflow-x-auto">
+      <p v-if="listError" role="alert" class="p-4 text-sm text-error">{{ listError }}</p>
+      <p v-else-if="loading" role="status" class="p-4 text-sm text-on-surface-variant">Cargando registros…</p>
+      <div v-else-if="items.length" class="overflow-x-auto">
         <table class="data-table">
           <thead>
             <tr>
               <th>Estudiante</th>
               <th>Documento</th>
-              <th class="hidden md:table-cell">Acudiente</th>
-              <th class="hidden lg:table-cell">Correo del acudiente</th>
-              <th class="hidden sm:table-cell">Inscripción</th>
+              <th class="hidden md:table-cell">Vigencia</th>
+              <th class="hidden sm:table-cell">Etapa</th>
               <th class="text-right">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="student in paginated" :key="student.estudianteId">
+            <tr v-for="student in items" :key="student.per_codigo">
               <td>
                 <button type="button" class="group flex items-center gap-2.5 text-left" @click="openDetail(student)">
                   <Avatar :name="fullName(student)" :size="36" />
@@ -311,25 +426,17 @@ onMounted(openFromQuery)
                     <p class="truncate text-[12.5px] font-semibold text-on-surface transition group-hover:text-primary">
                       {{ fullName(student) }}
                     </p>
-                    <p class="mt-0.5 text-[10px] text-on-surface-variant">ID {{ student.estudianteId }}</p>
+                    <p class="mt-0.5 text-[10px] text-on-surface-variant">ID {{ student.per_codigo }}</p>
                   </div>
                 </button>
               </td>
               <td>
                 <span class="inline-flex rounded-lg bg-surface-low px-2 py-1 text-[11px] font-semibold text-on-surface">
-                  {{ documentShort(student.tipoDocumento) }} {{ student.documento }}
+                  {{ documentShort(student.per_tipoidentificacion) }} {{ student.per_identificacion ?? '—' }}
                 </span>
               </td>
-              <td class="hidden md:table-cell">
-                <p class="text-[11.5px] font-medium text-on-surface">{{ student.guardianNombre }}</p>
-                <p class="mt-0.5 text-[9.5px] text-on-surface-variant">{{ student.guardianParentesco }}</p>
-              </td>
-              <td class="hidden lg:table-cell">
-                <p class="text-[11px] text-on-surface-variant">{{ student.guardianCorreo }}</p>
-              </td>
-              <td class="hidden sm:table-cell">
-                <p class="text-[11px] text-on-surface-variant">{{ formatEnrolledAt(student.createdAt) }}</p>
-              </td>
+              <td class="hidden md:table-cell">{{ year }}</td>
+              <td class="hidden sm:table-cell">{{ stageLabels[student.etapa] }}</td>
               <td>
                 <div class="flex items-center justify-end">
                   <button
@@ -348,24 +455,22 @@ onMounted(openFromQuery)
       </div>
 
       <EmptyState
-        v-else
+        v-else-if="!loading && !listError"
         icon="group_add"
-        title="Aún no hay estudiantes en esta sesión"
-        :description="search
-          ? 'No encontramos coincidencias. Prueba con otro nombre, documento o acudiente.'
-          : 'Inscribe el primer estudiante con su acudiente principal para verlo aquí.'"
+        title="Sin registros para este filtro"
+        description="Prueba otra etapa o búsqueda; solo se muestran registros disponibles en el servidor."
       >
-        <BaseButton icon="person_add" @click="openCreate">Inscribir estudiante</BaseButton>
+        <BaseButton icon="person_add" @click="openCreate">Crear registro inicial</BaseButton>
       </EmptyState>
 
       <div
-        v-if="filtered.length"
+        v-if="total > 0 && !listError"
         class="flex flex-col gap-3 border-t border-outline-variant/50 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5"
       >
         <p class="text-[10.5px] text-on-surface-variant">
           Mostrando
-          <span class="font-semibold text-on-surface">{{ (page - 1) * pageSize + 1 }}–{{ Math.min(page * pageSize, filtered.length) }}</span>
-          de <span class="font-semibold text-on-surface">{{ filtered.length }}</span> estudiantes
+           <span class="font-semibold text-on-surface">{{ (page - 1) * 25 + 1 }}–{{ Math.min(page * 25, total) }}</span>
+           de <span class="font-semibold text-on-surface">{{ total }}</span> registros
         </p>
         <div class="flex items-center gap-1">
           <button
@@ -399,8 +504,8 @@ onMounted(openFromQuery)
 
     <BaseModal
       v-model="modalOpen"
-      title="Inscribir estudiante"
-      description="Crea en una sola operación el perfil del estudiante y el de su acudiente principal."
+      title="Crear registro inicial"
+      description="Crea las personas y vínculos; la inscripción se completa posteriormente."
       size="xl"
       :close-on-backdrop="!registering"
     >
@@ -501,20 +606,40 @@ onMounted(openFromQuery)
             </div>
           </div>
         </section>
+        <section class="border-t border-outline-variant/50 pt-5">
+          <label class="flex items-center gap-2 text-sm font-semibold">
+            <input v-model="form.secondParent" type="checkbox" /> Agregar segundo padre o madre
+          </label>
+          <p class="mb-3 text-xs text-on-surface-variant">Opcional. Sus datos de inscripción los completa desde su propia cuenta.</p>
+          <div v-if="form.secondParent" class="grid gap-4 sm:grid-cols-2">
+            <div><label class="label" for="second-name">Nombres *</label><input id="second-name" v-model="form.secondParentName" class="input" maxlength="150" required /></div>
+            <div><label class="label" for="second-lastname">Primer apellido *</label><input id="second-lastname" v-model="form.secondParentLastName" class="input" maxlength="130" required /></div>
+            <div class="grid grid-cols-2 gap-3">
+              <div><label class="label" for="second-doc-type">Tipo de documento *</label>
+                <select id="second-doc-type" v-model.number="form.secondParentDocumentType" class="select" required>
+                  <option :value="null" disabled>Selecciona</option>
+                  <option v-for="type in documentTypes" :key="type.code" :value="type.code">{{ type.short }}</option>
+                </select>
+              </div>
+              <div><label class="label" for="second-document">Número *</label><input id="second-document" v-model="form.secondParentDocument" class="input" maxlength="30" required /></div>
+            </div>
+            <div><label class="label" for="second-email">Correo electrónico *</label><input id="second-email" v-model="form.secondParentEmail" type="email" class="input" maxlength="180" required /></div>
+          </div>
+        </section>
       </form>
 
       <template #footer>
         <BaseButton variant="ghost" :disabled="registering" @click="modalOpen = false">Cancelar</BaseButton>
         <BaseButton type="submit" form="enrollment-form" icon="check" :loading="registering">
-          {{ registering ? 'Inscribiendo...' : 'Inscribir estudiante' }}
+          {{ registering ? 'Guardando...' : 'Crear registro inicial' }}
         </BaseButton>
       </template>
     </BaseModal>
 
     <BaseModal
       v-model="detailOpen"
-      title="Detalle de la inscripción"
-      description="Datos creados en el backend durante esta sesión."
+      title="Detalle del registro"
+      description="Estado consultado en la vigencia del servidor."
       size="lg"
     >
       <div v-if="selectedStudent" class="space-y-5">
@@ -523,38 +648,69 @@ onMounted(openFromQuery)
           <div class="min-w-0">
             <p class="text-base font-semibold text-on-surface">{{ fullName(selectedStudent) }}</p>
             <p class="text-[11px] text-on-surface-variant">
-              {{ documentLabel(selectedStudent.tipoDocumento) }} {{ selectedStudent.documento }}
+              {{ documentLabel(selectedStudent.per_tipoidentificacion) }} {{ selectedStudent.per_identificacion }}
             </p>
           </div>
-          <BaseBadge tone="success" dot class="ml-auto">Inscrito</BaseBadge>
+          <span class="ml-auto text-xs font-semibold text-primary">{{ stageLabels[selectedStudent.etapa] }}</span>
         </div>
 
         <dl class="grid grid-cols-1 gap-3 sm:grid-cols-2">
           <div class="rounded-xl bg-surface-low/60 p-3">
             <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">ID de persona</dt>
-            <dd class="mt-1 break-all text-[12px] font-medium text-on-surface">{{ selectedStudent.estudianteId }}</dd>
+            <dd class="mt-1 break-all text-[12px] font-medium text-on-surface">{{ selectedStudent.per_codigo }}</dd>
           </div>
           <div class="rounded-xl bg-surface-low/60 p-3">
-            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Inscripción</dt>
-            <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ formatEnrolledAt(selectedStudent.createdAt) }}</dd>
+            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Vigencia</dt>
+            <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ year }}</dd>
           </div>
           <div class="rounded-xl bg-surface-low/60 p-3">
-            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Acudiente principal</dt>
-            <dd class="mt-1 text-[12px] font-medium text-on-surface">
-              {{ selectedStudent.guardianNombre }} · {{ selectedStudent.guardianParentesco }}
-            </dd>
+            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Etapa</dt>
+            <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ stageLabels[selectedStudent.etapa] }}</dd>
           </div>
           <div class="rounded-xl bg-surface-low/60 p-3">
-            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Correo del acudiente</dt>
-            <dd class="mt-1 break-all text-[12px] font-medium text-on-surface">{{ selectedStudent.guardianCorreo }}</dd>
+            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Grupo asignado</dt>
+            <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ selectedStudent.grupo_id ?? 'Sin asignar' }}</dd>
           </div>
         </dl>
 
-        <p class="flex items-start gap-2 rounded-xl bg-info-soft/60 p-3 text-[10.5px] leading-4 text-on-surface-variant">
-          <AppIcon name="mail" :size="15" class="mt-0.5 shrink-0 text-info" />
-          El estudiante y el acudiente pueden iniciar sesión con su número de documento. El código de
-          seis dígitos llega al correo del acudiente.
-        </p>
+        <section class="rounded-xl bg-surface-low/60 p-4">
+          <h3 class="mb-2 text-sm font-semibold">Revisión escolar · Administrador</h3>
+          <p v-if="reviewError" role="alert" class="mb-2 text-xs text-error">{{ reviewError }}</p>
+          <template v-if="review">
+            <p class="mb-2 text-xs">Inscripción: {{ review.inscripcion ?? 'Sin decisión' }} · Prematrícula: {{ review.prematricula ?? 'Sin decisión' }}</p>
+            <p v-if="review.estado?.eni_estado === 1" class="mb-2 text-xs">Faltantes preliminares: {{ review.faltantes_inscripcion_preliminares.join(', ') || 'Ninguno detectado' }}.</p>
+            <template v-if="review.estado?.eni_estadoproceso === 1 && [1, 2].includes(review.estado?.eni_estado ?? 0)">
+              <label class="label" for="review-action">Decisión</label>
+              <select id="review-action" v-model="reviewAction" class="select mb-2">
+                <template v-if="review.estado?.eni_estado === 1">
+                  <option value="validar_inscripcion">Validar inscripción</option>
+                  <option value="rechazar_inscripcion">Rechazar inscripción</option>
+                </template>
+                <template v-else>
+                  <option value="validar_prematricula">Validar prematrícula</option>
+                  <option value="rechazar_prematricula">Rechazar prematrícula</option>
+                  <option value="asignar_grupo">Asignar grado y grupo · matricular</option>
+                </template>
+              </select>
+              <template v-if="reviewAction.startsWith('rechazar_')">
+                <label class="label" for="review-reason">Motivo del rechazo</label>
+                <textarea id="review-reason" v-model="reviewReason" class="input mb-2" maxlength="1000" />
+              </template>
+              <template v-if="reviewAction === 'asignar_grupo'">
+                <label class="label" for="review-group">Grado y grupo activos</label>
+                <select id="review-group" v-model="reviewGroup" class="select mb-2">
+                  <option value="">Seleccionar grupo</option>
+                  <option v-for="group in review.grupos" :key="group.gru_codigo" :value="group.gru_codigo">
+                    Grado {{ group.gru_grado }} · {{ group.gru_nombre }}
+                  </option>
+                </select>
+              </template>
+              <BaseButton :disabled="reviewBusy" :loading="reviewBusy" @click="submitReview">Registrar decisión</BaseButton>
+            </template>
+            <p v-else class="text-xs text-on-surface-variant">Solo se revisan etapas finalizadas por la familia.</p>
+          </template>
+          <p v-else-if="!reviewError" class="text-xs">Cargando revisión…</p>
+        </section>
       </div>
       <template #footer>
         <BaseButton variant="ghost" @click="detailOpen = false">Cerrar</BaseButton>

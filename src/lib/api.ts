@@ -203,6 +203,133 @@ export function registerEnrollment(data: EnrollmentPayload): Promise<EnrollmentR
   return api('/altainscripcion', { method: 'POST', body: JSON.stringify(data) })
 }
 
+export type EnrollmentStage = 'registro_inicial' | 'inscrito' | 'prematriculado' | 'matriculado' | 'por_verificar'
+
+export interface EnrollmentListItem {
+  per_codigo: string
+  per_nombre: string | null
+  per_segundonombre: string | null
+  per_primerapellido: string | null
+  per_segundoapellido: string | null
+  per_identificacion: string | null
+  per_tipoidentificacion: number | null
+  eni_estado: number | null
+  eni_estadoproceso: number | null
+  grupo_id: string | null
+  etapa: EnrollmentStage
+}
+
+export interface EnrollmentList {
+  vigencia: number | null
+  data: EnrollmentListItem[]
+  current_page: number
+  last_page: number
+  total: number
+}
+
+export function listEnrollments(params: { page?: number; estado?: EnrollmentStage; q?: string; vigencia?: number } = {}): Promise<EnrollmentList> {
+  const query = new URLSearchParams()
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') query.set(key, String(value))
+  }
+  return api(`/listadoinscripciones?${query}`)
+}
+
+export interface EnrollmentCalendar {
+  ama_vigencia: number
+  ama_estado: number
+  ama_fechaapertura: string | null
+}
+
+export function listEnrollmentCalendars(): Promise<{ vigencias: EnrollmentCalendar[] }> {
+  return api('/vigenciasmatricula')
+}
+
+export function changeEnrollmentCalendar(vigencia: number, accion: 'abrir' | 'cerrar'): Promise<{ vigencia: number; abierta: boolean }> {
+  return api('/vigenciasmatricula', { method: 'POST', body: JSON.stringify({ vigencia, accion }) })
+}
+
+export interface ApplicantFile {
+  vigencia: number | null
+  vigencia_abierta: boolean
+  edicion_habilitada: boolean
+  motivo_bloqueo: string | null
+  persona: MyPersonData | null
+  datos_basicos: MyBasicData | null
+  inscripcion: Record<string, string | number | null> | null
+  estado: { eni_estado: number; eni_estadoproceso: number } | null
+  matricula: Record<string, unknown> | null
+  diagnostico_registrado: boolean | null
+  faltantes_inscripcion_preliminares: string[]
+}
+
+export function getApplicantFile(id: string): Promise<ApplicantFile> {
+  return api(`/expedienteaspirante?${new URLSearchParams({ estudiante_id: id })}`)
+}
+
+export function updateApplicantFile(id: string, patch: Record<string, string | number | null>): Promise<{ updated: boolean }> {
+  return api('/expedienteaspirante', { method: 'PATCH', body: JSON.stringify({ estudiante_id: id, ...patch }) })
+}
+
+export interface ParentEnrollmentData {
+  dpa_vive: string | null
+  dpa_cargo: string | null
+  dpa_empresa: string | null
+  dpa_direccionoficina: string | null
+  dpa_telefonooficina: string | null
+  dpa_niveleducativo: string | null
+}
+
+export function getParentEnrollment(): Promise<ParentEnrollmentData | null> {
+  return api('/misdatospadre')
+}
+
+export function updateParentEnrollment(patch: Record<string, string | number | null>): Promise<{ updated: boolean }> {
+  return api('/misdatospadre', { method: 'PATCH', body: JSON.stringify(patch) })
+}
+
+export function getMarriageDeclaration(id: string): Promise<{ matrimonio_aplica: boolean | null; vigencia: number }> {
+  return api(`/misdatospadre?${new URLSearchParams({ estudiante_id: id })}`)
+}
+
+export function declareMarriageNotApplicable(id: string): Promise<{ matrimonio_aplica: boolean }> {
+  return api('/misdatospadre', { method: 'PATCH', body: JSON.stringify({ estudiante_id: id, matrimonio_aplica: false }) })
+}
+
+export type EnrollmentReviewAction = 'validar_inscripcion' | 'rechazar_inscripcion' | 'validar_prematricula' | 'rechazar_prematricula' | 'asignar_grupo'
+export interface EnrollmentReview {
+  vigencia: number
+  estado: { eni_estado: number; eni_estadoproceso: number } | null
+  inscripcion: string | null
+  prematricula: string | null
+  faltantes_inscripcion_preliminares: string[]
+  grupos: { gru_codigo: string; gru_grado: string; gru_nombre: string }[]
+}
+
+export function getEnrollmentReview(id: string): Promise<EnrollmentReview> {
+  return api(`/revisioninscripciones?${new URLSearchParams({ estudiante_id: id })}`)
+}
+
+export function reviewEnrollment(data: {
+  estudiante_id: string
+  accion: EnrollmentReviewAction
+  motivo?: string
+  grado_id?: string
+  grupo_id?: string
+}): Promise<{ updated: boolean }> {
+  return api('/revisioninscripciones', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export type MedicalData = Record<string, string | number | null> | null
+
+export function getMedicalRecord(id: string): Promise<MedicalData> {
+  return api(`/fichamedicaaspirante?${new URLSearchParams({ estudiante_id: id })}`)
+}
+
+export function updateMedicalRecord(id: string, patch: Record<string, string | number | null>): Promise<{ updated: boolean }> {
+  return api('/fichamedicaaspirante', { method: 'PATCH', body: JSON.stringify({ estudiante_id: id, ...patch }) })
+}
+
 export function logout(): Promise<void> {
   return api('/salir', { method: 'POST' })
 }

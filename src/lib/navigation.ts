@@ -126,7 +126,10 @@ export const portalNavByAccountRole: Record<'student' | 'guardian', NavGroup[]> 
     },
     {
       label: 'Cuenta',
-      items: [{ label: 'Mi perfil', to: '/portal/perfil', icon: 'person' }],
+      items: [
+        { label: 'Mi perfil', to: '/portal/perfil', icon: 'person' },
+        { label: 'Mis datos de inscripción', to: '/portal/inscripcion', icon: 'assignment' },
+      ],
     },
   ],
   guardian: [
@@ -152,6 +155,7 @@ export const portalNavByAccountRole: Record<'student' | 'guardian', NavGroup[]> 
       items: [
         { label: 'Estado de cuenta', to: '/portal/finanzas', icon: 'payments' },
         { label: 'Mi perfil', to: '/portal/perfil', icon: 'person' },
+        { label: 'Proceso de inscripción', to: '/portal/inscripcion', icon: 'assignment' },
       ],
     },
   ],
@@ -163,11 +167,13 @@ export const portalMobileNavByAccountRole: Record<'student' | 'guardian', NavIte
     { label: 'Notas', to: '/portal/calificaciones', icon: 'grade' },
     { label: 'Tareas', to: '/portal/tareas', icon: 'assignment' },
     { label: 'Perfil', to: '/portal/perfil', icon: 'person' },
+    { label: 'Inscripción', to: '/portal/inscripcion', icon: 'assignment' },
   ],
   guardian: [
     { label: 'Inicio', to: '/portal', icon: 'space_dashboard' },
     { label: 'Notas', to: '/portal/calificaciones', icon: 'grade' },
     { label: 'Tareas', to: '/portal/tareas', icon: 'assignment' },
     { label: 'Perfil', to: '/portal/perfil', icon: 'person' },
+    { label: 'Inscripción', to: '/portal/inscripcion', icon: 'assignment' },
   ],
 }
