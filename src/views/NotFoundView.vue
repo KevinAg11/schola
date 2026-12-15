@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router'
 import { homeFor, session } from '@/stores/session'
+import { branding, resolveLogoSrc } from '@/lib/branding'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
@@ -25,11 +26,12 @@ function goBack() {
 
     <div class="relative z-10 w-full max-w-4xl">
       <div class="mb-8 flex items-center justify-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-[14px] bg-primary text-white shadow-sm">
-          <AppIcon name="school" :size="24" filled />
+        <div class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-[14px] shadow-sm" :class="resolveLogoSrc(branding.logoUrl) ? 'bg-white border border-outline-variant/40' : 'bg-primary text-white'">
+          <img v-if="resolveLogoSrc(branding.logoUrl)" :src="resolveLogoSrc(branding.logoUrl)!" alt="Logo institucional" class="h-full w-full object-contain p-1" />
+          <AppIcon v-else name="school" :size="24" filled />
         </div>
         <div>
-          <p class="font-display text-[26px] font-semibold leading-none text-on-surface">Schola</p>
+          <p class="font-display text-[26px] font-semibold leading-none text-on-surface">Schola-Web</p>
           <p class="mt-0.5 text-[10px] font-medium uppercase tracking-[0.14em] text-on-surface-variant">Sistema escolar</p>
         </div>
       </div>
@@ -83,7 +85,7 @@ function goBack() {
 
           <div class="gradient-primary hero-pattern relative hidden flex-col justify-between p-8 text-white md:flex">
             <div class="flex items-center justify-between">
-              <span class="rounded-full bg-white/15 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-white/85">Schola</span>
+              <span class="rounded-full bg-white/15 px-3 py-1 text-[9.5px] font-semibold uppercase tracking-[0.1em] text-white/85">Schola-Web</span>
               <AppIcon name="auto_awesome" :size="20" class="text-white/60" />
             </div>
             <div class="relative py-10">
@@ -105,7 +107,7 @@ function goBack() {
       </div>
 
       <p class="mt-6 text-center text-[10px] text-on-surface-variant">
-        © {{ new Date().getFullYear() }} Schola · Sistema escolar
+        © {{ new Date().getFullYear() }} Schola-Web · Sistema escolar
       </p>
     </div>
   </div>

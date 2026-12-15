@@ -5,6 +5,7 @@ import { ApiError, getIdentity, loginAdmin, logout, prepareSession, requestCode,
 import { documentTypes } from '@/lib/documents'
 import { homeFor, setIdentity } from '@/stores/session'
 import { useDemoStore } from '@/stores/demo'
+import { branding, resolveLogoSrc } from '@/lib/branding'
 import AppIcon from '@/components/ui/AppIcon.vue'
 
 const router = useRouter()
@@ -118,11 +119,12 @@ function switchMode(mode: 'code' | 'admin') {
       <div class="pointer-events-none absolute -bottom-32 -left-20 h-80 w-80 rounded-full bg-white/[0.04]" />
 
       <div class="relative z-10 flex items-center gap-3">
-        <div class="flex h-11 w-11 items-center justify-center rounded-[14px] bg-white text-primary shadow-lg">
-          <AppIcon name="school" :size="24" filled />
+        <div class="flex h-11 w-11 items-center justify-center overflow-hidden rounded-[14px] shadow-lg" :class="resolveLogoSrc(branding.logoUrl) ? 'bg-white' : 'bg-white text-primary'">
+          <img v-if="resolveLogoSrc(branding.logoUrl)" :src="resolveLogoSrc(branding.logoUrl)!" alt="Logo institucional" class="h-full w-full object-contain p-1" />
+          <AppIcon v-else name="school" :size="24" filled />
         </div>
         <div>
-          <p class="font-display text-[28px] font-semibold leading-none">Schola</p>
+          <p class="font-display text-[28px] font-semibold leading-none">Schola-Web</p>
           <p class="mt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white/60">Sistema escolar</p>
         </div>
       </div>
@@ -176,10 +178,11 @@ function switchMode(mode: 'code' | 'admin') {
     <section class="relative flex min-h-screen flex-col bg-white">
       <div class="flex items-center justify-between border-b border-outline-variant/40 px-5 py-4 lg:hidden">
         <div class="flex items-center gap-2.5">
-          <div class="gradient-primary flex h-9 w-9 items-center justify-center rounded-xl text-white">
-            <AppIcon name="school" :size="20" filled />
+          <div class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-xl" :class="resolveLogoSrc(branding.logoUrl) ? 'bg-white border border-outline-variant/40' : 'gradient-primary text-white'">
+            <img v-if="resolveLogoSrc(branding.logoUrl)" :src="resolveLogoSrc(branding.logoUrl)!" alt="Logo institucional" class="h-full w-full object-contain p-1" />
+            <AppIcon v-else name="school" :size="20" filled />
           </div>
-          <span class="font-display text-xl font-semibold text-on-surface">Schola</span>
+          <span class="font-display text-xl font-semibold text-on-surface">Schola-Web</span>
         </div>
         <span class="inline-flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-1 text-[9px] font-bold uppercase tracking-[0.1em] text-success">
           <AppIcon name="lock" :size="11" /> Seguro
@@ -193,7 +196,7 @@ function switchMode(mode: 'code' | 'admin') {
               <AppIcon name="waving_hand" :size="24" />
             </div>
             <p class="text-[11px] font-semibold uppercase tracking-[0.12em] text-primary">Bienvenido de nuevo</p>
-            <h2 class="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.035em] text-on-surface">Ingresa a Schola</h2>
+            <h2 class="mt-2 text-[30px] font-semibold leading-tight tracking-[-0.035em] text-on-surface">Ingresa a Schola-Web</h2>
             <p class="mt-2 text-sm leading-6 text-on-surface-variant">
               Accede con un código enviado a tu correo. La contraseña es solo para la administración.
             </p>
@@ -268,8 +271,8 @@ function switchMode(mode: 'code' | 'admin') {
               class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-sm transition hover:bg-primary-container focus-visible:ring-4 focus-visible:ring-primary/20 disabled:opacity-60"
               :disabled="loading"
             >
-              <AppIcon v-if="loading" name="progress_activity" :size="18" class="animate-spin" />
-              {{ loading ? 'Procesando...' : challengeId ? 'Verificar código' : 'Solicitar código' }}
+              <span v-if="loading" class="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white"></span>
+              {{ challengeId ? 'Verificar código' : 'Solicitar código' }}
             </button>
           </form>
 
@@ -321,13 +324,13 @@ function switchMode(mode: 'code' | 'admin') {
               class="flex h-11 w-full items-center justify-center gap-2 rounded-full bg-primary text-sm font-semibold text-white shadow-sm transition hover:bg-primary-container focus-visible:ring-4 focus-visible:ring-primary/20 disabled:opacity-60"
               :disabled="loading"
             >
-              <AppIcon v-if="loading" name="progress_activity" :size="18" class="animate-spin" />
+              <span v-if="loading" class="h-4 w-4 animate-spin rounded-full border-2 border-white/35 border-t-white"></span>
               <AppIcon v-else name="login" :size="18" />
-              {{ loading ? 'Ingresando...' : 'Ingresar como administrador' }}
+              Ingresar como administrador
             </button>
           </form>
 
-          <p class="mt-8 text-center text-[10.5px] text-outline">© 2026 Schola · Sistema escolar</p>
+          <p class="mt-8 text-center text-[10.5px] text-outline">© 2026 Schola-Web-Web · Sistema escolar</p>
         </div>
       </div>
     </section>

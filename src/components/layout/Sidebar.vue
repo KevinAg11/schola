@@ -7,6 +7,7 @@ import { homeFor, session, setIdentity } from '@/stores/session'
 import { clearAccount, displayName, role as accountRole, roleLabel } from '@/stores/account'
 import { clearEnrolledStudents } from '@/stores/students'
 import { navByRole, portalNavByAccountRole } from '@/lib/navigation'
+import { branding, resolveLogoSrc } from '@/lib/branding'
 import AppIcon from '@/components/ui/AppIcon.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 
@@ -66,11 +67,12 @@ function goToSettings() {
   >
     <div class="flex items-center justify-between gap-3 px-5 pb-4 pt-5">
       <RouterLink :to="home" class="flex min-w-0 items-center gap-3" @click="closeSidebar">
-        <div class="gradient-primary flex h-10 w-10 shrink-0 items-center justify-center rounded-[13px] text-white shadow-sm">
-          <AppIcon name="school" :size="22" filled />
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-[13px] shadow-sm" :class="resolveLogoSrc(branding.logoUrl) ? 'bg-white border border-outline-variant/40' : 'gradient-primary text-white'">
+          <img v-if="resolveLogoSrc(branding.logoUrl)" :src="resolveLogoSrc(branding.logoUrl)!" alt="Logo institucional" class="h-full w-full object-contain p-1" />
+          <AppIcon v-else name="school" :size="22" filled />
         </div>
         <div class="min-w-0">
-          <p class="font-display text-[22px] font-semibold leading-none tracking-[-0.02em] text-on-surface">Schola</p>
+          <p class="font-display text-[22px] font-semibold leading-none tracking-[-0.02em] text-on-surface">Schola-Web</p>
           <p class="mt-1 truncate text-[10px] font-medium uppercase tracking-[0.1em] text-on-surface-variant">
             Sistema escolar
           </p>
@@ -104,7 +106,7 @@ function goToSettings() {
           <AppIcon name="account_balance" :size="18" />
         </div>
         <div class="min-w-0">
-          <p class="truncate text-[12px] font-semibold text-on-surface">Schola</p>
+          <p class="truncate text-[12px] font-semibold text-on-surface">Schola-Web</p>
           <p class="text-[10px] text-on-surface-variant">Plataforma escolar</p>
         </div>
       </div>

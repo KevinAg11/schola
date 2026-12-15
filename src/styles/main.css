@@ -40,6 +40,14 @@
   --color-info: #3755c3;
   --color-info-soft: #e9edff;
 
+  /* Brand/gradient tokens (overridden at runtime by the visual theme) */
+  --brand-gradient-start: #00288e;
+  --brand-gradient-mid: #1e40af;
+  --brand-gradient-end: #3755c3;
+  --brand-glow-a: #c7c3fe;
+  --brand-glow-b: #4edea3;
+  --brand-selection: #c7c3fe;
+
   --radius-4xl: 2rem;
   --shadow-card: 0 1px 2px rgba(20, 27, 43, 0.04), 0 8px 24px rgba(20, 27, 43, 0.05);
   --shadow-float: 0 18px 48px rgba(20, 27, 43, 0.16);
@@ -72,8 +80,8 @@
   }
 
   ::selection {
-    background: #c7c3fe;
-    color: #141b2b;
+    background: var(--brand-selection);
+    color: var(--color-on-surface);
   }
 
   .material-symbols-outlined {
@@ -184,21 +192,21 @@
 
   .gradient-primary {
     background-image:
-      radial-gradient(circle at 88% 10%, rgba(199, 195, 254, 0.34), transparent 34%),
-      radial-gradient(circle at 8% 90%, rgba(78, 222, 163, 0.16), transparent 34%),
-      linear-gradient(135deg, #00288e 0%, #1e40af 58%, #3755c3 100%);
-    background-color: #00288e;
+      radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--brand-glow-a) 34%, transparent), transparent 34%),
+      radial-gradient(circle at 8% 90%, color-mix(in srgb, var(--brand-glow-b) 18%, transparent), transparent 34%),
+      linear-gradient(135deg, var(--brand-gradient-start) 0%, var(--brand-gradient-mid) 58%, var(--brand-gradient-end) 100%);
+    background-color: var(--color-primary);
   }
 
   .hero-pattern {
     background-image:
       linear-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px),
       linear-gradient(90deg, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
-      radial-gradient(circle at 88% 10%, rgba(199, 195, 254, 0.34), transparent 34%),
-      radial-gradient(circle at 8% 90%, rgba(78, 222, 163, 0.16), transparent 34%),
-      linear-gradient(135deg, #00288e 0%, #1e40af 58%, #3755c3 100%);
+      radial-gradient(circle at 88% 10%, color-mix(in srgb, var(--brand-glow-a) 34%, transparent), transparent 34%),
+      radial-gradient(circle at 8% 90%, color-mix(in srgb, var(--brand-glow-b) 18%, transparent), transparent 34%),
+      linear-gradient(135deg, var(--brand-gradient-start) 0%, var(--brand-gradient-mid) 58%, var(--brand-gradient-end) 100%);
     background-size: 34px 34px, 34px 34px, auto, auto, auto;
-    background-color: #00288e;
+    background-color: var(--color-primary);
   }
 
   .glass-panel {

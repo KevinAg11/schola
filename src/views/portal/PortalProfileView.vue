@@ -239,7 +239,7 @@ onMounted(() => {
               <div>
                 <p class="text-[15px] font-semibold text-on-surface">Datos personales</p>
                 <p class="mt-1 text-xs text-on-surface-variant">
-                  Información registrada en tu cuenta de Schola.
+                  Información registrada en tu cuenta de Schola-Web.
                 </p>
               </div>
               <BaseBadge tone="success" dot>Verificado</BaseBadge>

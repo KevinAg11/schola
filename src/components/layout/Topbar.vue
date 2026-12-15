@@ -6,6 +6,7 @@ import AppIcon from '@/components/ui/AppIcon.vue'
 import Avatar from '@/components/ui/Avatar.vue'
 import { logout as logoutApi } from '@/lib/api'
 import { homeFor, isPortalRole, session, setIdentity } from '@/stores/session'
+import { branding, resolveLogoSrc } from '@/lib/branding'
 import {
   clearAccount,
   displayName,
@@ -22,7 +23,7 @@ const { state, openSidebar, closePanels, endSession, toggleNotifications, toggle
 const search = ref('')
 
 const anyPanelOpen = computed(() => state.notificationsOpen || state.userMenuOpen)
-const pageTitle = computed(() => (route.meta.title as string) || 'Schola')
+const pageTitle = computed(() => (route.meta.title as string) || 'Schola-Web')
 const section = computed(() => (route.meta.section as string) || '')
 const realSession = computed(() => Boolean(session.identity))
 const isPortal = computed(() => realSession.value && isPortalRole())
@@ -91,10 +92,11 @@ async function logout() {
         </button>
 
         <RouterLink :to="home" class="flex items-center gap-2 lg:hidden">
-          <div class="gradient-primary flex h-8 w-8 items-center justify-center rounded-[10px] text-white">
-            <AppIcon name="school" :size="18" filled />
+          <div class="flex h-8 w-8 items-center justify-center overflow-hidden rounded-[10px]" :class="resolveLogoSrc(branding.logoUrl) ? 'bg-white border border-outline-variant/40' : 'gradient-primary text-white'">
+            <img v-if="resolveLogoSrc(branding.logoUrl)" :src="resolveLogoSrc(branding.logoUrl)!" alt="Logo institucional" class="h-full w-full object-contain p-0.5" />
+            <AppIcon v-else name="school" :size="18" filled />
           </div>
-          <span class="font-display text-lg font-semibold text-on-surface">Schola</span>
+          <span class="font-display text-lg font-semibold text-on-surface">Schola-Web</span>
         </RouterLink>
 
         <div class="hidden min-w-0 items-center gap-2 text-[12px] lg:flex">
@@ -190,7 +192,7 @@ async function logout() {
                   <AppIcon name="settings" :size="18" />
                   Preferencias
                 </button>
-                <button class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12px] text-on-surface-variant transition hover:bg-surface-low hover:text-on-surface" @click="showToast('Centro de ayuda', 'Documentación y soporte de Schola.', 'info')">
+                <button class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-[12px] text-on-surface-variant transition hover:bg-surface-low hover:text-on-surface" @click="showToast('Centro de ayuda', 'Documentación y soporte de Schola-Web.', 'info')">
                   <AppIcon name="help" :size="18" />
                   Centro de ayuda
                 </button>

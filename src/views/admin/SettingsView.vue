@@ -1,6 +1,17 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref, watch } from 'vue'
 import { useDemoStore } from '@/stores/demo'
+import { deleteInstitutionLogo, getVisualSettings, updateVisualSettings, uploadInstitutionLogo } from '@/lib/api'
+import {
+  DEFAULT_THEME,
+  THEME_GROUPS,
+  applyTheme,
+  cacheTheme,
+  normalizeHex,
+  sanitizeTheme,
+  type ThemeSettings,
+} from '@/lib/theme'
+import { branding, resolveLogoSrc, setLogoUrl } from '@/lib/branding'
 import PageHeader from '@/components/ui/PageHeader.vue'
 import BaseButton from '@/components/ui/BaseButton.vue'
 import BaseCard from '@/components/ui/BaseCard.vue'
@@ -12,6 +23,7 @@ const { showToast } = useDemoStore()
 const tabs = [
   { id: 'institucion', label: 'Institución', icon: 'domain' },
   { id: 'academico', label: 'Académico', icon: 'school' },
+  { id: 'apariencia', label: 'Apariencia', icon: 'palette' },
   { id: 'usuarios', label: 'Usuarios y roles', icon: 'manage_accounts' },
   { id: 'notificaciones', label: 'Notificaciones', icon: 'notifications' },
   { id: 'seguridad', label: 'Seguridad', icon: 'shield' },
@@ -19,6 +31,133 @@ const tabs = [
 
 const tab = ref<(typeof tabs)[number]['id']>('institucion')
 const saving = ref(false)
+const themeSaving = ref(false)
+const themeLoading = ref(false)
+const themeLoaded = ref(false)
+const themeCanEdit = ref(true)
+const logoSaving = ref(false)
+const logoInput = ref<HTMLInputElement | null>(null)
+
+const visual = reactive<ThemeSettings>({ ...DEFAULT_THEME })
+const originalVisual = reactive<ThemeSettings>({ ...DEFAULT_THEME })
+
+const hasEyeDropper = typeof window !== 'undefined' && 'EyeDropper' in window
+const logoSrc = () => resolveLogoSrc(branding.logoUrl)
+
+function applyVisualPreview() {
+  applyTheme(sanitizeTheme(visual))
+}
+
+function normalizeGroup(key: keyof ThemeSettings) {
+  const n = normalizeHex(visual[key])
+  if (n) visual[key] = n
+}
+
+async function loadVisualSettings() {
+  themeLoading.value = true
+  try {
+    const res = await getVisualSettings()
+    const theme = sanitizeTheme(res.theme)
+    Object.assign(visual, theme)
+    Object.assign(originalVisual, theme)
+    themeCanEdit.value = res.can_edit
+    applyTheme(theme)
+    cacheTheme(theme)
+    if (res.logo_url !== undefined) setLogoUrl(res.logo_url ?? null)
+  } catch {
+    // mantener valores por defecto/cache
+  } finally {
+    themeLoading.value = false
+    themeLoaded.value = true
+  }
+}
+
+onMounted(() => { if (!themeLoaded.value) void loadVisualSettings() })
+
+function triggerLogoUpload() {
+  logoInput.value?.click()
+}
+
+async function onLogoSelected(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+  logoSaving.value = true
+  try {
+    const res = await uploadInstitutionLogo(file)
+    setLogoUrl(res.logo_url ?? '/configuracionlogo')
+    showToast('Logo actualizado', 'El logo de la institución se guardó correctamente.', 'success')
+  } catch {
+    showToast('No se pudo subir el logo', 'Verifica el archivo (PNG, JPG, WEBP o SVG, máx. 2 MB) e inténtalo de nuevo.', 'error')
+  } finally {
+    logoSaving.value = false
+    input.value = ''
+  }
+}
+
+async function removeLogo() {
+  if (!branding.logoUrl) return
+  logoSaving.value = true
+  try {
+    await deleteInstitutionLogo()
+    setLogoUrl(null)
+    showToast('Logo eliminado', 'Se quitó el logo de la institución.', 'success')
+  } catch {
+    showToast('No se pudo eliminar', 'Inténtalo de nuevo.', 'error')
+  } finally {
+    logoSaving.value = false
+  }
+}
+
+watch(tab, (value) => {
+  if (value === 'apariencia' && !themeLoaded.value) void loadVisualSettings()
+})
+
+watch(visual, () => {
+  if (tab.value === 'apariencia') applyVisualPreview()
+}, { deep: true })
+
+async function pickColor(key: keyof ThemeSettings) {
+  const EyeDropperCtor = (window as unknown as { EyeDropper?: new () => { open: () => Promise<{ sRGBHex: string }> } }).EyeDropper
+  if (!EyeDropperCtor) return
+  try {
+    const eye = new EyeDropperCtor()
+    const result = await eye.open()
+    const hex = normalizeHex(result.sRGBHex)
+    if (hex) visual[key] = hex
+  } catch {
+    // cancelado por el usuario
+  }
+}
+
+async function saveVisualSettings() {
+  const theme = sanitizeTheme(visual)
+  Object.assign(visual, theme)
+  themeSaving.value = true
+  try {
+    const res = await updateVisualSettings(theme)
+    const saved = sanitizeTheme(res.theme)
+    Object.assign(visual, saved)
+    Object.assign(originalVisual, saved)
+    applyTheme(saved)
+    cacheTheme(saved)
+    showToast('Apariencia guardada', 'Los colores de la institución se actualizaron para todo el sistema.', 'success')
+  } catch {
+    showToast('No se pudo guardar', 'Revisa tu conexión o permisos e inténtalo de nuevo.', 'error')
+  } finally {
+    themeSaving.value = false
+  }
+}
+
+function resetVisualToDefaults() {
+  Object.assign(visual, { ...DEFAULT_THEME })
+  applyVisualPreview()
+}
+
+function discardVisualChanges() {
+  Object.assign(visual, { ...originalVisual })
+  applyVisualPreview()
+}
 
 const currentYear = new Date().getFullYear()
 
@@ -147,17 +286,21 @@ function notConnected(message: string) {
             <span class="text-[10.5px] text-outline">Sin configurar</span>
           </div>
 
-          <div class="mt-5 flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-low/40 p-4 sm:flex-row sm:items-center">
-            <div class="gradient-primary flex h-16 w-16 items-center justify-center rounded-2xl text-white">
-              <AppIcon name="school" :size="32" filled />
+                    <div class="mt-5 flex flex-col gap-4 rounded-2xl border border-outline-variant/50 bg-surface-low/40 p-4 sm:flex-row sm:items-center">
+            <div class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-outline-variant/40 bg-white">
+              <img v-if="logoSrc()" :src="logoSrc()!" alt="Logo institucional" class="h-full w-full object-contain p-1.5" />
+              <div v-else class="gradient-primary flex h-full w-full items-center justify-center text-white">
+                <AppIcon name="school" :size="32" filled />
+              </div>
             </div>
             <div class="min-w-0 flex-1">
-              <p class="text-[12.5px] font-semibold text-on-surface">Escudo institucional</p>
-              <p class="mt-0.5 text-[10.5px] text-on-surface-variant">PNG o SVG · mínimo 512 × 512 px</p>
+              <p class="text-[12.5px] font-semibold text-on-surface">Logo institucional</p>
+              <p class="mt-0.5 text-[10.5px] text-on-surface-variant">PNG, JPG, WEBP o SVG · máx. 2 MB. Se mostrará en el sistema.</p>
             </div>
-            <div class="flex gap-2">
-              <BaseButton variant="outline" size="sm" icon="upload" @click="notConnected('La carga de archivos aún no está conectada.')">Cambiar</BaseButton>
-              <BaseButton variant="ghost" size="sm" icon="delete" square aria-label="Eliminar escudo" @click="notConnected('La eliminación del escudo aún no está conectada.')" />
+            <div class="flex items-center gap-2">
+              <input ref="logoInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml" class="hidden" @change="onLogoSelected" />
+              <BaseButton variant="outline" size="sm" icon="upload" :loading="logoSaving" @click="triggerLogoUpload">Cambiar</BaseButton>
+              <BaseButton variant="ghost" size="sm" icon="delete" square aria-label="Eliminar logo" :disabled="!branding.logoUrl || logoSaving" @click="removeLogo" />
             </div>
           </div>
 
@@ -203,6 +346,120 @@ function notConnected(message: string) {
           <div class="mt-5 flex justify-end gap-2 border-t border-outline-variant/40 pt-4">
             <BaseButton variant="ghost" @click="saveSettings('la institución')">Descartar</BaseButton>
             <BaseButton icon="save" :loading="saving" @click="saveSettings('la institución')">Guardar información</BaseButton>
+          </div>
+        </BaseCard>
+
+        <!-- Apariencia -->
+        <BaseCard v-else-if="tab === 'apariencia'" padding="lg">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div>
+              <p class="text-[16px] font-semibold text-on-surface">Apariencia e identidad visual</p>
+              <p class="mt-1 text-xs text-on-surface-variant">Personaliza los colores de marca de la institución. Los cambios se aplican en todo el sistema.</p>
+            </div>
+            <span class="inline-flex items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-1 text-[10px] font-semibold text-primary">
+              <span class="h-1.5 w-1.5 rounded-full bg-primary" />
+              Vista previa en vivo
+            </span>
+          </div>
+
+          <div v-if="themeLoading" class="mt-5 space-y-3">
+            <div class="skeleton h-24 w-full" />
+            <div class="skeleton h-24 w-full" />
+            <div class="skeleton h-24 w-full" />
+          </div>
+
+          <div v-else class="mt-5 space-y-4">
+            <div
+              v-for="group in THEME_GROUPS"
+              :key="group.key"
+              class="rounded-2xl border border-outline-variant/60 p-4"
+            >
+              <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div class="flex min-w-0 items-start gap-3">
+                  <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface-low text-primary">
+                    <AppIcon :name="group.icon" :size="20" />
+                  </span>
+                  <div class="min-w-0">
+                    <p class="text-[13px] font-semibold text-on-surface">{{ group.label }}</p>
+                    <p class="mt-0.5 text-[10.5px] leading-4 text-on-surface-variant">{{ group.description }}</p>
+                    <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                      <span class="text-[9.5px] font-medium text-outline">Afecta a:</span>
+                      <span v-if="group.key === 'primary'" class="chip bg-primary-soft text-primary">botones</span>
+                      <span v-if="group.key === 'primary'" class="chip bg-surface-low text-on-surface-variant">menú activo</span>
+                      <span v-if="group.key === 'primary'" class="chip bg-surface-low text-on-surface-variant">gradientes</span>
+                      <span v-if="group.key === 'secondary'" class="chip bg-secondary-soft text-secondary">acentos</span>
+                      <span v-if="group.key === 'secondary'" class="chip bg-surface-low text-on-surface-variant">etiquetas</span>
+                      <span v-if="group.key === 'tertiary'" class="chip bg-tertiary-soft text-tertiary">apoyos</span>
+                      <span v-if="group.key === 'tertiary'" class="chip bg-surface-low text-on-surface-variant">detalles</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="flex shrink-0 items-center gap-2 sm:pl-4">
+                  <label class="relative flex h-11 w-11 cursor-pointer items-center justify-center overflow-hidden rounded-xl border border-outline-variant/70 shadow-sm" :style="{ backgroundColor: visual[group.key] }" :title="'Elegir ' + group.label.toLowerCase()">
+                    <input
+                      v-model="visual[group.key]"
+                      type="color"
+                      class="absolute inset-0 h-full w-full cursor-pointer opacity-0"
+                      :aria-label="group.label"
+                    />
+                    <AppIcon name="edit" :size="16" class="pointer-events-none text-white drop-shadow" />
+                  </label>
+                  <div class="w-32">
+                    <label class="label !mb-1">Hex</label>
+                    <input
+                      v-model="visual[group.key]"
+                      class="input !py-2 font-mono text-[12px] uppercase"
+                      maxlength="7"
+                      placeholder="#000000"
+                      @blur="normalizeGroup(group.key)"
+                    />
+                  </div>
+                  <BaseButton
+                    v-if="hasEyeDropper"
+                    variant="outline"
+                    size="sm"
+                    icon="colorize"
+                    class="mt-5"
+                    type="button"
+                    @click="pickColor(group.key)"
+                  >Gotero</BaseButton>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-outline-variant/50 bg-surface-low/40 p-4">
+              <div class="flex items-center justify-between gap-3">
+                <div>
+                  <p class="text-[12px] font-semibold text-on-surface">Vista previa</p>
+                  <p class="mt-0.5 text-[10.5px] text-on-surface-variant">Así se verán los componentes con los colores elegidos.</p>
+                </div>
+                <span class="text-[10px] text-outline">Solo marca (los estados se mantienen)</span>
+              </div>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <span class="inline-flex items-center rounded-full bg-primary px-3 py-1.5 text-[11px] font-semibold text-white shadow-sm">Botón principal</span>
+                <span class="inline-flex items-center rounded-full bg-secondary-container px-3 py-1.5 text-[11px] font-semibold text-on-primary-soft">Secundario</span>
+                <span class="inline-flex items-center rounded-full bg-primary-soft px-3 py-1.5 text-[11px] font-semibold text-primary">Suave</span>
+                <span class="inline-flex items-center rounded-full bg-tertiary-soft px-3 py-1.5 text-[11px] font-semibold text-tertiary">Apoyo</span>
+                <span class="inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-white px-3 py-1.5 text-[11px] font-semibold text-primary">
+                  <span class="h-1.5 w-1.5 rounded-full bg-primary" /> Activo
+                </span>
+              </div>
+              <div class="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-surface-container">
+                <div class="h-full w-2/3 rounded-full" style="background: linear-gradient(90deg, var(--color-primary), var(--color-secondary));"></div>
+              </div>
+            </div>
+
+            <p class="text-[10.5px] leading-4 text-on-surface-variant">
+              <AppIcon name="info" :size="14" class="mr-1 inline align-[-2px] text-primary" />
+              Los colores de estado (éxito, alerta, error) no cambian, para mantener su significado. Si tu institución usa solo 2 colores, puedes dejar el tercero en su valor por defecto.
+            </p>
+          </div>
+
+          <div class="mt-5 flex flex-wrap justify-end gap-2 border-t border-outline-variant/40 pt-4">
+            <BaseButton variant="ghost" @click="discardVisualChanges">Descartar</BaseButton>
+            <BaseButton variant="outline" icon="restart_alt" @click="resetVisualToDefaults">Restablecer valores por defecto</BaseButton>
+            <BaseButton icon="save" :loading="themeSaving" :disabled="!themeCanEdit" @click="saveVisualSettings">Guardar apariencia</BaseButton>
           </div>
         </BaseCard>
 

@@ -1,5 +1,7 @@
 import { reactive } from 'vue'
-import { ApiError, getIdentity, type Identity } from '@/lib/api'
+import { ApiError, getIdentity, getVisualSettings, type Identity } from '@/lib/api'
+import { applyTheme, cacheTheme, sanitizeTheme } from '@/lib/theme'
+import { setLogoUrl } from '@/lib/branding'
 
 export const session = reactive<{
   identity: Identity | null
@@ -30,6 +32,17 @@ export function restoreSession(): Promise<void> {
 export function setIdentity(identity: Identity | null): void {
   session.identity = identity
   session.checked = true
+  // Refresh visual settings when a session is established (covers fresh login).
+  if (identity) {
+    void getVisualSettings()
+      .then((res) => {
+        const theme = sanitizeTheme(res.theme)
+        applyTheme(theme)
+        cacheTheme(theme)
+        if (res.logo_url !== undefined) setLogoUrl(res.logo_url ?? null)
+      })
+      .catch(() => {})
+  }
 }
 
 export function isAdmin(): boolean {

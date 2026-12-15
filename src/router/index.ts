@@ -86,7 +86,7 @@ const router = createRouter({
 })
 
 router.beforeEach(async (to) => {
-  document.title = to.meta.title ? `${to.meta.title} · Schola` : 'Schola · Sistema Escolar'
+  document.title = to.meta.title ? `${to.meta.title} · Schola` : 'Schola-Web · Sistema escolar'
 
   const { state } = useDemoStore()
   await restoreSession()
@@ -95,7 +95,10 @@ router.beforeEach(async (to) => {
     const role = roleFor()
     if (to.name === 'login' || to.path === '/') return homeFor()
 
-    if (role === 'admin') return to.name === 'students' ? undefined : '/admin/estudiantes'
+    if (role === 'admin') {
+      if (to.path.startsWith('/admin')) return undefined
+      return '/admin/estudiantes'
+    }
 
     if (role === 'student' || role === 'guardian') {
       if (to.path === '/portal' || to.path.startsWith('/portal/')) return undefined

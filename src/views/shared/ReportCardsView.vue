@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { branding, resolveLogoSrc } from '@/lib/branding'
 import { account, displayName, portalStudentName, role as accountRole } from '@/stores/account'
 import { useDemoStore } from '@/stores/demo'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -61,11 +62,12 @@ function printReport() {
       <div class="border-b-2 border-primary px-6 py-5 sm:px-8">
         <div class="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div class="flex items-center gap-3">
-            <div class="gradient-primary flex h-12 w-12 items-center justify-center rounded-2xl text-white">
-              <AppIcon name="school" :size="26" filled />
+            <div class="flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl" :class="resolveLogoSrc(branding.logoUrl) ? 'bg-white border border-outline-variant/40' : 'gradient-primary text-white'">
+              <img v-if="resolveLogoSrc(branding.logoUrl)" :src="resolveLogoSrc(branding.logoUrl)!" alt="Logo institucional" class="h-full w-full object-contain p-1" />
+              <AppIcon v-else name="school" :size="26" filled />
             </div>
             <div>
-              <p class="font-display text-[21px] font-semibold leading-none text-on-surface">Schola</p>
+              <p class="font-display text-[21px] font-semibold leading-none text-on-surface">Schola-Web</p>
               <p class="mt-1 text-[10px] uppercase tracking-[0.12em] text-on-surface-variant">Sistema escolar</p>
             </div>
           </div>
@@ -104,7 +106,7 @@ function printReport() {
 
       <div class="flex flex-col gap-2 border-t border-outline-variant/40 bg-surface-low/40 px-6 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-8">
         <p class="text-[9px] text-outline">Documento informativo. Escala de valoración: 1.0 – 5.0.</p>
-        <p class="text-[9px] text-outline">Schola · Sistema escolar</p>
+        <p class="text-[9px] text-outline">Schola-Web · Sistema escolar</p>
       </div>
     </BaseCard>
 

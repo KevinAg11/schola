@@ -24,7 +24,8 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   const headers = new Headers(options.headers)
   headers.set('Accept', 'application/json')
   headers.set('X-Requested-With', 'XMLHttpRequest')
-  if (options.body && !headers.has('Content-Type')) headers.set('Content-Type', 'application/json')
+  const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData
+  if (options.body && !headers.has('Content-Type') && !isFormData) headers.set('Content-Type', 'application/json')
   const token = csrfToken()
   if (token && options.method && options.method.toUpperCase() !== 'GET') headers.set('X-XSRF-TOKEN', token)
 
@@ -349,4 +350,35 @@ export function classifyStudent(persona_id: string): Promise<{ tipo: number }> {
     method: 'PUT',
     body: JSON.stringify({ persona_id, tipo: 5 }),
   })
+}
+
+export interface VisualTheme {
+  primary: string
+  secondary: string
+  tertiary: string
+}
+
+export interface VisualSettingsResponse {
+  theme: VisualTheme
+  defaults: VisualTheme
+  can_edit: boolean
+  logo_url?: string | null
+}
+
+export function getVisualSettings(): Promise<VisualSettingsResponse> {
+  return api('/configuracionvisual')
+}
+
+export function updateVisualSettings(theme: VisualTheme): Promise<{ theme: VisualTheme; updated: boolean; logo_url?: string | null }> {
+  return api('/configuracionvisual', { method: 'PUT', body: JSON.stringify(theme) })
+}
+
+export function uploadInstitutionLogo(file: File): Promise<{ logo_url: string | null; updated: boolean }> {
+  const form = new FormData()
+  form.append('logo', file)
+  return api('/configuracionlogo', { method: 'POST', body: form })
+}
+
+export function deleteInstitutionLogo(): Promise<{ logo_url: string | null; updated: boolean }> {
+  return api('/configuracionlogo', { method: 'DELETE' })
 }
