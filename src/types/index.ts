@@ -170,6 +170,7 @@ export interface NavItem {
   to: string
   icon: string
   badge?: string
+  child?: boolean
 }
 
 export interface NavGroup {

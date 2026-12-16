@@ -14,6 +14,9 @@ export const navByRole: Record<Role, NavGroup[]> = {
       label: 'Gestión académica',
       items: [
         { label: 'Estudiantes', to: '/admin/estudiantes', icon: 'groups' },
+        { label: 'Inscripción', to: '/admin/estudiantes/inscripcion', icon: 'assignment', child: true },
+        { label: 'Prematrícula', to: '/admin/estudiantes/prematricula', icon: 'pending_actions', child: true },
+        { label: 'Matrícula', to: '/admin/estudiantes/matricula', icon: 'how_to_reg', child: true },
         { label: 'Cursos y secciones', to: '/admin/cursos', icon: 'school' },
         { label: 'Asistencia', to: '/admin/asistencia', icon: 'fact_check' },
       ],

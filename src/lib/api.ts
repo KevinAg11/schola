@@ -218,22 +218,27 @@ export interface EnrollmentListItem {
   eni_estadoproceso: number | null
   grupo_id: string | null
   etapa: EnrollmentStage
+  semaforo: 'rojo' | 'amarillo' | 'verde' | 'por_verificar'
 }
 
 export interface EnrollmentList {
   vigencia: number | null
+  vigencia_abierta: boolean
   data: EnrollmentListItem[]
   current_page: number
   last_page: number
   total: number
 }
 
-export function listEnrollments(params: { page?: number; estado?: EnrollmentStage; q?: string; vigencia?: number } = {}): Promise<EnrollmentList> {
+export function listEnrollments(
+  params: { page?: number; estado?: EnrollmentStage; q?: string; vigencia?: number; seccion?: 'inscripcion' | 'prematricula' | 'matricula' } = {},
+  signal?: AbortSignal,
+): Promise<EnrollmentList> {
   const query = new URLSearchParams()
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== '') query.set(key, String(value))
   }
-  return api(`/listadoinscripciones?${query}`)
+  return api(`/listadoinscripciones?${query}`, { signal })
 }
 
 export interface EnrollmentCalendar {

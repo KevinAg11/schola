@@ -120,7 +120,7 @@ function goToSettings() {
             <RouterLink
               :to="item.to"
               class="nav-link"
-              :class="isActive(item.to) ? 'nav-link-active' : ''"
+              :class="[isActive(item.to) ? 'nav-link-active' : '', item.child ? 'ml-4 !text-[11px]' : '']"
               @click="closeSidebar"
             >
               <AppIcon :name="item.icon" :size="20" :filled="isActive(item.to)" />

@@ -52,6 +52,7 @@ const router = createRouter({
       children: [
         { path: 'admin', name: 'admin-dashboard', component: AdminDashboard, meta: { role: 'admin', title: 'Panel general', section: 'Principal' } },
         { path: 'admin/estudiantes', name: 'students', component: StudentsView, meta: { role: 'admin', title: 'Estudiantes', section: 'Gestión académica' } },
+        { path: 'admin/estudiantes/:seccion(inscripcion|prematricula|matricula)', name: 'students-enrollment', component: StudentsView, meta: { role: 'admin', title: 'Proceso de estudiantes', section: 'Gestión académica' } },
         { path: 'admin/cursos', name: 'courses', component: CoursesView, meta: { role: 'admin', title: 'Cursos y secciones', section: 'Gestión académica' } },
         { path: 'admin/asistencia', name: 'admin-attendance', component: AttendanceView, meta: { role: 'admin', title: 'Asistencia', section: 'Gestión académica' } },
         { path: 'admin/calificaciones', name: 'admin-grades', component: GradesView, meta: { role: 'admin', title: 'Calificaciones', section: 'Académico' } },

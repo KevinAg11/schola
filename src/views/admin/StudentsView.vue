@@ -18,11 +18,22 @@ const { showToast } = useDemoStore()
 
 const search = ref('')
 const stage = ref<EnrollmentStage | ''>('')
+const selectedYear = ref('')
+const section = computed(() => {
+  const value = route.params.seccion
+  return value === 'inscripcion' || value === 'prematricula' || value === 'matricula' ? value : null
+})
+const sectionTitle = computed(() => ({
+  inscripcion: 'Inscripción',
+  prematricula: 'Prematrícula',
+  matricula: 'Matrícula',
+}[section.value ?? 'inscripcion']))
 const page = ref(1)
 const items = ref<EnrollmentListItem[]>([])
 const total = ref(0)
 const totalPages = ref(1)
 const year = ref<number | null>(null)
+const yearOpen = ref(false)
 const loading = ref(false)
 const listError = ref('')
 const calendars = ref<EnrollmentCalendar[]>([])
@@ -31,6 +42,7 @@ const calendarBusy = ref(false)
 const calendarError = ref('')
 let sequence = 0
 let debounce: ReturnType<typeof setTimeout> | undefined
+let pendingList: AbortController | undefined
 
 const modalOpen = ref(false)
 const registering = ref(false)
@@ -78,11 +90,28 @@ const stageLabels: Record<EnrollmentStage, string> = {
   por_verificar: 'Estado por verificar',
 }
 
+const trafficLabels: Record<EnrollmentListItem['semaforo'], string> = {
+  rojo: 'Sin iniciar',
+  amarillo: 'En progreso',
+  verde: 'Formulario finalizado',
+  por_verificar: 'Por verificar',
+}
+
+function trafficLabel(student: EnrollmentListItem): string {
+  return student.etapa === 'matriculado' && student.semaforo === 'verde'
+    ? 'Matriculado'
+    : trafficLabels[student.semaforo]
+}
+
 async function loadList() {
   const current = ++sequence
+  pendingList?.abort()
+  const controller = new AbortController()
+  pendingList = controller
   loading.value = true
   listError.value = ''
   if (search.value.trim().length === 1) {
+    pendingList = undefined
     loading.value = false
     items.value = []
     total.value = 0
@@ -90,18 +119,30 @@ async function loadList() {
     return
   }
   try {
-    const result = await listEnrollments({ page: page.value, estado: stage.value || undefined, q: search.value.trim() || undefined })
+    const result = await listEnrollments(
+      {
+        page: page.value,
+        estado: section.value ? undefined : stage.value || undefined,
+        seccion: section.value ?? undefined,
+        vigencia: selectedYear.value ? Number(selectedYear.value) : undefined,
+        q: search.value.trim() || undefined,
+      },
+      controller.signal,
+    )
     if (current !== sequence) return
     items.value = result.data
     total.value = result.total
     totalPages.value = result.last_page
     year.value = result.vigencia
+    yearOpen.value = result.vigencia_abierta
   } catch (error) {
     if (current !== sequence) return
     items.value = []
     total.value = 0
+    yearOpen.value = false
     listError.value = errorText(error)
   } finally {
+    if (pendingList === controller) pendingList = undefined
     if (current === sequence) loading.value = false
   }
 }
@@ -143,13 +184,24 @@ function openCalendar() {
   void changeCalendar('abrir', value)
 }
 
-watch([search, stage], () => {
+watch([search, stage, selectedYear, section], () => {
   page.value = 1
   clearTimeout(debounce)
-  debounce = setTimeout(() => void loadList(), 300)
+  debounce = setTimeout(() => { debounce = undefined; void loadList() }, 300)
 })
-watch(page, () => void loadList())
-onUnmounted(() => { clearTimeout(debounce); sequence++ })
+watch([selectedYear, section], () => {
+  detailOpen.value = false
+  selectedStudent.value = null
+  review.value = null
+})
+watch(page, () => { if (!debounce) void loadList() })
+onUnmounted(() => { clearTimeout(debounce); pendingList?.abort(); sequence++ })
+
+function refreshList() {
+  clearTimeout(debounce)
+  debounce = undefined
+  void loadList()
+}
 
 function openCreate() {
   registrationError.value = ''
@@ -265,10 +317,11 @@ async function submitEnrollment() {
     })
 
     modalOpen.value = false
+    const refreshScheduled = search.value !== '' || page.value !== 1
     search.value = ''
     page.value = 1
     resetForm()
-    await loadList()
+    if (!refreshScheduled) await loadList()
     showToast(
       'Registro inicial creado',
       `${studentName} ${studentLastName} tiene el ID ${result.estudiante_id}; aún no está inscrito.`,
@@ -289,7 +342,7 @@ function openDetail(student: EnrollmentListItem) {
   reviewGroup.value = ''
   reviewAction.value = student.etapa === 'prematriculado' ? 'validar_prematricula' : 'validar_inscripcion'
   detailOpen.value = true
-  void loadReview(student.per_codigo)
+  if (yearOpen.value) void loadReview(student.per_codigo)
 }
 
 async function loadReview(id: string) {
@@ -348,24 +401,24 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
 <template>
   <div class="page-container animate-fade-in">
     <PageHeader
-      title="Estudiantes"
-      subtitle="Consulta registros y etapas reales de la vigencia institucional."
+      :title="section ? sectionTitle : 'Estudiantes'"
+      :subtitle="section ? 'Seguimiento de formularios y revisión escolar por vigencia.' : 'Consulta registros y etapas reales de la vigencia institucional.'"
       eyebrow="Gestión académica"
     >
       <template #actions>
-        <BaseButton icon="person_add" @click="openCreate">Crear registro inicial</BaseButton>
+        <BaseButton v-if="!section || section === 'inscripcion'" icon="person_add" @click="openCreate">Crear registro inicial</BaseButton>
       </template>
     </PageHeader>
 
     <div class="mt-5 flex items-start gap-2 rounded-xl bg-info-soft/60 p-3 text-[11px] leading-5 text-on-surface-variant">
       <AppIcon name="info" :size="16" class="mt-0.5 shrink-0 text-info" />
       <p>
-        Vigencia {{ year ?? 'no disponible' }}. El alta crea un registro inicial, no una inscripción confirmada.
-        «Matriculado» requiere estado final y grupo activo; las otras etiquetas son estados legacy, no decisiones de validación. Consulta la revisión para ver rechazos.
+        Vigencia {{ year ?? 'no disponible' }}. Rojo: sin iniciar; amarillo: en progreso; verde: formulario finalizado.
+        El semáforo no equivale a aprobación escolar. «Matriculado» requiere estado final y grupo activo; consulta la revisión para ver decisiones.
       </p>
     </div>
 
-    <BaseCard class="mt-5">
+    <BaseCard v-if="!section" class="mt-5">
       <h2 class="text-sm font-semibold">Apertura de vigencia · solo Administrador</h2>
       <p class="mt-1 text-xs text-on-surface-variant">La apertura es una decisión explícita; no se realiza automáticamente.</p>
       <p v-if="calendarError" role="alert" class="mt-2 text-sm text-error">{{ calendarError }}</p>
@@ -385,6 +438,12 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
     <BaseCard class="mt-5" padding="none">
       <div class="border-b border-outline-variant/50 p-4 sm:p-5">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <select v-model="selectedYear" class="select sm:w-40" aria-label="Seleccionar vigencia">
+            <option value="">Vigencia más reciente</option>
+            <option v-for="calendar in calendars" :key="calendar.ama_vigencia" :value="String(calendar.ama_vigencia)">
+              {{ calendar.ama_vigencia }}{{ calendar.ama_estado === 1 ? ' · abierta' : '' }}
+            </option>
+          </select>
           <div class="relative min-w-0 flex-1">
             <AppIcon name="search" :size="18" class="absolute left-3.5 top-1/2 -translate-y-1/2 text-outline" />
             <input
@@ -396,11 +455,11 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
               aria-label="Buscar estudiantes"
             />
           </div>
-           <select v-model="stage" class="select sm:w-52" aria-label="Filtrar por etapa">
+           <select v-if="!section" v-model="stage" class="select sm:w-52" aria-label="Filtrar por etapa">
              <option value="">Todas las etapas</option>
              <option v-for="(label, key) in stageLabels" :key="key" :value="key">{{ label }}</option>
            </select>
-           <BaseButton variant="outline" icon="refresh" @click="loadList">Actualizar</BaseButton>
+           <BaseButton variant="outline" icon="refresh" @click="refreshList">Actualizar</BaseButton>
         </div>
       </div>
 
@@ -413,7 +472,8 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
               <th>Estudiante</th>
               <th>Documento</th>
               <th class="hidden md:table-cell">Vigencia</th>
-              <th class="hidden sm:table-cell">Etapa</th>
+               <th class="hidden sm:table-cell">Etapa</th>
+               <th>Avance</th>
               <th class="text-right">Acciones</th>
             </tr>
           </thead>
@@ -436,7 +496,18 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
                 </span>
               </td>
               <td class="hidden md:table-cell">{{ year }}</td>
-              <td class="hidden sm:table-cell">{{ stageLabels[student.etapa] }}</td>
+               <td class="hidden sm:table-cell">{{ stageLabels[student.etapa] }}</td>
+               <td>
+                 <span class="inline-flex items-center gap-1.5 text-[11px] font-medium" :aria-label="`Avance: ${trafficLabel(student)}`">
+                   <span class="h-2.5 w-2.5 shrink-0 rounded-full" :class="{
+                     'bg-error': student.semaforo === 'rojo',
+                     'bg-warning': student.semaforo === 'amarillo',
+                     'bg-success': student.semaforo === 'verde',
+                     'bg-outline': student.semaforo === 'por_verificar',
+                   }" aria-hidden="true" />
+                   {{ trafficLabel(student) }}
+                 </span>
+               </td>
               <td>
                 <div class="flex items-center justify-end">
                   <button
@@ -458,9 +529,9 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
         v-else-if="!loading && !listError"
         icon="group_add"
         title="Sin registros para este filtro"
-        description="Prueba otra etapa o búsqueda; solo se muestran registros disponibles en el servidor."
+         description="Prueba otra vigencia o búsqueda; solo se muestran registros disponibles en el servidor."
       >
-        <BaseButton icon="person_add" @click="openCreate">Crear registro inicial</BaseButton>
+         <BaseButton v-if="!section || section === 'inscripcion'" icon="person_add" @click="openCreate">Crear registro inicial</BaseButton>
       </EmptyState>
 
       <div
@@ -663,10 +734,14 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
             <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Vigencia</dt>
             <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ year }}</dd>
           </div>
-          <div class="rounded-xl bg-surface-low/60 p-3">
-            <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Etapa</dt>
-            <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ stageLabels[selectedStudent.etapa] }}</dd>
-          </div>
+           <div class="rounded-xl bg-surface-low/60 p-3">
+             <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Etapa</dt>
+             <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ stageLabels[selectedStudent.etapa] }}</dd>
+           </div>
+           <div class="rounded-xl bg-surface-low/60 p-3">
+             <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Avance del formulario</dt>
+             <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ trafficLabel(selectedStudent) }}</dd>
+           </div>
           <div class="rounded-xl bg-surface-low/60 p-3">
             <dt class="text-[10px] font-semibold uppercase tracking-[0.08em] text-outline">Grupo asignado</dt>
             <dd class="mt-1 text-[12px] font-medium text-on-surface">{{ selectedStudent.grupo_id ?? 'Sin asignar' }}</dd>
@@ -709,7 +784,8 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
             </template>
             <p v-else class="text-xs text-on-surface-variant">Solo se revisan etapas finalizadas por la familia.</p>
           </template>
-          <p v-else-if="!reviewError" class="text-xs">Cargando revisión…</p>
+           <p v-else-if="!yearOpen" class="text-xs text-on-surface-variant">La revisión administrativa solo está disponible para la vigencia abierta.</p>
+           <p v-else-if="!reviewError" class="text-xs">Cargando revisión…</p>
         </section>
       </div>
       <template #footer>
