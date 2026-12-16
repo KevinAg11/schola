@@ -98,7 +98,7 @@ router.beforeEach(async (to) => {
 
     if (role === 'admin') {
       if (to.path.startsWith('/admin')) return undefined
-      return '/admin/estudiantes'
+      return '/admin'
     }
 
     if (role === 'student' || role === 'guardian') {

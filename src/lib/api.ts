@@ -368,14 +368,19 @@ export interface VisualSettingsResponse {
   defaults: VisualTheme
   can_edit: boolean
   logo_url?: string | null
+  institution_name?: string | null
 }
 
 export function getVisualSettings(): Promise<VisualSettingsResponse> {
   return api('/configuracionvisual')
 }
 
-export function updateVisualSettings(theme: VisualTheme): Promise<{ theme: VisualTheme; updated: boolean; logo_url?: string | null }> {
-  return api('/configuracionvisual', { method: 'PUT', body: JSON.stringify(theme) })
+export interface VisualSettingsUpdate extends VisualTheme {
+  institution_name?: string | null
+}
+
+export function updateVisualSettings(payload: VisualSettingsUpdate): Promise<{ theme: VisualTheme; updated: boolean; logo_url?: string | null; institution_name?: string | null }> {
+  return api('/configuracionvisual', { method: 'PUT', body: JSON.stringify(payload) })
 }
 
 export function uploadInstitutionLogo(file: File): Promise<{ logo_url: string | null; updated: boolean }> {

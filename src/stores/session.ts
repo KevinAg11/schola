@@ -62,7 +62,7 @@ export function roleFor(identity: Identity | null = session.identity): SessionRo
 
 export function homeFor(identity: Identity | null = session.identity): string {
   const role = roleFor(identity)
-  if (role === 'admin') return '/admin/estudiantes'
+  if (role === 'admin') return '/admin'
   if (role === 'student' || role === 'guardian') return '/portal'
   return '/mi-sesion'
 }

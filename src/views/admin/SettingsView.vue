@@ -8,6 +8,7 @@ import {
   applyTheme,
   cacheTheme,
   normalizeHex,
+  readCachedTheme,
   sanitizeTheme,
   type ThemeSettings,
 } from '@/lib/theme'
@@ -38,8 +39,10 @@ const themeCanEdit = ref(true)
 const logoSaving = ref(false)
 const logoInput = ref<HTMLInputElement | null>(null)
 
-const visual = reactive<ThemeSettings>({ ...DEFAULT_THEME })
-const originalVisual = reactive<ThemeSettings>({ ...DEFAULT_THEME })
+const cachedTheme = readCachedTheme()
+const visual = reactive<ThemeSettings>(cachedTheme ? { ...cachedTheme } : { ...DEFAULT_THEME })
+const originalVisual = reactive<ThemeSettings>(cachedTheme ? { ...cachedTheme } : { ...DEFAULT_THEME })
+const originalInstitutionName = ref('')
 
 const hasEyeDropper = typeof window !== 'undefined' && 'EyeDropper' in window
 const logoSrc = () => resolveLogoSrc(branding.logoUrl)
@@ -53,8 +56,9 @@ function normalizeGroup(key: keyof ThemeSettings) {
   if (n) visual[key] = n
 }
 
-async function loadVisualSettings() {
-  themeLoading.value = true
+async function loadVisualSettings(options: { background?: boolean } = {}) {
+  const showSkeleton = !options.background && !themeLoaded.value && !cachedTheme
+  if (showSkeleton) themeLoading.value = true
   try {
     const res = await getVisualSettings()
     const theme = sanitizeTheme(res.theme)
@@ -64,6 +68,10 @@ async function loadVisualSettings() {
     applyTheme(theme)
     cacheTheme(theme)
     if (res.logo_url !== undefined) setLogoUrl(res.logo_url ?? null)
+    if (res.institution_name !== undefined) {
+      settings.institution.name = res.institution_name ?? ''
+      originalInstitutionName.value = res.institution_name ?? ''
+    }
   } catch {
     // mantener valores por defecto/cache
   } finally {
@@ -72,7 +80,10 @@ async function loadVisualSettings() {
   }
 }
 
-onMounted(() => { if (!themeLoaded.value) void loadVisualSettings() })
+onMounted(() => {
+  // Render inmediato con caché (si existe) y refrescar en segundo plano.
+  void loadVisualSettings({ background: Boolean(cachedTheme) })
+})
 
 function triggerLogoUpload() {
   logoInput.value?.click()
@@ -135,7 +146,7 @@ async function saveVisualSettings() {
   Object.assign(visual, theme)
   themeSaving.value = true
   try {
-    const res = await updateVisualSettings(theme)
+    const res = await updateVisualSettings({ ...theme })
     const saved = sanitizeTheme(res.theme)
     Object.assign(visual, saved)
     Object.assign(originalVisual, saved)
@@ -147,6 +158,35 @@ async function saveVisualSettings() {
   } finally {
     themeSaving.value = false
   }
+}
+
+async function saveInstitutionSettings() {
+  const name = settings.institution.name.trim()
+  saving.value = true
+  try {
+    const res = await updateVisualSettings({ ...sanitizeTheme(visual), institution_name: name || null })
+    const saved = sanitizeTheme(res.theme)
+    Object.assign(visual, saved)
+    Object.assign(originalVisual, saved)
+    applyTheme(saved)
+    cacheTheme(saved)
+    if (res.institution_name !== undefined) {
+      settings.institution.name = res.institution_name ?? ''
+      originalInstitutionName.value = res.institution_name ?? ''
+    } else {
+      settings.institution.name = name
+      originalInstitutionName.value = name
+    }
+    showToast('Institución guardada', 'El nombre de la institución se actualizó correctamente.', 'success')
+  } catch {
+    showToast('No se pudo guardar', 'Revisa tu conexión o permisos e inténtalo de nuevo.', 'error')
+  } finally {
+    saving.value = false
+  }
+}
+
+function discardInstitutionChanges() {
+  settings.institution.name = originalInstitutionName.value
 }
 
 function resetVisualToDefaults() {
@@ -304,7 +344,7 @@ function notConnected(message: string) {
             </div>
           </div>
 
-          <form class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="saveSettings('la institución')">
+          <form class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2" @submit.prevent="saveInstitutionSettings()">
             <div class="sm:col-span-2">
               <label class="label">Nombre de la institución</label>
               <input v-model="settings.institution.name" class="input" placeholder="Sin registrar" />
@@ -344,8 +384,8 @@ function notConnected(message: string) {
           </form>
 
           <div class="mt-5 flex justify-end gap-2 border-t border-outline-variant/40 pt-4">
-            <BaseButton variant="ghost" @click="saveSettings('la institución')">Descartar</BaseButton>
-            <BaseButton icon="save" :loading="saving" @click="saveSettings('la institución')">Guardar información</BaseButton>
+            <BaseButton variant="ghost" @click="discardInstitutionChanges()">Descartar</BaseButton>
+            <BaseButton icon="save" :loading="saving" @click="saveInstitutionSettings()">Guardar información</BaseButton>
           </div>
         </BaseCard>
 

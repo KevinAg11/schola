@@ -45,7 +45,7 @@ function openProfile() {
     return
   }
   if (isPortal.value) router.push('/portal/perfil')
-  else if (accountRoleLabel.value === 'Administrador') router.push('/admin/estudiantes')
+  else if (accountRoleLabel.value === 'Administrador') router.push('/admin')
   else showToast('Perfil del docente', 'Esta vista estará disponible próximamente.', 'info')
 }
 
