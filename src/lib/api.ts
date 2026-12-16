@@ -294,18 +294,58 @@ export function declareGuardianRelationship(estudiante_id: string, tipo: 1 | 2):
   return api('/expedienteaspirante', { method: 'POST', body: JSON.stringify(data) })
 }
 
+export interface PreEnrollmentParent {
+  rol: number
+  per_codigo: string
+  per_identificacion: string | null
+  per_tipoidentificacion: number | null
+  per_nombre: string | null
+  per_segundonombre: string | null
+  per_primerapellido: string | null
+  per_segundoapellido: string | null
+  dba_correo: string | null
+  dba_celular: string | number | null
+}
+
 export interface PreEnrollmentData {
   vigencia: number
   edicion_habilitada: boolean
-  datos: { dma_fechamatricula: string | null; dma_gradoingresar: string | null } | null
+  cerrada: boolean
+  estado: { eni_estado: number; eni_estadoproceso: number } | null
+  estudiante: {
+    per_codigo: string
+    per_tipoidentificacion: number | null
+    per_identificacion: string | null
+    per_nombre: string | null
+    per_segundonombre: string | null
+    per_primerapellido: string | null
+    per_segundoapellido: string | null
+    per_genero: string | null
+    dba_direccion: string | null
+    dba_lugarexpedicion: string | null
+  } | null
+  matricula: { dma_fechamatricula: string | null; dma_gradoingresar: string | number | null } | null
+  padres: PreEnrollmentParent[]
 }
 
 export function getPreEnrollment(id: string): Promise<PreEnrollmentData> {
   return api(`/expedienteprematricula?${new URLSearchParams({ estudiante_id: id })}`)
 }
 
-export function updatePreEnrollment(id: string, data: { fecha?: string; grado_ingresar?: string }): Promise<{ updated: boolean }> {
+export function savePreEnrollmentStudent(id: string, data: Record<string, string | number | null>): Promise<{ updated: boolean }> {
   return api('/expedienteprematricula', { method: 'PATCH', body: JSON.stringify({ estudiante_id: id, ...data }) })
+}
+
+export function savePreEnrollmentParent(id: string, data: { padre_id: string } & Record<string, string | null>): Promise<{ updated: boolean }> {
+  return api('/expedienteprematricula', { method: 'POST', body: JSON.stringify({ action: 'save_parent', estudiante_id: id, ...data }) })
+}
+
+export function linkPreEnrollmentParent(id: string, data: { tipo: 1 | 2; identificacion: string; tipo_identificacion?: number }): Promise<{ padre_id: string; rol: number }> {
+  return api('/expedienteprematricula', { method: 'POST', body: JSON.stringify({ action: 'link_parent', estudiante_id: id, ...data }) })
+}
+
+export function closePreEnrollment(id: string): Promise<{ closed: boolean }> {
+  return api('/expedienteprematricula', { method: 'POST', body: JSON.stringify({ action: 'close', estudiante_id: id }) })
 }
 
 export type SupplementResource = 'familiares_no_convive' | 'personas_referencia' | 'personas_retiro' | 'patologias_ninio' | 'razon_eleccion' | 'tipo_union_familiar'

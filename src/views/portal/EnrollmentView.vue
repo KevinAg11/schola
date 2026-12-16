@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import {
-  ApiError, getApplicantFile, getEnrollmentMunicipalities, getIdentity, getMedicalRecord, getParentEnrollment,
-  declareMarriageNotApplicable, getMarriageDeclaration,
-  declareGuardianRelationship, getEnrollmentSupplement, getPreEnrollment,
-  saveEnrollmentSupplement, updateApplicantFile, updateMedicalRecord, updateMyData,
-  updateParentEnrollment, updatePreEnrollment,
-  type ApplicantFile, type MedicalData, type ParentEnrollmentData, type PreEnrollmentData,
+  ApiError, closePreEnrollment, declareGuardianRelationship, declareMarriageNotApplicable,
+  getApplicantFile, getEnrollmentMunicipalities, getEnrollmentSupplement, getIdentity, getMarriageDeclaration,
+  getMedicalRecord, getParentEnrollment, getPreEnrollment, linkPreEnrollmentParent,
+  saveEnrollmentSupplement, savePreEnrollmentParent, savePreEnrollmentStudent,
+  updateApplicantFile, updateMedicalRecord, updateMyData, updateParentEnrollment,
+  type ApplicantFile, type MedicalData, type ParentEnrollmentData, type PreEnrollmentData, type PreEnrollmentParent,
   type SupplementData, type SupplementResource,
 } from '@/lib/api'
 import { pendingEnrollment } from '@/lib/enrollmentRequirements'
@@ -137,6 +137,16 @@ const step = ref<'inscripcion' | 'prematricula' | 'matricula'>('inscripcion')
 const pre = ref<PreEnrollmentData | null>(null)
 const preDate = ref('')
 const preGrade = ref('')
+const preStudent = reactive<Record<string, string>>({
+  tipo_identificacion: '', nombre: '', segundo_nombre: '', primer_apellido: '', segundo_apellido: '',
+  genero: '', direccion: '', lugar_expedicion: '',
+})
+const preAutoSave = ref<'idle' | 'saving' | 'saved' | 'error'>('idle')
+const preAutoSaveMsg = ref('')
+const linkFatherId = ref('')
+const linkMotherId = ref('')
+let preSaveTimer: ReturnType<typeof setTimeout> | null = null
+let preSaving = false
 const supplementResource = ref<SupplementResource>('familiares_no_convive')
 const supplement = ref<SupplementData | null>(null)
 const supplementRecord = ref('')
@@ -263,17 +273,42 @@ async function loadStudent(id: string) {
   }
 }
 
+function hydratePre(result: PreEnrollmentData) {
+  pre.value = result
+  preDate.value = result.matricula?.dma_fechamatricula?.slice(0, 10) ?? ''
+  preGrade.value = result.matricula?.dma_gradoingresar == null ? '' : String(result.matricula.dma_gradoingresar)
+  const s = result.estudiante
+  preStudent.tipo_identificacion = s?.per_tipoidentificacion == null ? '' : String(s.per_tipoidentificacion)
+  preStudent.nombre = s?.per_nombre ?? ''
+  preStudent.segundo_nombre = s?.per_segundonombre ?? ''
+  preStudent.primer_apellido = s?.per_primerapellido ?? ''
+  preStudent.segundo_apellido = s?.per_segundoapellido ?? ''
+  preStudent.genero = s?.per_genero ?? ''
+  preStudent.direccion = s?.dba_direccion ?? ''
+  preStudent.lugar_expedicion = s?.dba_lugarexpedicion ?? ''
+}
+
+async function loadPreEnrollment() {
+  const id = selected.value
+  const current = generation
+  if (!id) return
+  const result = await getPreEnrollment(id)
+  if (current !== generation || id !== selected.value) return
+  hydratePre(result)
+}
+
+const preCanStart = computed(() => {
+  const estado = file.value?.estado?.eni_estado
+  return file.value?.vigencia_abierta === true && (estado == null || estado === 1)
+})
+
 async function loadStep() {
   const id = selected.value
   const current = generation
   if (!id || !file.value?.vigencia_abierta) return
   try {
-    if (step.value === 'prematricula' && file.value.estado?.eni_estado === 1 && !pre.value) {
-      const result = await getPreEnrollment(id)
-      if (current !== generation) return
-      pre.value = result
-      preDate.value = result.datos?.dma_fechamatricula?.slice(0, 10) ?? ''
-      preGrade.value = String(result.datos?.dma_gradoingresar ?? '')
+    if (step.value === 'prematricula' && preCanStart.value && !pre.value) {
+      await loadPreEnrollment()
     }
     if (step.value === 'matricula' && file.value.estado?.eni_estado === 2) {
       if (medical.value === null) {
@@ -285,6 +320,101 @@ async function loadStep() {
       await loadSupplement()
     }
   } catch (cause) { error.value = errorMessage(cause) }
+}
+
+function schedulePreSave() {
+  if (!pre.value?.edicion_habilitada || preSaving) return
+  if (preSaveTimer) clearTimeout(preSaveTimer)
+  preSaveTimer = setTimeout(() => { void savePreDraft() }, 900)
+}
+
+async function savePreDraft() {
+  if (!selected.value || !pre.value?.edicion_habilitada) return
+  preSaving = true
+  preAutoSave.value = 'saving'
+  preAutoSaveMsg.value = 'Guardando...'
+  try {
+    await savePreEnrollmentStudent(selected.value, {
+      fecha: preDate.value || null,
+      grado_ingresar: preGrade.value ? Number(preGrade.value) : null,
+      tipo_identificacion: preStudent.tipo_identificacion ? Number(preStudent.tipo_identificacion) : null,
+      nombre: preStudent.nombre || null,
+      segundo_nombre: preStudent.segundo_nombre || null,
+      primer_apellido: preStudent.primer_apellido || null,
+      segundo_apellido: preStudent.segundo_apellido || null,
+      genero: preStudent.genero || null,
+      direccion: preStudent.direccion || null,
+      lugar_expedicion: preStudent.lugar_expedicion || null,
+    })
+    preAutoSave.value = 'saved'
+    preAutoSaveMsg.value = 'Cambios guardados.'
+  } catch (cause) {
+    preAutoSave.value = 'error'
+    preAutoSaveMsg.value = errorMessage(cause)
+  } finally {
+    preSaving = false
+  }
+}
+
+async function saveParentDraft(parent: PreEnrollmentParent) {
+  if (!selected.value || !pre.value?.edicion_habilitada) return
+  preAutoSave.value = 'saving'
+  preAutoSaveMsg.value = 'Guardando datos del padre/madre...'
+  try {
+    await savePreEnrollmentParent(selected.value, {
+      padre_id: parent.per_codigo,
+      nombre: parent.per_nombre,
+      segundo_nombre: parent.per_segundonombre,
+      primer_apellido: parent.per_primerapellido,
+      segundo_apellido: parent.per_segundoapellido,
+      correo: parent.dba_correo == null ? null : String(parent.dba_correo),
+      celular: parent.dba_celular == null ? null : String(parent.dba_celular),
+    })
+    preAutoSave.value = 'saved'
+    preAutoSaveMsg.value = 'Datos del padre/madre guardados.'
+    await loadPreEnrollment()
+  } catch (cause) {
+    preAutoSave.value = 'error'
+    preAutoSaveMsg.value = errorMessage(cause)
+  }
+}
+
+async function linkParent(role: 1 | 2) {
+  const identificacion = (role === 1 ? linkFatherId.value : linkMotherId.value).trim()
+  if (!identificacion) { preAutoSave.value = 'error'; preAutoSaveMsg.value = 'Ingrese el nǧmero de identificaci��n.'; return }
+  if (!window.confirm(`��Estǭ seguro que el nǧmero de identificaci��n es: ${identificacion}?`)) return
+  preAutoSave.value = 'saving'
+  preAutoSaveMsg.value = 'Vinculando...'
+  try {
+    await linkPreEnrollmentParent(selected.value, { tipo: role, identificacion })
+    if (role === 1) linkFatherId.value = ''
+    else linkMotherId.value = ''
+    await loadPreEnrollment()
+    preAutoSave.value = 'saved'
+    preAutoSaveMsg.value = 'Padre/madre vinculado.'
+  } catch (cause) {
+    preAutoSave.value = 'error'
+    preAutoSaveMsg.value = errorMessage(cause)
+  }
+}
+
+async function submitPreEnrollment() {
+  if (!selected.value) return
+  if (preSaveTimer) { clearTimeout(preSaveTimer); preSaveTimer = null }
+  await savePreDraft()
+  if (preAutoSave.value === 'error') return
+  saving.value = 'prematricula'
+  error.value = ''
+  try {
+    await closePreEnrollment(selected.value)
+    await loadPreEnrollment()
+    await loadStudent(selected.value)
+    notice.value = 'Prematr��cula guardada y finalizada. El colegio continuarǭ con la revisi��n.'
+  } catch (cause) {
+    error.value = errorMessage(cause)
+  } finally {
+    saving.value = ''
+  }
 }
 
 async function loadSupplement() {
@@ -325,18 +455,6 @@ async function saveSupplement() {
   finally { saving.value = '' }
 }
 
-async function savePre() {
-  const data = { ...(preDate.value ? { fecha: preDate.value } : {}), ...(preGrade.value ? { grado_ingresar: preGrade.value } : {}) }
-  if (!Object.keys(data).length) { error.value = 'Indica la fecha o el grado solicitado.'; return }
-  saving.value = 'prematricula'
-  error.value = ''
-  try {
-    await updatePreEnrollment(selected.value, data)
-    pre.value = await getPreEnrollment(selected.value)
-    notice.value = 'Prematrícula guardada como borrador; el colegio aún debe revisar la etapa.'
-  } catch (cause) { error.value = errorMessage(cause) }
-  finally { saving.value = '' }
-}
 
 async function saveReason() {
   if (!reason.value.trim()) { error.value = 'Escribe el motivo de elección del colegio.'; return }
@@ -565,7 +683,7 @@ watch(residenceDepartment, async department => {
           </div>
           <nav class="mb-5 flex flex-wrap gap-2" aria-label="Etapas del expediente">
             <button type="button" class="chip" :class="step === 'inscripcion' ? 'bg-primary text-white' : 'bg-surface-low'" @click="step = 'inscripcion'">Inscripción</button>
-            <button type="button" class="chip" :disabled="file.estado?.eni_estado !== 1" :class="step === 'prematricula' ? 'bg-primary text-white' : 'bg-surface-low'" @click="step = 'prematricula'">Prematrícula</button>
+            <button type="button" class="chip" :disabled="!preCanStart" :class="step === 'prematricula' ? 'bg-primary text-white' : 'bg-surface-low'" @click="step = 'prematricula'">Prematrícula</button>
             <button type="button" class="chip" :disabled="file.estado?.eni_estado !== 2" :class="step === 'matricula' ? 'bg-primary text-white' : 'bg-surface-low'" @click="step = 'matricula'">Matrícula</button>
           </nav>
           <template v-if="step === 'inscripcion'">
@@ -640,20 +758,88 @@ watch(residenceDepartment, async department => {
             </form>
           </section>
           </template>
-          <section v-if="step === 'prematricula'" class="space-y-4">
-            <h3 class="font-semibold">Datos solicitados para prematrícula</h3>
-            <p class="text-xs text-on-surface-variant">El grado solicitado no es el grado asignado. Guardar no finaliza esta etapa.</p>
-            <p v-if="!pre">Cargando formulario de prematrícula…</p>
-            <form v-else class="grid gap-4 sm:grid-cols-2" @submit.prevent="savePre">
-              <div><label class="label" for="pre-date">Fecha de prematrícula *</label><input id="pre-date" v-model="preDate" type="date" class="input" :disabled="!pre.edicion_habilitada" /></div>
-              <div><label class="label" for="pre-grade">Grado solicitado *</label>
-                <select id="pre-grade" v-model="preGrade" class="select" :disabled="!pre.edicion_habilitada">
-                  <option value="">Selecciona un grado</option>
-                  <option v-for="grade in file.catalogos?.grados ?? []" :key="grade.codigo" :value="grade.codigo">{{ grade.nombre }}</option>
-                </select>
+          <section v-if="step === 'prematricula'" class="space-y-5">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <h3 class="font-semibold">Prematrícula</h3>
+                <p class="text-xs text-on-surface-variant">Completa los datos como en el formulario institucional. Los cambios se guardan automáticamente.</p>
               </div>
-              <BaseButton type="submit" :loading="saving === 'prematricula'" :disabled="!pre.edicion_habilitada">Guardar borrador</BaseButton>
-            </form>
+              <p class="text-xs" :class="preAutoSave === 'error' ? 'text-error' : 'text-on-surface-variant'" role="status" aria-live="polite">{{ preAutoSaveMsg }}</p>
+            </div>
+            <p v-if="!pre">Cargando formulario de prematrícula…</p>
+            <template v-else>
+              <div class="grid gap-4 sm:grid-cols-2">
+                <div><label class="label" for="pre-date">Fecha *</label><input id="pre-date" v-model="preDate" type="date" class="input" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                <div><label class="label" for="pre-grade">Grado a ingresar *</label>
+                  <select id="pre-grade" v-model="preGrade" class="select" :disabled="!pre.edicion_habilitada" @change="schedulePreSave">
+                    <option value="">Seleccione...</option>
+                    <option v-for="grade in file.catalogos?.grados ?? []" :key="grade.codigo" :value="grade.codigo">{{ grade.nombre }}</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="border-t border-outline-variant pt-4">
+                <h4 class="mb-3 text-sm font-semibold">Información personal del estudiante</h4>
+                <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                  <div><label class="label" for="pre-tipo-id">Tipo de identificación *</label><input id="pre-tipo-id" v-model="preStudent.tipo_identificacion" class="input" type="number" min="1" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                  <div><label class="label" for="pre-identificacion"># de identificación</label><input id="pre-identificacion" class="input" :value="pre.estudiante?.per_identificacion ?? ''" readonly /></div>
+                  <div><label class="label" for="pre-lugar-exp">Lugar de expedición</label><input id="pre-lugar-exp" v-model="preStudent.lugar_expedicion" class="input" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                  <div><label class="label" for="pre-nombre">1er nombre *</label><input id="pre-nombre" v-model="preStudent.nombre" class="input" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                  <div><label class="label" for="pre-segundo-nombre">2do nombre</label><input id="pre-segundo-nombre" v-model="preStudent.segundo_nombre" class="input" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                  <div><label class="label" for="pre-primer-apellido">1er apellido *</label><input id="pre-primer-apellido" v-model="preStudent.primer_apellido" class="input" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                  <div><label class="label" for="pre-segundo-apellido">2do apellido</label><input id="pre-segundo-apellido" v-model="preStudent.segundo_apellido" class="input" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                  <div><label class="label" for="pre-genero">Género *</label>
+                    <select id="pre-genero" v-model="preStudent.genero" class="select" :disabled="!pre.edicion_habilitada" @change="schedulePreSave">
+                      <option value="">Seleccione...</option><option value="2">Femenino</option><option value="1">Masculino</option>
+                    </select>
+                  </div>
+                  <div class="sm:col-span-2"><label class="label" for="pre-direccion">Dirección y barrio *</label><input id="pre-direccion" v-model="preStudent.direccion" class="input" :disabled="!pre.edicion_habilitada" @change="schedulePreSave" /></div>
+                </div>
+              </div>
+
+              <div class="border-t border-outline-variant pt-4">
+                <h4 class="mb-3 text-sm font-semibold">Información del padre</h4>
+                <template v-if="pre.padres.find(p => Number(p.rol) === 1)">
+                  <div v-for="p in pre.padres.filter(x => Number(x.rol) === 1)" :key="p.per_codigo" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div><label class="label" :for="`pf-id-${p.per_codigo}`">Identificación *</label><input :id="`pf-id-${p.per_codigo}`" class="input" :value="p.per_identificacion ?? ''" readonly /></div>
+                    <div><label class="label" :for="`pf-n1-${p.per_codigo}`">1er nombre *</label><input :id="`pf-n1-${p.per_codigo}`" v-model="p.per_nombre" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pf-n2-${p.per_codigo}`">2do nombre</label><input :id="`pf-n2-${p.per_codigo}`" v-model="p.per_segundonombre" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pf-a1-${p.per_codigo}`">1er apellido *</label><input :id="`pf-a1-${p.per_codigo}`" v-model="p.per_primerapellido" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pf-a2-${p.per_codigo}`">2do apellido</label><input :id="`pf-a2-${p.per_codigo}`" v-model="p.per_segundoapellido" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pf-mail-${p.per_codigo}`">Correo electrónico *</label><input :id="`pf-mail-${p.per_codigo}`" v-model="p.dba_correo" class="input" type="email" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pf-cel-${p.per_codigo}`">N° celular *</label><input :id="`pf-cel-${p.per_codigo}`" v-model="p.dba_celular" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                  </div>
+                </template>
+                <div v-else class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <div><label class="label" for="link-father-id">Ingrese el número de identificación *</label><input id="link-father-id" v-model="linkFatherId" class="input" type="text" :disabled="!pre.edicion_habilitada" /></div>
+                  <BaseButton type="button" :disabled="!pre.edicion_habilitada" @click="linkParent(1)">Vincular padre</BaseButton>
+                </div>
+              </div>
+
+              <div class="border-t border-outline-variant pt-4">
+                <h4 class="mb-3 text-sm font-semibold">Información de la madre</h4>
+                <template v-if="pre.padres.find(p => Number(p.rol) === 2)">
+                  <div v-for="p in pre.padres.filter(x => Number(x.rol) === 2)" :key="p.per_codigo" class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                    <div><label class="label" :for="`pm-id-${p.per_codigo}`">Identificación *</label><input :id="`pm-id-${p.per_codigo}`" class="input" :value="p.per_identificacion ?? ''" readonly /></div>
+                    <div><label class="label" :for="`pm-n1-${p.per_codigo}`">1er nombre *</label><input :id="`pm-n1-${p.per_codigo}`" v-model="p.per_nombre" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pm-n2-${p.per_codigo}`">2do nombre</label><input :id="`pm-n2-${p.per_codigo}`" v-model="p.per_segundonombre" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pm-a1-${p.per_codigo}`">1er apellido *</label><input :id="`pm-a1-${p.per_codigo}`" v-model="p.per_primerapellido" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pm-a2-${p.per_codigo}`">2do apellido</label><input :id="`pm-a2-${p.per_codigo}`" v-model="p.per_segundoapellido" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pm-mail-${p.per_codigo}`">Correo electrónico *</label><input :id="`pm-mail-${p.per_codigo}`" v-model="p.dba_correo" class="input" type="email" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                    <div><label class="label" :for="`pm-cel-${p.per_codigo}`">N° celular *</label><input :id="`pm-cel-${p.per_codigo}`" v-model="p.dba_celular" class="input" :disabled="!pre.edicion_habilitada" @change="saveParentDraft(p)" /></div>
+                  </div>
+                </template>
+                <div v-else class="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <div><label class="label" for="link-mother-id">Ingrese el número de identificación *</label><input id="link-mother-id" v-model="linkMotherId" class="input" type="text" :disabled="!pre.edicion_habilitada" /></div>
+                  <BaseButton type="button" :disabled="!pre.edicion_habilitada" @click="linkParent(2)">Vincular madre</BaseButton>
+                </div>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-3 border-t border-outline-variant pt-4">
+                <BaseButton type="button" :loading="saving === 'prematricula'" :disabled="!pre.edicion_habilitada" @click="submitPreEnrollment">Guardar</BaseButton>
+                <p class="text-xs text-on-surface-variant">Al guardar se finaliza la prematrícula (como el proceso institucional). Se requiere al menos un padre o madre vinculado con datos completos.</p>
+              </div>
+            </template>
           </section>
           <section v-if="step === 'matricula'" class="mt-6 border-t border-outline-variant pt-5">
             <h3 class="mb-2 font-semibold">Ficha médica</h3>
