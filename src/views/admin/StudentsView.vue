@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ApiError, changeEnrollmentCalendar, getEnrollmentReview, listEnrollmentCalendars, listEnrollments, registerEnrollment, reviewEnrollment, type EnrollmentCalendar, type EnrollmentListItem, type EnrollmentReview, type EnrollmentReviewAction, type EnrollmentStage } from '@/lib/api'
+import { pendingEnrollment } from '@/lib/enrollmentRequirements'
 import { documentLabel, documentShort, documentTypes } from '@/lib/documents'
 import { useDemoStore } from '@/stores/demo'
 import PageHeader from '@/components/ui/PageHeader.vue'
@@ -753,7 +754,16 @@ onMounted(() => { openFromQuery(); void loadList(); void loadCalendars() })
           <p v-if="reviewError" role="alert" class="mb-2 text-xs text-error">{{ reviewError }}</p>
           <template v-if="review">
             <p class="mb-2 text-xs">Inscripción: {{ review.inscripcion ?? 'Sin decisión' }} · Prematrícula: {{ review.prematricula ?? 'Sin decisión' }}</p>
-            <p v-if="review.estado?.eni_estado === 1" class="mb-2 text-xs">Faltantes preliminares: {{ review.faltantes_inscripcion_preliminares.join(', ') || 'Ninguno detectado' }}.</p>
+             <div v-if="review.estado?.eni_estado === 1" class="mb-3 rounded-xl border border-outline-variant/50 p-3 text-xs">
+               <p class="font-semibold">Datos pendientes de verificar</p>
+               <p class="mb-2 text-on-surface-variant">Esta lista es preliminar; no equivale a una aprobación.</p>
+               <ul v-if="review.faltantes_inscripcion_preliminares.length" class="list-inside list-disc space-y-1">
+                 <li v-for="(item, index) in pendingEnrollment(review.faltantes_inscripcion_preliminares)" :key="index">
+                   {{ item.section }}: {{ item.label }}
+                 </li>
+               </ul>
+               <p v-else>No se detectaron faltantes preliminares.</p>
+             </div>
             <template v-if="review.estado?.eni_estadoproceso === 1 && [1, 2].includes(review.estado?.eni_estado ?? 0)">
               <label class="label" for="review-action">Decisión</label>
               <select id="review-action" v-model="reviewAction" class="select mb-2">

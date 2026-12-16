@@ -267,14 +267,62 @@ export interface ApplicantFile {
   matricula: Record<string, unknown> | null
   diagnostico_registrado: boolean | null
   faltantes_inscripcion_preliminares: string[]
+  catalogos?: {
+    grados: { codigo: string; nombre: string }[]
+    departamentos: { codigo: string; nombre: string }[]
+    parentescos: { codigo: string; nombre: string }[]
+    municipios?: { codigo: string; nombre: string }[]
+  }
+  recomendacion?: { rec_motivoeleccion: string | null } | null
+  estudios?: Record<string, string | number | null>[]
 }
 
 export function getApplicantFile(id: string): Promise<ApplicantFile> {
   return api(`/expedienteaspirante?${new URLSearchParams({ estudiante_id: id })}`)
 }
 
-export function updateApplicantFile(id: string, patch: Record<string, string | number | null>): Promise<{ updated: boolean }> {
+export function updateApplicantFile(id: string, patch: Record<string, unknown>): Promise<{ updated: boolean }> {
   return api('/expedienteaspirante', { method: 'PATCH', body: JSON.stringify({ estudiante_id: id, ...patch }) })
+}
+
+export function getEnrollmentMunicipalities(id: string, department: string): Promise<{ municipios: { codigo: string; nombre: string }[] }> {
+  return api(`/expedienteaspirante?${new URLSearchParams({ estudiante_id: id, catalogo: 'municipios', departamento_id: department })}`)
+}
+
+export function declareGuardianRelationship(estudiante_id: string, tipo: 1 | 2): Promise<{ vinculado: boolean }> {
+  const data = { estudiante_id, tipo }
+  return api('/expedienteaspirante', { method: 'POST', body: JSON.stringify(data) })
+}
+
+export interface PreEnrollmentData {
+  vigencia: number
+  edicion_habilitada: boolean
+  datos: { dma_fechamatricula: string | null; dma_gradoingresar: string | null } | null
+}
+
+export function getPreEnrollment(id: string): Promise<PreEnrollmentData> {
+  return api(`/expedienteprematricula?${new URLSearchParams({ estudiante_id: id })}`)
+}
+
+export function updatePreEnrollment(id: string, data: { fecha?: string; grado_ingresar?: string }): Promise<{ updated: boolean }> {
+  return api('/expedienteprematricula', { method: 'PATCH', body: JSON.stringify({ estudiante_id: id, ...data }) })
+}
+
+export type SupplementResource = 'familiares_no_convive' | 'personas_referencia' | 'personas_retiro' | 'patologias_ninio' | 'razon_eleccion' | 'tipo_union_familiar'
+
+export interface SupplementData {
+  vigencia: number
+  edicion_habilitada: boolean
+  data: Record<string, string | number | null>[]
+  opciones: { codigo: string; nombre: string }[]
+}
+
+export function getEnrollmentSupplement(id: string, resource: SupplementResource): Promise<SupplementData> {
+  return api(`/complementomatricula?${new URLSearchParams({ estudiante_id: id, resource })}`)
+}
+
+export function saveEnrollmentSupplement(id: string, resource: SupplementResource, data: Record<string, string | number | null>, recordId?: string): Promise<{ id: string }> {
+  return api('/complementomatricula', { method: 'PATCH', body: JSON.stringify({ estudiante_id: id, resource, ...(recordId ? { id: recordId } : {}), data }) })
 }
 
 export interface ParentEnrollmentData {
